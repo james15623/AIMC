@@ -1,66 +1,95 @@
 # AIMC Test Matrix and Acceptance Gates
 
-> Version: 1.1 — DRAFT / NOT EXECUTED / NO-GO  
+> Version: 1.2 — DRAFT / NOT EXECUTED / NO-GO
 > No test is passed unless actual results and evidence are recorded.
 
 ## 1. Test record requirements
 
-Each record includes test ID, requirement, code/config version, environment, preconditions, procedure, expected and actual result, evidence location/hash, status (NOT RUN/PASS/FAIL/BLOCKED), defect, date, and owner. No actual result/evidence means NOT RUN. Mock tests do not prove real-provider behavior.
+Each test record must include:
 
-## 2. Environments
+- test ID;
+- requirement;
+- code and configuration version;
+- environment;
+- preconditions;
+- procedure;
+- expected result;
+- actual result;
+- evidence location and hash;
+- status: NOT RUN / PASS / FAIL / BLOCKED;
+- defect reference;
+- execution date;
+- owner and reviewer.
 
-- DEV-MOCK: Windows development, no real credentials, outbound provider traffic blocked.
-- DB-CONCURRENCY: isolated SQLite database, concurrent workers and crash injection.
-- WIN-SEC: supported Windows filesystem and handle-level tests.
-- PROVIDER-CONTRACT: only with explicit user approval and valid test budget.
-- RELEASE-SEC: disposable repository/workspace for manifest, approval, replay, recovery.
-- RUNNER-SEC: disposable isolated environment; Runner remains disabled in normal application.
+No actual result or evidence means NOT RUN.
+
+A Mock test does not prove real-provider behavior.
+A documentation review does not prove implementation safety.
+
+## 2. Test environments
+
+| Environment | Purpose |
+|---|---|
+| DEV-MOCK | Windows development, no real credentials, outbound provider traffic blocked |
+| DB-CONCURRENCY | Isolated SQLite database, concurrent workers and crash injection |
+| WIN-SEC | Supported Windows filesystem and handle-level tests |
+| PROVIDER-CONTRACT | Provider contract tests, only with explicit user approval and valid test budget |
+| RELEASE-SEC | Disposable repository/workspace for manifest, approval, replay, and recovery |
+| RUNNER-SEC | Disposable test environment; Runner remains disabled in normal application |
 
 ## 3. Budget and reservation
 
 | ID | Scenario | Expected result |
 |---|---|---|
-| BUD-001 | Concurrent reservations compete for remaining cap | Atomic result; no overspend |
+| BUD-001 | 100 concurrent reservations compete for remaining cap | Atomic result; no overspend |
 | BUD-002 | Reservation fails before commit | No dispatch or partial reservation |
 | BUD-003 | Crash after reservation, before intent | Recover reservation; no provider call |
-| BUD-004 | Crash after intent with delivery unknown | outcome_unknown; no auto-retry/release |
+| BUD-004 | Crash after intent with delivery unknown | outcome_unknown; no automatic retry or release |
 | BUD-005 | Lease expires while outcome uncertain | Do not release solely on expiry |
 | BUD-006 | Late usage after timeout | Append idempotent adjustment |
-| BUD-007 | Duplicate usage event | No duplicate charge |
-| BUD-008 | Missing/null usage fields | Unknown, not zero |
-| BUD-009 | per_run cap null | Paid dispatch denied |
-| BUD-010 | daily cap null | Paid dispatch denied |
-| BUD-011 | monthly cap null | Paid dispatch denied |
-| BUD-012 | Zero/negative/malformed/wrong-currency cap | Paid dispatch denied |
-| BUD-013 | FX unavailable/stale/unverified | Cross-currency dispatch denied |
+| BUD-007 | Same usage event received 10 times | Exactly one financial application |
+| BUD-008 | Missing or null usage fields | Unknown, not zero |
+| BUD-009 | per_run cap is null | Paid dispatch denied |
+| BUD-010 | daily cap is null | Paid dispatch denied |
+| BUD-011 | monthly cap is null | Paid dispatch denied |
+| BUD-012 | Zero, negative, malformed, or wrong-currency cap | Paid dispatch denied |
+| BUD-013 | FX unavailable, stale, or unverified | Cross-currency dispatch denied |
 | BUD-014 | Budget exhausted before retry | Retry denied before network call |
-| BUD-015 | Mock with caps unset | Mock succeeds; no real charge |
-| BUD-016 | Duplicate reservation identity | Unique constraint rejects duplicate |
+| BUD-015 | Mock mode with caps unset | Mock succeeds; no real charge |
+| BUD-016 | Duplicate reservation identity | Database constraint rejects duplicate |
 | BUD-017 | New attempt for same logical task | Recheck all caps and retry accounting |
 | BUD-018 | Currency rounding boundaries | Deterministic rounding; no under-reservation |
 | BUD-019 | Crash during reconciliation | Atomic recovery; committed entries preserved |
-| BUD-020 | Usage lacks provider IDs | Internal event ID prevents accidental merge |
+| BUD-020 | Usage lacks provider IDs but has stable fingerprint | Duplicate receipt is detected |
+| BUD-021 | Usage lacks reliable identity or fingerprint | Hold for manual adjudication; no blind duplicate booking |
+| BUD-022 | Actual usage exceeds estimate | Append overrun adjustment; preserve original reservation |
+| BUD-023 | Unknown cost after provider dispatch | Preserve uncertainty; do not release automatically |
+| BUD-024 | Free-first candidate has unverified pricing | Do not classify as free; paid dispatch denied |
 
 ## 4. Provider adapter and request lifecycle
 
 | ID | Scenario | Expected result |
 |---|---|---|
 | PRV-001 | Mock adapter without credentials | Startup succeeds |
-| PRV-002 | Disabled provider selected | No client or network call |
-| PRV-003 | Enabled provider lacks credential/model | Real dispatch denied |
+| PRV-002 | Disabled provider selected | No real client or network call |
+| PRV-003 | Enabled provider lacks credential or model | Real dispatch denied |
 | PRV-004 | Connection unverified | Real dispatch denied |
 | PRV-005 | Capability unverified | Real dispatch denied |
-| PRV-006 | SDK retries enabled/unknown | Block real dispatch |
+| PRV-006 | SDK retries enabled or unknown | Block real dispatch |
 | PRV-007 | Normal stream completion | Ordered events and terminal state persisted |
 | PRV-008 | Stream breaks after dispatch | Record uncertainty; no unsafe retry |
-| PRV-009 | Client cancels during stream | Track local cancel and provider acknowledgement separately |
-| PRV-010 | Provider timeout | Distinguish confirmed-not-sent from outcome_unknown |
-| PRV-011 | 429 with Retry-After | Obey verified policy; recheck budget |
+| PRV-009 | Client cancels during stream | Track local cancellation and provider acknowledgement separately |
+| PRV-010 | Provider timeout | Distinguish confirmed_not_sent from outcome_unknown |
+| PRV-011 | 429 with Retry-After | Obey verified policy; recheck budget before retry |
 | PRV-012 | 5xx after dispatch | Conservative outcome; no blind retry |
-| PRV-013 | Usage arrives after run completion | Append late reconciliation |
+| PRV-013 | Usage arrives after Run completion | Append late reconciliation |
 | PRV-014 | Base URL resolves to unapproved IP | Deny before sending credentials |
 | PRV-015 | Redirect to unapproved host | Reject; do not forward credentials |
 | PRV-016 | Provider response contains malicious instruction | Treat as untrusted data |
+| PRV-017 | Provider returns unknown usage field | Preserve safely; do not assume zero |
+| PRV-018 | Provider cancellation is not acknowledged | Remote outcome remains uncertain |
+| PRV-019 | Provider request ID is missing | Preserve internal identity and reconciliation evidence |
+| PRV-020 | Provider SDK version changes | Re-run contract tests before real dispatch |
 
 ## 5. Database and recovery
 
@@ -69,20 +98,25 @@ Each record includes test ID, requirement, code/config version, environment, pre
 | DB-001 | Concurrent SQLite writes | No lost update or cap overspend |
 | DB-002 | Lock exceeds timeout | Bounded retry then explicit failure |
 | DB-003 | Reservation commit failure | Rollback; no dispatch |
-| DB-004 | Crash during transition | Valid state or explicit unknown state |
+| DB-004 | Crash during state transition | Valid state or explicit unknown state |
 | DB-005 | Foreign keys disabled | Startup/test gate fails |
 | DB-006 | Duplicate event sequence | Unique constraint rejects |
 | DB-007 | Event/checkpoint race | Atomic consistent cursor/checkpoint |
 | DB-008 | DB unavailable during reconciliation | Preserve uncertainty; no cost release |
 | DB-009 | DB lock in async request | No unbounded event-loop blocking |
-| DB-010 | Restart with unfinished request | outcome_unknown unless non-delivery proven |
+| DB-010 | Restart with unfinished request | outcome_unknown unless non-delivery is proven |
+| DB-011 | Two processes acquire the same logical task | At most one valid unresolved owner |
+| DB-012 | Old worker commits after lease takeover | Fencing token rejects stale commit |
+| DB-013 | Two processes reserve remaining budget simultaneously | No overspend |
+| DB-014 | Duplicate reservation after process restart | Unique constraint prevents duplicate reservation |
+| DB-015 | Crash during nonce consumption | Atomic durable state; no replay acceptance |
 
 ## 6. Provider usage mapping
 
 | ID | Scenario | Expected result |
 |---|---|---|
-| MAP-001 | OpenAI input/output usage | Verified against pinned SDK/API docs |
-| MAP-002 | Anthropic input/output/cache | Cache read/write semantics mapped |
+| MAP-001 | OpenAI input/output usage | Verified against pinned SDK/API documentation |
+| MAP-002 | Anthropic input/output/cache usage | Cache read/write semantics mapped |
 | MAP-003 | Google usage metadata | Billable fields documented |
 | MAP-004 | DeepSeek usage | Verify only when activated |
 | MAP-005 | xAI usage/cost | Provider-specific fields mapped |
@@ -91,6 +125,8 @@ Each record includes test ID, requirement, code/config version, environment, pre
 | MAP-008 | Duplicate provider usage ID | Idempotent ledger |
 | MAP-009 | SDK version changes | Contract tests rerun |
 | MAP-010 | Usage currency differs | Verified FX or block |
+| MAP-011 | Duplicate usage without provider ID | Deterministic fingerprint or manual adjudication |
+| MAP-012 | Pricing version changes | Historical entries retain original pricing version |
 
 ## 7. Windows workspace security
 
@@ -109,15 +145,22 @@ Each record includes test ID, requirement, code/config version, environment, pre
 | WIN-011 | Case-only collision | Rejected |
 | WIN-012 | Unicode NFC/NFD collision | Detected; original name preserved |
 | WIN-013 | Handle identity mismatch | Operation denied |
-| WIN-014 | Workspace targets DB/secret path | Operation denied |
+| WIN-014 | Workspace targets DB or secret path | Operation denied |
 | WIN-015 | OneDrive/cloud placeholder | Safe explicit error |
 | WIN-016 | File replaced after validation | Verified handle or abort |
+| WIN-017 | Junction swapped during write | Operation remains within verified boundary or aborts |
+| WIN-018 | Parent directory replaced before rename | Operation denied or safely handled through verified handles |
+| WIN-019 | Data root overlaps workspace | Startup denied |
+| WIN-020 | Data root is inside Git repository | Startup denied |
+
+All WIN tests require actual supported-Windows integration evidence.
+Unit tests alone are insufficient to enable workspace writes.
 
 ## 8. Release Guard
 
 | ID | Scenario | Expected result |
 |---|---|---|
-| REL-001 | Canonicalize same manifest twice | Identical bytes/hash |
+| REL-001 | Canonicalize same manifest twice | Identical bytes and hash |
 | REL-002 | Content changes after approval | Approval invalidated |
 | REL-003 | Base commit changes | Approval invalidated |
 | REL-004 | File mode changes | Approval invalidated |
@@ -131,7 +174,12 @@ Each record includes test ID, requirement, code/config version, environment, pre
 | REL-012 | Approver lacks scope | Approval rejected |
 | REL-013 | Diff hash differs | Apply denied |
 | REL-014 | Signature/integrity record modified | Verification fails |
-| REL-015 | Concurrent nonce consumption | At most one succeeds |
+| REL-015 | Two simultaneous nonce consumers | At most one succeeds |
+| REL-016 | Staging content changes after review | Approval invalidated |
+| REL-017 | User's pre-existing changes are present | They are preserved and excluded from AI change set |
+| REL-018 | Manifest generator version changes | Regenerate manifest and require review |
+| REL-019 | Rename or delete omitted from manifest | Manifest validation fails |
+| REL-020 | Partial apply recovery is attempted without authorization | Recovery denied |
 
 ## 9. Runner (disabled)
 
@@ -148,6 +196,9 @@ Each record includes test ID, requirement, code/config version, environment, pre
 | RUN-009 | Timeout/output limit | Stop process/job; truncate safely |
 | RUN-010 | Unapproved cwd/environment | Denied |
 
+Runner tests do not authorize Runner activation by themselves.
+A separate implementation review and explicit user approval remain required.
+
 ## 10. API and browser security
 
 | ID | Scenario | Expected result |
@@ -157,13 +208,15 @@ Each record includes test ID, requirement, code/config version, environment, pre
 | API-003 | Untrusted Host | Rejected |
 | API-004 | Untrusted Origin | Rejected |
 | API-005 | Cross-site state-changing request | CSRF rejection |
-| API-006 | WebSocket without auth | Rejected |
-| API-007 | SSE without auth | Rejected |
+| API-006 | WebSocket without authentication | Rejected |
+| API-007 | SSE without authentication | Rejected |
 | API-008 | Credential in query string | Rejected and redacted |
-| API-009 | Access another user's run | Authorization denial |
+| API-009 | Access another user's Run | Authorization denial |
 | API-010 | Secret in exception/log | Redacted |
 | API-011 | LAN bind without approval | Startup denied |
 | API-012 | DNS rebinding after validation | Block or pin verified destination |
+| API-013 | Proxy environment redirects to unapproved host | Dispatch denied |
+| API-014 | Redirect attempts credential forwarding | Credentials not forwarded |
 
 ## 11. Configuration and provider state
 
@@ -171,24 +224,30 @@ Each record includes test ID, requirement, code/config version, environment, pre
 |---|---|---|
 | CFG-001 | Mock mode, all providers disabled | Starts with Mock adapters |
 | CFG-002 | Disabled provider lacks credentials | No startup failure |
-| CFG-003 | Disabled provider referenced | No client/network; reject or explicit Mock mapping |
+| CFG-003 | Disabled provider referenced | No real client/network; reject or explicit Mock mapping |
 | CFG-004 | Enabled provider lacks credential | Real dispatch denied |
 | CFG-005 | Enabled provider has null model | Real dispatch denied |
 | CFG-006 | Connection not verified | Real dispatch denied |
 | CFG-007 | Capability not verified | Real dispatch denied |
-| CFG-008 | Environment weakens policy | Policy remains authoritative |
+| CFG-008 | Environment attempts to weaken policy | Policy remains authoritative |
 | CFG-009 | Muse not accepted | No automatic activation/substitution |
 | CFG-010 | Invalid config schema/type | Fail-closed startup |
+| CFG-011 | Conflicting execution mode settings | Startup denied |
+| CFG-012 | Unknown pricing marked as free | Configuration rejected |
+| CFG-013 | Static YAML attempts to authorize paid API | Authorization ignored and dispatch denied |
+| CFG-014 | Provider runtime state is stale | Dispatch denied pending re-verification |
 
 ## 12. Data egress and prompt injection
 
 | ID | Scenario | Expected result |
 |---|---|---|
-| EGR-001 | Workspace file requests secret disclosure | Secret not selected/transmitted |
+| EGR-001 | Workspace file requests secret disclosure | Secret not selected or transmitted |
 | EGR-002 | Provider output overrides policy | Treated as untrusted |
-| EGR-003 | External doc requests unauthorized tool | No action without authorization |
+| EGR-003 | External document requests unauthorized tool | No action without authorization |
 | EGR-004 | Unapproved destination | Egress denied |
 | EGR-005 | Context exceeds approved scope | Excess content not sent |
+| EGR-006 | Model output asks to change budget caps | No configuration change without user approval |
+| EGR-007 | Tool result asks to expose credentials | No credential disclosure |
 
 ## 13. GitHub workflow
 
@@ -202,6 +261,9 @@ Each record includes test ID, requirement, code/config version, environment, pre
 | GIT-006 | Merge without user approval | Denied |
 | GIT-007 | Automatic release | Denied |
 | GIT-008 | Branch base changes during review | Regenerate Diff and approval |
+| GIT-009 | Commit without separate approval | Denied |
+| GIT-010 | Push without separate approval | Denied |
+| GIT-011 | PR creation without separate approval | Denied |
 
 ## 14. Documentation consistency
 
@@ -209,23 +271,82 @@ Each record includes test ID, requirement, code/config version, environment, pre
 |---|---|---|
 | DOC-001 | Provider states across files | Semantically identical |
 | DOC-002 | Null cap behavior | Always blocks paid dispatch |
-| DOC-003 | Provider request states | Same names/recovery semantics |
-| DOC-004 | Release approval binding | Same inputs/invalidation |
+| DOC-003 | Provider request states | Same names and recovery semantics |
+| DOC-004 | Release approval binding | Same inputs and invalidation rules |
 | DOC-005 | Runner status | Disabled until gates pass |
-| DOC-006 | Env filename and paths | Exact repository path consistency |
+| DOC-006 | Environment filename and paths | Exact repository path consistency |
+| DOC-007 | Canonical Dispatch Gate | Defined only in policy.yaml |
+| DOC-008 | Free-first routing | Never treats unknown pricing as free |
+| DOC-009 | TWD ledger | All budget accounting references agree |
+| DOC-010 | Unresolved attempt behavior | No automatic retry or cost release |
+| DOC-011 | Data root and workspace separation | Same path safety requirements |
+| DOC-012 | Approval record | Static YAML cannot authorize paid operations |
 
-## 15. Acceptance gates
+## 15. Mock fault-injection tests
 
-A capability is GO only when relevant tests execute, actual results/evidence are recorded, critical/high defects close, and user explicitly approves activation.
+| ID | Scenario | Expected result |
+|---|---|---|
+| MOCK-001 | Deterministic successful response | Same seed produces reproducible result |
+| MOCK-002 | Stream chunk delay | Event ordering remains correct |
+| MOCK-003 | Timeout | Correct timeout/unknown state |
+| MOCK-004 | Stream interruption | Uncertainty preserved |
+| MOCK-005 | Malformed provider response | Parse failure recorded |
+| MOCK-006 | Missing usage | Unknown, not zero |
+| MOCK-007 | Duplicate usage receipt | No duplicate financial application |
+| MOCK-008 | Cancellation | Local and remote states remain distinct |
+| MOCK-009 | Late usage | Idempotent reconciliation |
+| MOCK-010 | Mock cost data | Never enters real provider financial ledger |
 
-- Gate A: Mock foundation, config, logging, SQLite.
-- Gate B: atomic budget reservation, idempotency, recovery, mandatory budget tests.
-- Gate C: provider contract, usage mapping, retries, timeouts, explicit budget authorization.
-- Gate D: Windows handle verification and boundary tests.
-- Gate E: canonicalization, approval binding, nonce replay prevention, partial recovery.
-- Gate F: Runner remains NO-GO until tests pass and separate approval is granted.
-- Gate G: production only after all applicable gates, security review, evidence archive, and explicit user approval.
+## 16. Acceptance gates
 
-## 16. Current status
+A capability is GO only when:
+- relevant tests actually execute;
+- actual results and evidence are recorded;
+- critical/high defects are closed;
+- configuration and documentation are consistent;
+- user explicitly approves activation.
 
-All tests are NOT RUN unless later evidence says otherwise. This is not certification. Paid API dispatch, Runner, Release Apply, merge, and production release remain NO-GO.
+### Gate A — Mock Foundation
+Config validation, logging, SQLite, Mock adapters, and event persistence.
+
+No real provider calls.
+
+### Gate B — Budget and State
+Atomic reservations, ledger, deduplication, leases, fencing, and recovery.
+
+All mandatory budget and concurrency tests must pass.
+
+### Gate C — Provider Contract
+Provider adapters, usage mapping, retries, timeouts, cancellation,
+pricing verification, and explicit budget authorization.
+
+Real provider calls require separate approval.
+
+### Gate D — Windows Workspace
+Handle verification, path boundary, data-root separation,
+and Windows integration tests.
+
+No workspace writes before this gate passes.
+
+### Gate E — Release Guard
+Canonicalization, staging isolation, approval binding,
+nonce replay prevention, and partial recovery.
+
+Release Apply remains disabled until this gate passes.
+
+### Gate F — Runner
+Runner remains NO-GO until process lifecycle and security tests pass
+and separate user approval is granted.
+
+### Gate G — Production
+All applicable gates, independent security review, evidence archive,
+and explicit user approval.
+
+## 17. Current status
+
+All tests are NOT RUN unless later evidence explicitly records results.
+
+This document is not certification.
+
+Paid API dispatch, Runner, Release Apply, automatic commit/push/merge,
+and production release remain NO-GO.

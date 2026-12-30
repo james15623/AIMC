@@ -1,15 +1,16 @@
 # ============================================================
 # AIMC Budget and Cost Control
-# Version: 1.1
+# Version: 1.2
 # Status: DRAFT / NOT APPROVED
 # ============================================================
 
-schema_version: "1.1"
-baseline_version: "1.1"
+schema_version: "1.2"
+baseline_version: "1.2"
 
 budget:
-  currency: TWD
-  provider_billing_currency: USD
+  ledger_currency: TWD
+  provider_billing_currency: unknown
+  ledger_timezone: null
 
   hard_caps:
     per_run: null
@@ -25,6 +26,16 @@ budget:
       - per_run
       - daily
       - monthly
+    currency_must_match_ledger_or_use_verified_fx: true
+    user_must_set_or_approve_cap_values: true
+
+  free_usage:
+    free_first_routing_preference: true
+    verified_free_status_required: true
+    unknown_pricing_is_not_free: true
+    free_tier_limits_must_be_verified: true
+    free_tier_exhaustion_behavior: deny_or_request_user_approval
+    no_automatic_paid_fallback: true
 
   fx_conversion:
     enabled: false
@@ -37,6 +48,7 @@ budget:
       - timestamped_rate_snapshot
       - deterministic_conversion
       - auditable_rounding_rule
+      - persisted_rate_snapshot
     unavailable_rate_behavior: block_cross_currency_paid_dispatch
 
 cost_states:
@@ -44,24 +56,43 @@ cost_states:
   - reported_usage
   - derived_cost
   - unknown_unreconciled
+  - partially_reconciled
+  - refunded_adjusted
 
 reservation:
   transaction_mode: BEGIN_IMMEDIATE
+
   identities:
+    run_id_required: true
     logical_task_id_required: true
     attempt_id_required: true
     dispatch_id_required: true
+
     reservation_unique_key:
       - run_id
       - logical_task_id
       - attempt_id
+
     dispatch_unique_key:
       - dispatch_id
+
+    unresolved_attempt_constraint:
+      one_unresolved_attempt_per_logical_task: true
+      enforcement: database_partial_unique_constraint_or_equivalent_transactional_lock
+      unresolved_states:
+        - dispatch_intent_recorded
+        - dispatched
+        - streaming
+        - outcome_unknown
+        - expired_pending_audit
+
     usage_event_identity:
       provider: required
       provider_request_id: optional
       provider_usage_record_id: optional
-      internal_usage_event_id: required_when_provider_ids_unavailable
+      internal_usage_event_id: required
+      deterministic_fingerprint: required_when_provider_ids_unavailable
+      insufficient_identity_behavior: manual_adjudication_required
 
   transaction_rules:
     reserve_before_dispatch: true
@@ -69,6 +100,16 @@ reservation:
     recheck_caps_before_each_attempt: true
     atomic_reservation_required: true
     append_only_ledger: true
+    reservation_and_dispatch_intent_must_be_separately_auditable: true
+    failed_reservation_must_prevent_network_dispatch: true
+
+  concurrency:
+    multi_process_safe: required
+    database_constraint_required: true
+    process_local_lock_is_not_sufficient: true
+    fencing_token_required_for_lease_ownership: true
+    stale_worker_must_not_commit_after_lease_loss: true
+    concurrent_cap_test_required: true
 
   lease:
     status: provisional_pending_implementation
@@ -80,15 +121,18 @@ reservation:
       - released
       - settled
       - voided
+
     timing:
       ttl_seconds: null
       heartbeat_interval_seconds: null
       max_missed_heartbeats: null
       stale_grace_seconds: null
+
     timing_policy:
-      must_be_stress_tested: true
+      values_require_stress_test_evidence: true
       independent_from_provider_request_deadline: true
       expiration_alone_must_not_release_uncertain_cost: true
+      lease_owner_and_fencing_token_must_be_checked_on_commit: true
 
 provider_request:
   states:
@@ -101,7 +145,9 @@ provider_request:
     - stream_broken
     - parse_failed
     - cancelled_client_side
+    - confirmed_not_sent
     - outcome_unknown
+
   dispatch_rules:
     persist_intent_before_network_dispatch: true
     crash_after_intent:
@@ -109,6 +155,8 @@ provider_request:
     ambiguous_delivery_retry_allowed: false
     provider_idempotency_assumed: false
     automatic_retry_requires_confirmed_not_sent: true
+    confirmed_not_sent_requires_positive_evidence: true
+    client_cancellation_does_not_prove_provider_cancellation: true
 
 reconciliation:
   states:
@@ -118,6 +166,7 @@ reconciliation:
     - unknown_unreconciled
     - partially_reconciled
     - refunded_adjusted
+
   rules:
     uncertain_charges_must_not_be_released: true
     missing_usage_is_not_zero: true
@@ -125,15 +174,31 @@ reconciliation:
     late_usage_adjustment_idempotent: true
     ledger_append_only: true
     duplicate_usage_must_not_create_duplicate_charge: true
+    corrections_must_create_new_ledger_entries: true
+    manual_adjudication_must_be_audited: true
+
+  usage_deduplication:
+    prefer_provider_usage_record_id: true
+    fallback_to_provider_request_id_and_usage_type: true
+    fallback_to_deterministic_payload_fingerprint: true
+    fingerprint_algorithm: SHA256
+    fingerprint_input_must_be_versioned: true
+    do_not_use_random_internal_id_as_deduplication_key: true
+    insufficient_identity_behavior: hold_for_manual_adjudication
+    duplicate_receipt_behavior: return_existing_reconciliation_result
+
   missing_provider_identifiers:
     generate_internal_usage_event_id: true
     preserve_raw_provider_metadata_securely: true
     do_not_merge_unrelated_null_identifiers: true
+    do_not_assume_missing_usage_is_zero: true
+
   settlement:
     reported_usage_preferred_when_verified: true
     derived_cost_must_be_labeled: true
     estimated_cost_must_not_be_labeled_as_actual: true
-    corrections_must_create_new_ledger_entries: true
+    provider_pricing_version_required: true
+    corrections_must_reference_original_entry: true
 
 retry:
   ambiguous_delivery_retry_allowed: false
@@ -141,9 +206,12 @@ retry:
   recheck_budget_before_retry: true
   new_attempt_id_required: true
   new_dispatch_id_required: true
+  unresolved_prior_attempt_blocks_retry: true
+
   sdk_retries:
     automatic_retries_must_be_disabled_or_verified: true
     unverified_retry_behavior_blocks_real_dispatch: true
+    retry_events_must_be_audited: true
 
 usage_schema:
   required:
@@ -152,6 +220,8 @@ usage_schema:
     - internal_usage_event_id
     - received_at
     - usage_source
+    - currency_status
+
   optional_provider_fields:
     - provider_request_id
     - provider_usage_record_id
@@ -166,22 +236,30 @@ usage_schema:
     - derived_cost
     - pricing_version
     - currency
+
   mapping_policy:
     provider_specific_mapping_required: true
     official_documentation_required: true
     sdk_version_required: true
     verification_date_required: true
     unknown_fields_must_not_be_assumed_zero: true
+    unverified_mapping_blocks_real_dispatch: true
 
 estimation:
   fallback_characters_per_token: null
   reserve_multiplier: null
   max_output_tokens_required: true
+
   tokenizer:
     provider_specific_preferred: true
     chinese_estimation_requires_testing: true
     unverified_estimation_blocks_real_dispatch: true
-  estimated_usage_is_confirmed_usage: false
+
+  pricing:
+    verified_price_table_required: true
+    price_version_required: true
+    unknown_price_blocks_paid_dispatch: true
+    estimated_usage_is_confirmed_usage: false
 
 thresholds:
   warning: null
@@ -198,24 +276,110 @@ sqlite:
   synchronous_mode: pending_verification
   foreign_keys: pending_verification
   connection_model: pending_verification
+
   requirements:
     - atomic_financial_transactions
     - unique_constraints_for_idempotency
+    - partial_unique_constraint_for_unresolved_attempts
+    - fencing_token_validation
     - crash_recovery_tests
-    - concurrency_tests
+    - multi_process_concurrency_tests
     - transaction_rollback_tests
     - no_network_wait_inside_transaction
+    - database_busy_behavior_verified
 
-dispatch_gate:
-  real_paid_dispatch_requires:
-    - all_required_hard_caps_configured
-    - all_required_hard_caps_valid
-    - currency_conversion_verified_when_required
-    - cost_estimation_method_verified
-    - budget_reservation_committed
-    - provider_authorization_valid
-    - explicit_user_approval
+data_model:
+  required_records:
+    - budget_reservation
+    - provider_request
+    - usage_event
+    - ledger_entry
+    - reconciliation_record
+    - lease_record
+    - approval_record
+
+  budget_reservation:
+    required_fields:
+      - reservation_id
+      - run_id
+      - logical_task_id
+      - attempt_id
+      - reserved_amount_twd
+      - status
+      - created_at
+      - updated_at
+
+  provider_request:
+    required_fields:
+      - dispatch_id
+      - provider
+      - model
+      - request_state
+      - intent_recorded_at
+      - idempotency_key
+      - last_transition_at
+
+  usage_event:
+    required_fields:
+      - internal_usage_event_id
+      - provider
+      - model
+      - usage_source
+      - received_at
+      - deduplication_fingerprint
+      - fingerprint_version
+
+  ledger_entry:
+    required_fields:
+      - ledger_entry_id
+      - entry_type
+      - amount_twd
+      - currency
+      - source_record_id
+      - created_at
+    append_only: true
+
+  reconciliation_record:
+    required_fields:
+      - reconciliation_id
+      - provider_request_id
+      - reconciliation_state
+      - evidence_reference
+      - updated_at
+
+  lease_record:
+    required_fields:
+      - lease_id
+      - logical_task_id
+      - owner_id
+      - fencing_token
+      - lease_state
+      - updated_at
+
+  approval_record:
+    required_fields:
+      - approval_id
+      - approver_identity
+      - operation_scope
+      - provider_scope
+      - model_scope
+      - approved_amount_twd
+      - created_at
+      - expires_at
+      - revocation_status
+      - evidence_reference
+
+dispatch_gate_reference:
+  canonical_definition: config/policy.yaml
+  budget_manager_responsibilities:
+    - validate_required_caps
+    - validate_currency_and_fx
+    - validate_pricing_and_estimation
+    - atomically_reserve_budget
+    - persist_ledger_entries
+    - block_when_cost_is_unknown
   failure_behavior: deny_dispatch
+
   mock_mode:
     allowed_without_hard_caps: true
     creates_real_provider_charge: false
