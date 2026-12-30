@@ -1,20 +1,68 @@
-schema_version: "1.0"
-baseline_version: "1.0"
+# ============================================================
+# AIMC Security Policy
+# Version: 1.1
+# Status: DRAFT / NOT APPROVED
+# ============================================================
+
+schema_version: "1.1"
+baseline_version: "1.1"
+
+policy:
+  authority: highest
+  default_decision: deny
+  fail_closed_on_configuration_conflict: true
+  environment_variables_may_weaken_policy: false
+  model_instructions_may_override_policy: false
+  provider_responses_are_trusted_instructions: false
+
+configuration:
+  precedence:
+    - security_policy
+    - explicit_user_approval
+    - validated_application_configuration
+    - environment_deployment_configuration
+    - defaults
+  conflict_behavior: deny
+  missing_security_configuration_behavior: deny
 
 network:
   bind_host: "127.0.0.1"
   allow_lan_access: false
-  policy_is_authoritative: true
-  fail_closed_on_configuration_conflict: true
+  outbound:
+    https_required: true
+    custom_base_url_requires_allowlist: true
+    reject_unapproved_hosts: true
+    reject_unapproved_redirects: true
+    validate_dns_resolution: true
+    validate_resolved_ip: true
+    reject_private_or_loopback_destination_for_external_provider: true
+    revalidate_redirect_destination: true
+    credential_forwarding_to_unapproved_host: false
+  dns_and_ip_validation:
+    status: pending_implementation_and_testing
+    block_when_unverified: true
 
 authentication:
   admin_endpoints_require_auth: true
   fail_closed: true
-  token_source: environment_or_secret_store
-  constant_time_comparison: true
-  token_rotation_required: true
-  missing_token_behavior: deny
-  invalid_token_behavior: deny
+  token:
+    source: environment_or_secret_store
+    constant_time_comparison: true
+    rotation_required: true
+    missing_behavior: deny
+    invalid_behavior: deny
+    minimum_entropy_requirement: pending_security_review
+  request_validation:
+    host_header_validation_required: true
+    origin_validation_required: true
+    csrf_protection_required: true
+    websocket_authentication_required: true
+    sse_authentication_required: true
+    credentials_in_query_string_allowed: false
+  session_and_token:
+    avoid_token_in_url: true
+    redact_authentication_material_from_logs: true
+    authorization_scope_required: true
 
 secrets:
   deny_patterns:
@@ -23,17 +71,59 @@ secrets:
     - "**/*.pem"
     - "**/*.key"
     - "**/secrets/**"
+    - "**/credentials/**"
+  protected_application_files:
     - "config/models.yaml"
+    - "config/budgets.yaml"
+    - "config/policy.yaml"
+  requirements:
+    secrets_must_not_be_read_by_untrusted_agent: true
+    secrets_must_not_be_sent_to_unapproved_provider: true
+    secrets_must_not_be_written_to_logs: true
+    secrets_must_not_be_committed: true
+    secret_redaction_required: true
+    deny_pattern_matcher_requires_tests: true
+  matcher_status: pending_implementation_and_testing
+
+data_egress:
+  default: deny
+  provider_context:
+    explicit_selection_required: true
+    minimum_necessary_data: true
+    secret_filtering_required: true
+    egress_audit_required: true
+  untrusted_content:
+    workspace_files_are_untrusted: true
+    provider_output_is_untrusted: true
+    external_documents_are_untrusted: true
+    prompt_injection_cannot_override_system_policy: true
+  external_destinations:
+    unapproved_destination_allowed: false
 
 workspace:
   root_must_be_resolved: true
   require_relative_path_validation: true
-  reject_external_symlinks: true
-  reject_junctions: true
-  reject_reparse_points: true
-  reject_mount_points: true
-  revalidate_before_write: true
-
+  reject:
+    external_symlinks: true
+    junctions: true
+    reparse_points: true
+    mount_points: true
+    hard_link_escape: true
+    alternate_data_streams: true
+    device_names: true
+    unc_paths: true
+    trailing_dot_or_space_ambiguity: true
+    short_name_ambiguity: true
+  path_collision:
+    case_collision: reject
+    unicode_normalization: NFC
+    unicode_collision: reject
+  operation_rules:
+    validate_before_open: true
+    verify_opened_handle: true
+    revalidate_before_write: true
+    use_verified_handle_for_operation: true
+    reject_unverified_handle: true
   windows_handle_verification:
     required: true
     status: not_implemented
@@ -42,12 +132,25 @@ workspace:
       - GetFileInformationByHandle
       - GetFinalPathNameByHandleW
       - DeviceIoControl
+    requirements:
+      - open_with_reparse_point_awareness
+      - verify_final_path_from_open_handle
+      - verify_volume_and_file_identity
+      - verify_parent_boundary
+      - prevent_path_check_then_reopen_race
+      - define_hard_link_policy
+      - test_toctou_conditions
+    activation_behavior: deny_file_write_when_unverified
 
-  path_collision:
-    case_collision: reject
-    unicode_normalization: NFC
-    unicode_collision: reject
-    status: pending_implementation_and_testing
+application_data:
+  database_outside_editable_workspace: true
+  audit_log_outside_editable_workspace: true
+  credential_store_outside_editable_workspace: true
+  git_exclusion_required:
+    - database
+    - audit_logs
+    - local_secrets
+    - runtime_artifacts
 
 runner:
   enabled: false
@@ -57,50 +160,114 @@ runner:
   executable_allowlist: []
   argument_allowlist: []
   environment_allowlist: []
+  reject:
+    batch_files: true
+    command_scripts: true
+    unapproved_interpreters: true
+    unapproved_working_directories: true
   timeout_seconds: 120
   max_output_bytes: 1048576
-
   process_management:
     mode: process_managed_only
     windows_job_object_required: true
+    assign_at_process_creation: true
+    kill_on_job_close_required: true
+    breakaway_allowed: false
     job_object_status: not_implemented
+  security_claims:
     full_os_sandbox_claimed: false
+  activation:
+    require_implementation: true
+    require_security_tests: true
+    require_explicit_user_approval: true
+    failure_behavior: disabled
 
 release_guard:
   hash_algorithm: SHA256
-  canonicalization: RFC8785_OR_STRICT_EQUIVALENT
-  unicode_normalization: NFC
-  path_separator: "/"
-  newline_policy: explicit_per_file
-  binary_hash: raw_sha256
-
+  canonicalization:
+    json: RFC8785
+    unicode_path_normalization: NFC
+    path_separator: "/"
+    newline_policy: explicit_per_file
+    binary_hash: raw_sha256
+    json_canonicalization_does_not_replace_filesystem_validation: true
+    path_normalization_does_not_rewrite_original_filename: true
   manifest:
     include_added_files: true
     include_modified_files: true
     include_deleted_files: true
     include_renamed_files: true
     include_file_mode: true
-
+    include_base_commit_sha: true
+    include_before_hash: true
+    include_after_hash: true
   approval:
-    ttl_seconds: 1800
-    bind_base_ref: true
-    bind_manifest: true
+    bind_base_commit_sha: true
+    bind_manifest_hash: true
     bind_diff_sha256: true
     require_approver_identity: true
+    require_timestamp: true
+    require_expiration: true
+    single_use_nonce_required: true
     recompute_before_apply: true
+    dirty_workspace_invalidates_approval: true
+    partial_apply_recovery_required: true
+    nonce:
+      cryptographically_secure_generation_required: true
+      durable_atomic_consumption_required: true
+      replay_rejected: true
+    signature:
+      tamper_resistant_record_required: true
+      key_storage_and_rotation: pending_implementation
+    ttl_seconds: null
+    status: pending_implementation_and_testing
+  approval_invalidation:
+    base_commit_changed: true
+    manifest_changed: true
+    diff_changed: true
+    file_mode_changed: true
+    workspace_dirty: true
+    approval_expired: true
+    nonce_already_used: true
 
 approvals:
   code_changes_require_user_approval: true
   git_commit_requires_user_approval: true
   git_push_requires_user_approval: true
+  pull_request_creation_requires_diff_approval: true
+  merge_requires_user_approval: true
   production_release_requires_user_approval: true
+  approval_must_be_bound_to_exact_change: true
+  previous_unrelated_approval_reusable: false
+
+github:
+  workflow: feature_branch_and_pull_request
+  direct_main_push_allowed: false
+  direct_main_modification_allowed: false
+  automatic_merge_allowed: false
+  automatic_release_allowed: false
+  pull_request:
+    require_exact_diff_approval_before_creation: true
+    inspect_workflow_triggers_before_creation: true
+    paid_ci_without_approval_allowed: false
 
 automation:
   auto_apply_changes: false
   auto_commit: false
   auto_push: false
+  auto_merge: false
   auto_release: false
 
 logging:
+  audit_required: true
   redact_secrets: true
+  redact_tokens: true
+  redact_sensitive_payloads: true
   provider_request_id_may_be_null: true
+  audit_record:
+    actor_identity_required: true
+    timestamp_required: true
+    operation_required: true
+    result_required: true
+    run_id_required_when_applicable: true
+    approval_reference_required_when_applicable: true
