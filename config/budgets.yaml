@@ -1,17 +1,43 @@
-schema_version: "1.0"
-baseline_version: "1.0"
+# ============================================================
+# AIMC Budget and Cost Control
+# Version: 1.1
+# Status: DRAFT / NOT APPROVED
+# ============================================================
+
+schema_version: "1.1"
+baseline_version: "1.1"
 
 budget:
   currency: TWD
   provider_billing_currency: USD
-  monthly_target_twd: 3000
+
   hard_caps:
     per_run: null
     daily: null
     monthly: null
+
+  cap_policy:
+    null_means_unconfigured: true
+    missing_required_cap_blocks_paid_dispatch: true
+    implicit_default_cap_allowed: false
+    cap_must_be_positive: true
+    required_caps:
+      - per_run
+      - daily
+      - monthly
+
   fx_conversion:
     enabled: false
     status: pending_verification
+    source: null
+    rate_timestamp: null
+    rate_snapshot_id: null
+    requirements:
+      - verified_exchange_rate_source
+      - timestamped_rate_snapshot
+      - deterministic_conversion
+      - auditable_rounding_rule
+    unavailable_rate_behavior: block_cross_currency_paid_dispatch
 
 cost_states:
   - estimated
@@ -21,17 +47,32 @@ cost_states:
 
 reservation:
   transaction_mode: BEGIN_IMMEDIATE
-  idempotency_key:
-    - run_id
-    - role
-    - attempt_id
+  identities:
+    logical_task_id_required: true
+    attempt_id_required: true
+    dispatch_id_required: true
+    reservation_unique_key:
+      - run_id
+      - logical_task_id
+      - attempt_id
+    dispatch_unique_key:
+      - dispatch_id
+    usage_event_identity:
+      provider: required
+      provider_request_id: optional
+      provider_usage_record_id: optional
+      internal_usage_event_id: required_when_provider_ids_unavailable
+
+  transaction_rules:
+    reserve_before_dispatch: true
+    no_database_transaction_during_network_wait: true
+    recheck_caps_before_each_attempt: true
+    atomic_reservation_required: true
+    append_only_ledger: true
 
   lease:
-    ttl_seconds: 90
-    heartbeat_interval_seconds: 20
-    max_missed_heartbeats: 2
-    stale_grace_seconds: 30
-    status:
+    status: provisional_pending_implementation
+    states:
       - created
       - leased_active
       - heartbeat_stale
@@ -39,11 +80,20 @@ reservation:
       - released
       - settled
       - voided
-    parameters_status: provisional_pending_stress_test
+    timing:
+      ttl_seconds: null
+      heartbeat_interval_seconds: null
+      max_missed_heartbeats: null
+      stale_grace_seconds: null
+    timing_policy:
+      must_be_stress_tested: true
+      independent_from_provider_request_deadline: true
+      expiration_alone_must_not_release_uncertain_cost: true
 
 provider_request:
   states:
     - not_sent
+    - dispatch_intent_recorded
     - dispatched
     - streaming
     - completed
@@ -52,6 +102,13 @@ provider_request:
     - parse_failed
     - cancelled_client_side
     - outcome_unknown
+  dispatch_rules:
+    persist_intent_before_network_dispatch: true
+    crash_after_intent:
+      default_state: outcome_unknown
+    ambiguous_delivery_retry_allowed: false
+    provider_idempotency_assumed: false
+    automatic_retry_requires_confirmed_not_sent: true
 
 reconciliation:
   states:
@@ -61,34 +118,104 @@ reconciliation:
     - unknown_unreconciled
     - partially_reconciled
     - refunded_adjusted
-
   rules:
     uncertain_charges_must_not_be_released: true
     missing_usage_is_not_zero: true
     late_usage_must_be_preserved: true
     late_usage_adjustment_idempotent: true
     ledger_append_only: true
+    duplicate_usage_must_not_create_duplicate_charge: true
+  missing_provider_identifiers:
+    generate_internal_usage_event_id: true
+    preserve_raw_provider_metadata_securely: true
+    do_not_merge_unrelated_null_identifiers: true
+  settlement:
+    reported_usage_preferred_when_verified: true
+    derived_cost_must_be_labeled: true
+    estimated_cost_must_not_be_labeled_as_actual: true
+    corrections_must_create_new_ledger_entries: true
 
 retry:
   ambiguous_delivery_retry_allowed: false
   provider_idempotency_assumed: false
   recheck_budget_before_retry: true
   new_attempt_id_required: true
+  new_dispatch_id_required: true
+  sdk_retries:
+    automatic_retries_must_be_disabled_or_verified: true
+    unverified_retry_behavior_blocks_real_dispatch: true
 
-sqlite:
-  busy_timeout_ms: 5000
-  max_retries: 5
-  backoff_min_ms: 25
-  backoff_max_ms: 500
-  parameters_status: pending_verification
+usage_schema:
+  required:
+    - provider
+    - model
+    - internal_usage_event_id
+    - received_at
+    - usage_source
+  optional_provider_fields:
+    - provider_request_id
+    - provider_usage_record_id
+    - input_tokens
+    - output_tokens
+    - cached_input_tokens
+    - cache_write_tokens
+    - reasoning_tokens
+    - other_billable_units
+    - total_tokens
+    - reported_cost
+    - derived_cost
+    - pricing_version
+    - currency
+  mapping_policy:
+    provider_specific_mapping_required: true
+    official_documentation_required: true
+    sdk_version_required: true
+    verification_date_required: true
+    unknown_fields_must_not_be_assumed_zero: true
 
 estimation:
-  fallback_characters_per_token: 2.2
-  reserve_multiplier: 1.25
-  parameters_status: provisional
+  fallback_characters_per_token: null
+  reserve_multiplier: null
+  max_output_tokens_required: true
+  tokenizer:
+    provider_specific_preferred: true
+    chinese_estimation_requires_testing: true
+    unverified_estimation_blocks_real_dispatch: true
   estimated_usage_is_confirmed_usage: false
 
 thresholds:
   warning: null
   critical: null
   pending_user_approval: true
+
+sqlite:
+  transaction_mode: BEGIN_IMMEDIATE
+  busy_timeout_ms: 5000
+  max_retries: 5
+  backoff_min_ms: 25
+  backoff_max_ms: 500
+  journal_mode: pending_verification
+  synchronous_mode: pending_verification
+  foreign_keys: pending_verification
+  connection_model: pending_verification
+  requirements:
+    - atomic_financial_transactions
+    - unique_constraints_for_idempotency
+    - crash_recovery_tests
+    - concurrency_tests
+    - transaction_rollback_tests
+    - no_network_wait_inside_transaction
+
+dispatch_gate:
+  real_paid_dispatch_requires:
+    - all_required_hard_caps_configured
+    - all_required_hard_caps_valid
+    - currency_conversion_verified_when_required
+    - cost_estimation_method_verified
+    - budget_reservation_committed
+    - provider_authorization_valid
+    - explicit_user_approval
+  failure_behavior: deny_dispatch
+  mock_mode:
+    allowed_without_hard_caps: true
+    creates_real_provider_charge: false
