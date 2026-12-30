@@ -1,0 +1,106 @@
+schema_version: "1.0"
+baseline_version: "1.0"
+
+network:
+  bind_host: "127.0.0.1"
+  allow_lan_access: false
+  policy_is_authoritative: true
+  fail_closed_on_configuration_conflict: true
+
+authentication:
+  admin_endpoints_require_auth: true
+  fail_closed: true
+  token_source: environment_or_secret_store
+  constant_time_comparison: true
+  token_rotation_required: true
+  missing_token_behavior: deny
+  invalid_token_behavior: deny
+
+secrets:
+  deny_patterns:
+    - ".env"
+    - ".env.*"
+    - "**/*.pem"
+    - "**/*.key"
+    - "**/secrets/**"
+    - "config/models.yaml"
+
+workspace:
+  root_must_be_resolved: true
+  require_relative_path_validation: true
+  reject_external_symlinks: true
+  reject_junctions: true
+  reject_reparse_points: true
+  reject_mount_points: true
+  revalidate_before_write: true
+
+  windows_handle_verification:
+    required: true
+    status: not_implemented
+    candidate_apis:
+      - CreateFileW
+      - GetFileInformationByHandle
+      - GetFinalPathNameByHandleW
+      - DeviceIoControl
+
+  path_collision:
+    case_collision: reject
+    unicode_normalization: NFC
+    unicode_collision: reject
+    status: pending_implementation_and_testing
+
+runner:
+  enabled: false
+  shell: false
+  require_absolute_executable_path: true
+  allow_path_lookup: false
+  executable_allowlist: []
+  argument_allowlist: []
+  environment_allowlist: []
+  timeout_seconds: 120
+  max_output_bytes: 1048576
+
+  process_management:
+    mode: process_managed_only
+    windows_job_object_required: true
+    job_object_status: not_implemented
+    full_os_sandbox_claimed: false
+
+release_guard:
+  hash_algorithm: SHA256
+  canonicalization: RFC8785_OR_STRICT_EQUIVALENT
+  unicode_normalization: NFC
+  path_separator: "/"
+  newline_policy: explicit_per_file
+  binary_hash: raw_sha256
+
+  manifest:
+    include_added_files: true
+    include_modified_files: true
+    include_deleted_files: true
+    include_renamed_files: true
+    include_file_mode: true
+
+  approval:
+    ttl_seconds: 1800
+    bind_base_ref: true
+    bind_manifest: true
+    bind_diff_sha256: true
+    require_approver_identity: true
+    recompute_before_apply: true
+
+approvals:
+  code_changes_require_user_approval: true
+  git_commit_requires_user_approval: true
+  git_push_requires_user_approval: true
+  production_release_requires_user_approval: true
+
+automation:
+  auto_apply_changes: false
+  auto_commit: false
+  auto_push: false
+  auto_release: false
+
+logging:
+  redact_secrets: true
+  provider_request_id_may_be_null: true

@@ -1,0 +1,94 @@
+schema_version: "1.0"
+baseline_version: "1.0"
+
+budget:
+  currency: TWD
+  provider_billing_currency: USD
+  monthly_target_twd: 3000
+  hard_caps:
+    per_run: null
+    daily: null
+    monthly: null
+  fx_conversion:
+    enabled: false
+    status: pending_verification
+
+cost_states:
+  - estimated
+  - reported_usage
+  - derived_cost
+  - unknown_unreconciled
+
+reservation:
+  transaction_mode: BEGIN_IMMEDIATE
+  idempotency_key:
+    - run_id
+    - role
+    - attempt_id
+
+  lease:
+    ttl_seconds: 90
+    heartbeat_interval_seconds: 20
+    max_missed_heartbeats: 2
+    stale_grace_seconds: 30
+    status:
+      - created
+      - leased_active
+      - heartbeat_stale
+      - expired_pending_audit
+      - released
+      - settled
+      - voided
+    parameters_status: provisional_pending_stress_test
+
+provider_request:
+  states:
+    - not_sent
+    - dispatched
+    - streaming
+    - completed
+    - timed_out
+    - stream_broken
+    - parse_failed
+    - cancelled_client_side
+    - outcome_unknown
+
+reconciliation:
+  states:
+    - reserved_estimated
+    - reconciled_reported
+    - reconciled_derived
+    - unknown_unreconciled
+    - partially_reconciled
+    - refunded_adjusted
+
+  rules:
+    uncertain_charges_must_not_be_released: true
+    missing_usage_is_not_zero: true
+    late_usage_must_be_preserved: true
+    late_usage_adjustment_idempotent: true
+    ledger_append_only: true
+
+retry:
+  ambiguous_delivery_retry_allowed: false
+  provider_idempotency_assumed: false
+  recheck_budget_before_retry: true
+  new_attempt_id_required: true
+
+sqlite:
+  busy_timeout_ms: 5000
+  max_retries: 5
+  backoff_min_ms: 25
+  backoff_max_ms: 500
+  parameters_status: pending_verification
+
+estimation:
+  fallback_characters_per_token: 2.2
+  reserve_multiplier: 1.25
+  parameters_status: provisional
+  estimated_usage_is_confirmed_usage: false
+
+thresholds:
+  warning: null
+  critical: null
+  pending_user_approval: true

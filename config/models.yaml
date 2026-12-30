@@ -1,0 +1,103 @@
+schema_version: "1.0"
+baseline_version: "1.0"
+
+provider_slots:
+  openai:
+    configured: true
+    enabled: true
+    credentials_required: true
+    connection_verified: false
+    capability_verified: false
+    role: planner_orchestrator
+    model: null
+
+  anthropic:
+    configured: true
+    enabled: true
+    credentials_required: true
+    connection_verified: false
+    capability_verified: false
+    role: builder
+    model: null
+
+  google:
+    configured: true
+    enabled: false
+    credentials_required: false
+    connection_verified: false
+    capability_verified: false
+    role: reserved_provider
+    model: null
+
+  deepseek:
+    configured: true
+    enabled: false
+    credentials_required: false
+    connection_verified: false
+    capability_verified: false
+    role: verifier
+    model: null
+
+  xai:
+    configured: true
+    enabled: true
+    credentials_required: true
+    connection_verified: false
+    capability_verified: false
+    role: independent_reviewer
+    model: null
+
+candidates:
+  muse:
+    configured: true
+    enabled: false
+    credentials_required: false
+    connection_verified: false
+    capability_verified: false
+    role: verifier_candidate
+    model: null
+    acceptance_requirements:
+      - official_api_availability
+      - account_and_region_eligibility
+      - pricing_verification
+      - sdk_or_http_contract_verification
+      - connection_test
+      - capability_test
+      - explicit_user_approval
+
+roles:
+  planner_orchestrator:
+    provider: openai
+    required: true
+
+  builder:
+    provider: anthropic
+    required: true
+
+  verifier:
+    provider: deepseek
+    required: false
+    fallback_candidate: muse
+
+  independent_reviewer:
+    provider: xai
+    required: false
+
+  reserved_provider:
+    provider: google
+    required: false
+
+activation_rules:
+  disabled_provider:
+    create_client: false
+    require_credentials: false
+    accept_tasks: false
+
+  missing_enabled_credentials:
+    startup_error: true
+
+  connection_verification:
+    independent_from_capability_verification: true
+
+  candidate_activation:
+    requires_explicit_user_approval: true
