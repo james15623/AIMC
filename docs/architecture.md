@@ -1,328 +1,117 @@
-# AIMC Architecture
+# AIMC Architecture Specification
 
-**Version:** 1.0  
-**Status:** Design Baseline Candidate  
-**Implementation Status:** Not Implemented
+> Version: 1.1 — DRAFT / NOT APPROVED / NOT IMPLEMENTED  
+> Release decision: NO-GO for real provider spend, Runner, Release Apply, merge, or production release.
 
-## 1. Project Objective
+## 1. Purpose
 
-AIMC (AI Multi-Model Control Center) is a multi-provider AI orchestration platform.
+AIMC coordinates independent model providers through explicit roles, auditable execution, budget reservations, and approval gates. Initial scope is reliable independent calls, parallel streaming, cancellation, persistence, and cross-review. Dynamic agent planning and autonomous code changes are later phases.
 
-Its objectives are:
+This is a design baseline, not evidence that controls are implemented or tested. Pending or provisional controls block the affected capability.
 
-- Coordinate multiple independent AI providers.
-- Assign specialized roles to providers.
-- Execute tasks independently or concurrently.
-- Stream and preserve provider events.
-- Track API usage and estimated costs.
-- Manage workspace changes safely.
-- Require explicit approval before applying code changes.
-- Support future AI Agent planning and execution.
+## 2. Principles
 
-## 2. Technology Stack
+- Default deny; fail closed when security or budget state is incomplete.
+- Disabled providers do not block Mock-mode development.
+- Paid dispatch requires explicit user authorization, verified provider capability, configured hard caps, and committed reservation.
+- No exactly-once delivery claim across a network boundary.
+- Uncertain provider outcomes and charges are preserved for reconciliation.
+- Model output and external documents are untrusted data.
+- No automatic commit, push, merge, or production release.
+- Approval applies only to the exact reviewed change set.
 
-Initial target environment:
+## 3. Technology and deployment
 
-- Operating System: Windows
-- Python: 3.12+
-- API Framework: FastAPI
-- Database: SQLite
-- Streaming: SSE / WebSocket
-- Version Control: Git / GitHub
-- Provider Integration: Official APIs and SDKs
+Initial target: Windows local development, Python 3.12+, FastAPI, SQLite, provider-specific adapters, SSE or WebSocket streaming, and Git/GitHub. Default bind is 127.0.0.1; LAN access is disabled. Database, audit data, and credentials must be outside the AI-editable workspace. Example relative paths must be resolved against a documented application data root before implementation.
 
-## 3. Provider Architecture
+## 4. Provider roles and states
 
-### Original Provider Slots
+| Provider | Intended role | Initial status |
+|---|---|---|
+| OpenAI / GPT | Planner and orchestrator | Disabled |
+| Anthropic / Claude | Builder | Disabled |
+| Google / Gemini | Reserved provider; manual review may occur outside AIMC | Disabled |
+| DeepSeek | Verifier | Disabled pending availability/access verification |
+| xAI / Grok | Independent reviewer | Disabled |
+| Muse | Candidate verifier only | Not accepted as official API provider |
 
-| Provider | Role | Enabled | Verification |
-|---|---|---|---|
-| OpenAI | Planner / Orchestrator | Yes | Not verified |
-| Anthropic | Builder | Yes | Not verified |
-| Google | Reserved Provider | No | Not verified |
-| DeepSeek | Verifier | No | Not verified |
-| xAI | Independent Reviewer | Yes | Not verified |
+Distinct states: configured, enabled, credentials_available, connection_verified, capability_verified, real_api_approved. Do not collapse them into one boolean.
 
-### Candidate Provider
+Disabled providers must not require credentials, instantiate real clients, accept tasks, or make network requests. Mock mode uses role-mapped Mock adapters and does not require real providers to be enabled. Missing providers block real execution only when their role is required for that execution.
 
-Muse is currently a candidate verifier.
+Muse is not an automatic DeepSeek substitute. Acceptance requires official API availability, account/region eligibility, pricing, SDK/HTTP contract, credential handling, connection and capability tests, budget integration, and explicit user approval.
 
-Muse must not be automatically activated.
+## 5. Components
 
-Requirements:
+- API: authenticated requests, schema validation, run status, streaming, Host/Origin/CSRF protections.
+- Orchestrator: Run lifecycle, role/provider selection, request coordination, event persistence; cannot bypass policy or Budget Manager.
+- Provider adapters: normalize requests, streaming, cancellation, errors, retries, and usage. Record SDK/contract versions. Disable or verify SDK retries before real dispatch.
+- Budget Manager: hard caps, reservations, leases, usage ledger, reconciliation. Reserve before dispatch; never hold DB transactions during network waits.
+- Workspace Manager: verified workspace boundary. Path normalization alone is insufficient on Windows; verify opened handle identity.
+- Runner: disabled. Future activation requires process lifecycle controls; Job Object is not a complete OS sandbox.
+- Release Guard: canonical manifest and Diff, approval bound to base commit and hashes; not implemented.
 
-- Official API availability.
-- Account and regional eligibility.
-- Pricing verification.
-- SDK or HTTP contract verification.
-- Connection testing.
-- Capability testing.
-- Explicit user approval.
+## 6. Separate state machines
 
-### Provider State Separation
+Run, Budget/Lease, Provider Request, Reconciliation, and Release Approval are independent. Every transition must define source, target, preconditions, authorization, atomic DB operation, event, failure behavior, and restart recovery. Illegal transitions are rejected.
 
-The following states must remain independent:
+Run lifecycle vocabulary: created, validated, planning, budget_reserved, executing, collecting, verifying, awaiting_approval, completed, failed, cancelled, partially_completed. A full transition table is required before implementation.
 
-- configured
-- enabled
-- credentials_available
-- connection_verified
-- capability_verified
+Provider request states: not_sent, dispatch_intent_recorded, dispatched, streaming, completed, timed_out, stream_broken, parse_failed, cancelled_client_side, outcome_unknown. Persist dispatch intent before network dispatch. Crash after intent with delivery unknown defaults to outcome_unknown. Ambiguous delivery is not automatically retried. Exactly-once delivery is not claimed.
 
-A disabled provider must not require credentials, create a client, or receive tasks.
+Lease expiry alone must not release uncertain cost. Timing remains unset until concurrency, heartbeat, and crash-recovery tests justify it.
 
-## 4. Main Components
+Reconciliation states include estimated, reported_usage, derived_cost, unknown_unreconciled, partially_reconciled, and refunded_adjusted. Missing usage is not zero. Uncertain charges are not released. Late usage is appended idempotently; ledger history is not overwritten.
 
-### API Layer
+## 7. Budget and dispatch contract
 
-Responsibilities:
+Required hard caps: per_run, daily, monthly. All must be configured as valid positive values before paid dispatch; null or invalid means deny. No default cap is invented.
 
-- Receive user requests.
-- Validate request parameters.
-- Manage authentication.
-- Expose run status and event streams.
+Cross-currency dispatch is blocked until a verified timestamped FX snapshot and deterministic rounding rule exist. Every logical task, attempt, dispatch, reservation, and usage event has a distinct identity. DB schema and uniqueness semantics must prevent duplicate reservation and duplicate usage application.
 
-### Orchestrator
+Dispatch sequence:
+1. Validate authorization and provider state.
+2. Validate hard caps and FX.
+3. Estimate worst-case exposure with a verified estimator and maximum output.
+4. Atomically reserve budget.
+5. Persist dispatch intent.
+6. Dispatch through adapter with verified retry behavior.
+7. Persist stream and terminal outcomes.
+8. Reconcile usage or preserve outcome_unknown.
+9. Append corrections; do not mutate ledger history.
 
-Responsibilities:
+## 8. Usage and estimation
 
-- Create and manage runs.
-- Assign tasks to providers.
-- Coordinate execution.
-- Collect results.
-- Manage retries and cancellation.
+Normalized usage supports input/output tokens, cached input, cache writes, reasoning tokens, other billable units, provider request/usage IDs, reported/derived cost, currency, pricing version, model, SDK version, and source. Mappings require official documentation and verification date. Unknown fields are not zero. Estimation is not actual usage. Chinese token estimation and reserve multipliers require empirical validation; unverified estimation blocks real dispatch.
 
-### Provider Adapter
+## 9. SQLite
 
-Responsibilities:
+Financial operations require atomic transactions and unique constraints. Baseline proposes BEGIN IMMEDIATE and bounded lock handling. Journal mode, synchronous mode, foreign keys, connection ownership, event-loop behavior, and retry semantics remain pending. Test contention, crash, and commit failure.
 
-- Maintain independent provider clients.
-- Normalize responses and errors.
-- Handle streaming.
-- Record usage and request identifiers.
+## 10. Events, streaming, checkpoints, cancellation
 
-### Budget Manager
+Events require monotonic per-run sequence numbers and durable persistence before publication. Reconnect semantics and replay gaps must be defined. Checkpoint and event cursor updates are atomic. Invalidate checkpoints when dependencies change. Distinguish user cancellation, provider cancellation acknowledgement, local stream closure, and uncertain remote completion. Client disconnect does not prove provider execution stopped.
 
-Responsibilities:
+## 11. Startup and configuration
 
-- Reserve estimated costs.
-- Track actual usage.
-- Reconcile charges.
-- Prevent duplicate settlement.
-- Preserve uncertain charges.
+Policy is authoritative. Mock mode starts without real credentials. Disabled providers are not instantiated. Enabled provider missing credentials or model ID blocks real execution. Validate configuration before serving. Runtime secrets, database, audit logs, and generated artifacts are not committed. Implement and test exact config precedence and path resolution.
 
-### Workspace Manager
+## 12. Delivery phases
 
-Responsibilities:
-
-- Restrict file access to approved workspace.
-- Validate paths.
-- Reject unsafe links and reparse points.
-- Generate change manifests.
-
-### Runner
-
-Responsibilities:
-
-- Execute explicitly permitted commands.
-- Enforce executable and argument allowlists.
-- Apply timeouts.
-- Manage process cleanup.
-
-Runner remains disabled until its security requirements are implemented and tested.
-
-### Release Guard
-
-Responsibilities:
-
-- Generate deterministic change manifests.
-- Calculate SHA-256 hashes.
-- Validate approval records.
-- Recheck changes before applying them.
-
-## 5. Run Lifecycle
-
-A run may transition through:
-
-1. created
-2. validated
-3. planning
-4. budget_reserved
-5. executing
-6. collecting
-7. verifying
-8. awaiting_approval
-9. completed
-10. failed
-11. cancelled
-12. partially_completed
-
-Invalid transitions must be rejected.
-
-## 6. Independent State Machines
-
-AIMC must maintain separate state machines for:
-
-- Run lifecycle
-- Budget reservation lease
-- Provider request lifecycle
-- Cost reconciliation
-
-A single run state must not replace provider request or financial reconciliation states.
-
-## 7. Budget and Reservation Rules
-
-- Use SQLite BEGIN IMMEDIATE for reservation transactions.
-- Use idempotency keys based on run_id, role, and attempt_id.
-- Do not hold SQLite transactions while waiting for provider APIs.
-- Expiration alone must not release uncertain charges.
-- Missing usage must never be treated as zero.
-- Late usage must be preserved and reconciled idempotently.
-
-Lease timing parameters remain provisional pending stress testing.
-
-## 8. Provider Request and Retry Rules
-
-Provider request states include:
-
-- not_sent
-- dispatched
-- streaming
-- completed
-- timed_out
-- stream_broken
-- parse_failed
-- cancelled_client_side
-- outcome_unknown
-
-Retry rules:
-
-- Confirmed not-sent requests may be retried.
-- Ambiguous delivery must not be retried automatically.
-- Provider idempotency must not be assumed.
-- Every new attempt requires a new attempt_id.
-- Budget availability must be rechecked before retrying.
-
-## 9. Event Schema
-
-Normalized provider events should contain:
-
-- schema_version
-- run_id
-- seq
-- attempt_id
-- role
-- provider
-- model
-- event_type
-- timestamp
-- request_id
-- finish_reason
-- usage
-- error
-- payload
-
-Provider request IDs may be null when unavailable.
-
-## 10. Usage Schema
-
-Normalized usage fields:
-
-- input_tokens
-- output_tokens
-- cached_input_tokens
-- reasoning_tokens
-- total_tokens
-- estimated
-- source
-- pricing_version
-
-Estimated usage must remain distinguishable from provider-reported usage.
-
-## 11. Cancellation
-
-Cancellation must:
-
-- Stop local orchestration.
-- Attempt to close active streams.
-- Release resources safely.
-- Preserve uncertain provider outcomes.
-- Reconcile late usage when available.
-
-Client-side cancellation does not prove that the provider stopped processing.
-
-## 12. Checkpoints
-
-Checkpoints should preserve:
-
-- Run state.
-- Provider attempts.
-- Normalized events.
-- Budget reservations.
-- Reconciliation state.
-- Artifact references.
-- Approval records.
-
-If an upstream artifact changes, dependent downstream results must be marked stale.
-
-## 13. Development Phases
-
-### Phase 0: Foundation
-
-- Project structure.
-- Configuration loading.
-- Logging.
-- SQLite initialization.
-
-### Phase 1: Provider Integration
-
-- Independent provider adapters.
-- Connection verification.
-- Streaming normalization.
-- Error normalization.
-
-### Phase 2: Budget Management
-
-- Atomic reservations.
-- Idempotent settlement.
-- Lease recovery.
-- Late usage reconciliation.
-
-### Phase 3: Workspace Security
-
-- Path validation.
-- File access restrictions.
-- Change manifest generation.
-
-### Phase 4: Approval and Release
-
-- Diff generation.
-- SHA-256 verification.
-- Approval validation.
-- Controlled application.
-
-### Phase 5: Agent Orchestration
-
-- Multi-model planning.
-- Parallel execution.
-- Independent review.
-- Checkpoint recovery.
-
-## 14. Current Release Status
-
-**NO-GO**
-
-The architecture is a design baseline candidate.
-
-The following remain unimplemented or unverified:
-
-- Provider API integration.
-- Windows handle-level workspace security.
-- Windows Job Object process management.
-- Budget concurrency and recovery tests.
-- Provider usage mapping.
-- Canonicalization implementation.
-- Release Guard implementation.
-- Full acceptance test evidence.
-
-No implementation or production readiness is implied by this document.
+| Phase | Scope | Gate |
+|---|---|---|
+| 0 | Structure, config schema, logging, SQLite, Mock only | No real calls |
+| 1 | Budget ledger, reservation, Lease, state persistence | Budget/state tests pass |
+| 2 | Provider adapters and normalized streaming | Mock first; real APIs only after explicit approval |
+| 3 | Workspace boundary and Windows handle verification | Security tests pass |
+| 4 | Release Guard and exact-Diff approval | Replay/tamper tests pass |
+| 5 | Runner prototype | Disabled until process tests pass |
+| 6 | Agent orchestration and cross-review | Prior gates satisfied |
+
+## 13. NO-GO
+
+No paid API while caps, FX, estimator, provider mappings, reservation, or recovery are incomplete. No Runner while process containment is unimplemented. No Release Apply, automatic commit/push/merge, or production release while approval integrity is unimplemented.
+
+## 14. Open decisions
+
+Close transition tables and invariants; DB schema/idempotency; Lease timing; FX source/rounding; provider usage mapping and SDK versions; Windows hard-link/handle policy; canonicalization vectors; admin token lifecycle; approval signature keys; event replay/checkpoint invalidation; path resolution; and quantitative acceptance thresholds.
