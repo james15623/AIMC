@@ -1,6 +1,6 @@
 # AIMC Security and Release Specification
 
-> Version: 1.2 — DRAFT / NOT IMPLEMENTED / NO-GO
+> Version: 1.2.1 — DESIGN REVISION APPROVED / NOT IMPLEMENTED / TESTS NOT EXECUTED / NO-GO
 > This document defines required controls. It does not claim that
 > any control currently exists or has passed testing.
 
@@ -14,6 +14,14 @@ No paid dispatch without:
 - committed reservation;
 - valid operation-scoped user approval;
 - all applicable Policy Gate checks.
+
+Verified-free dispatch is a separate policy route. It requires proof
+of free eligibility, remaining quota/rate limits, and that quota
+exhaustion or overage cannot automatically create a billable request.
+It does not require paid caps or paid-operation approval. Unknown
+pricing, uncertain overage behavior, or automatic paid fallback means
+deny. Free quota exhaustion stops dispatch and requires separate
+approval before any paid route can be used.
 
 No automatic commit, push, merge, or production release.
 
@@ -345,6 +353,10 @@ pending user decision and implementation.
 ## 14. Release gates
 
 NO-GO until evidence exists.
+
+### Verified-free API dispatch
+Requires verified free eligibility, quota/rate limits, no automatic
+billable overage/fallback, and all common security controls.
 
 ### Paid API dispatch
 Requires verified caps, FX where applicable, estimator, provider

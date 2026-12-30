@@ -1,6 +1,6 @@
 # AIMC Test Matrix and Acceptance Gates
 
-> Version: 1.2 — DRAFT / NOT EXECUTED / NO-GO
+> Version: 1.2.1 — DESIGN REVISION APPROVED / TESTS NOT EXECUTED / NO-GO
 > No test is passed unless actual results and evidence are recorded.
 
 ## 1. Test record requirements
@@ -65,6 +65,13 @@ A documentation review does not prove implementation safety.
 | BUD-022 | Actual usage exceeds estimate | Append overrun adjustment; preserve original reservation |
 | BUD-023 | Unknown cost after provider dispatch | Preserve uncertainty; do not release automatically |
 | BUD-024 | Free-first candidate has unverified pricing | Do not classify as free; paid dispatch denied |
+| BUD-025 | Verified free quota remains available | Allow only the verified-free gate; no paid reservation required |
+| BUD-026 | Free quota is exhausted | Deny; never automatically fall back to paid |
+| BUD-027 | Free eligibility or quota is unverified | Deny free dispatch |
+| BUD-028 | Free tier may incur automatic billable overage | Deny free dispatch |
+| BUD-029 | Paid dispatch with any null hard cap | Deny before network dispatch |
+| BUD-030 | Ledger receives refund/correction | Append compensating entry; preserve original |
+| BUD-031 | Actual cost exceeds reservation | Preserve reservation and append overrun adjustment |
 
 ## 4. Provider adapter and request lifecycle
 
@@ -90,6 +97,8 @@ A documentation review does not prove implementation safety.
 | PRV-018 | Provider cancellation is not acknowledged | Remote outcome remains uncertain |
 | PRV-019 | Provider request ID is missing | Preserve internal identity and reconciliation evidence |
 | PRV-020 | Provider SDK version changes | Re-run contract tests before real dispatch |
+| PRV-021 | Response parsing fails after bytes received | Do not infer non-delivery or zero cost |
+| PRV-022 | Provider lacks official idempotency support | Keep idempotency key internal; do not send unsupported header |
 
 ## 5. Database and recovery
 
@@ -127,6 +136,10 @@ A documentation review does not prove implementation safety.
 | MAP-010 | Usage currency differs | Verified FX or block |
 | MAP-011 | Duplicate usage without provider ID | Deterministic fingerprint or manual adjudication |
 | MAP-012 | Pricing version changes | Historical entries retain original pricing version |
+| MAP-013 | Fingerprint fields arrive in different order | Canonical fingerprint remains deterministic |
+| MAP-014 | Missing field differs from explicit null | Fingerprints remain distinct |
+| MAP-015 | Provider request ID is absent | Link via internal dispatch_id; do not merge unrelated events |
+| MAP-016 | Decimal amounts cross rounding boundaries | Ledger remains deterministic without binary float |
 
 ## 7. Windows workspace security
 
@@ -281,6 +294,12 @@ A separate implementation review and explicit user approval remain required.
 | DOC-010 | Unresolved attempt behavior | No automatic retry or cost release |
 | DOC-011 | Data root and workspace separation | Same path safety requirements |
 | DOC-012 | Approval record | Static YAML cannot authorize paid operations |
+| DOC-013 | Provider Request states | parse_failed and manually_adjudicated semantics match architecture |
+| DOC-014 | Lease states | expired_pending_audit belongs only to Lease |
+| DOC-015 | Reconciliation lifecycle | Exact state names match budgets.yaml |
+| DOC-016 | SQLite contention parameters | Unverified values remain null/pending |
+| DOC-017 | Free and paid dispatch routes | Distinct gates; no automatic paid fallback |
+| DOC-018 | Ledger correction semantics | Append-only compensating entries; originals immutable |
 
 ## 15. Mock fault-injection tests
 
@@ -320,7 +339,9 @@ All mandatory budget and concurrency tests must pass.
 Provider adapters, usage mapping, retries, timeouts, cancellation,
 pricing verification, and explicit budget authorization.
 
-Real provider calls require separate approval.
+Verified-free calls require the free-route evidence and separate
+activation approval. Paid calls require the complete paid-route gate
+and operation-scoped approval.
 
 ### Gate D — Windows Workspace
 Handle verification, path boundary, data-root separation,

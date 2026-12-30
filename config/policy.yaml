@@ -1,11 +1,14 @@
 # ============================================================
 # AIMC Security Policy
-# Version: 1.2
-# Status: DRAFT / NOT APPROVED
+# Version: 1.2.1
+# Design Revision: APPROVED
+# Implementation: NOT IMPLEMENTED
+# Tests: NOT EXECUTED
+# Production: NO-GO
 # ============================================================
 
-schema_version: "1.2"
-baseline_version: "1.2"
+schema_version: "1.2.1"
+baseline_version: "1.2.1"
 
 policy:
   authority: highest
@@ -38,7 +41,33 @@ dispatch_gate:
     external_provider_network_request_allowed: false
     real_provider_charge_allowed: false
 
-  real_provider_dispatch:
+  verified_free_provider_dispatch:
+    require_all:
+      - execution_mode_is_real
+      - provider_is_configured
+      - provider_is_enabled
+      - provider_credentials_are_available
+      - provider_connection_is_verified
+      - provider_capability_is_verified
+      - model_id_is_present
+      - provider_free_eligibility_is_verified
+      - free_quota_and_rate_limits_are_verified
+      - provider_cannot_auto_fallback_to_billable_usage
+      - no_unresolved_prior_attempt_exists
+      - provider_endpoint_passes_network_policy
+      - required_security_controls_are_verified
+    forbid_all:
+      - unknown_or_unverified_pricing
+      - automatic_paid_fallback
+      - unverified_overage_billing_behavior
+    budget_reservation_required: false
+    paid_operation_approval_required: false
+    exhaustion_behavior: deny_and_require_separate_paid_approval
+    missing_requirement_behavior: deny
+    denial_must_occur_before_network_dispatch: true
+    denial_reason_must_be_audited: true
+
+  paid_provider_dispatch:
     require_all:
       - execution_mode_is_real
       - provider_is_configured
@@ -60,10 +89,16 @@ dispatch_gate:
       - approval_is_not_revoked
       - provider_endpoint_passes_network_policy
       - required_security_controls_are_verified
-
     missing_requirement_behavior: deny
     denial_must_occur_before_network_dispatch: true
     denial_reason_must_be_audited: true
+
+  real_provider_dispatch:
+    route_selection:
+      verified_free: verified_free_provider_dispatch
+      paid: paid_provider_dispatch
+      unknown_or_unverified_pricing: deny
+    automatic_free_to_paid_fallback: false
 
   approval_contract:
     source: persistent_database_record
@@ -98,6 +133,8 @@ dispatch_gate:
     unverified_connection_behavior: deny
     unverified_capability_behavior: deny
     unverified_pricing_behavior: deny
+    free_dispatch_requires_verified_free_eligibility_and_no_billable_overage: true
+    paid_dispatch_requires_verified_pricing_and_full_budget_gate: true
 
 network:
   bind_host: "127.0.0.1"

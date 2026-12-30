@@ -1,11 +1,14 @@
 # ============================================================
 # AIMC Budget and Cost Control
-# Version: 1.2
-# Status: DRAFT / NOT APPROVED
+# Version: 1.2.1
+# Design Revision: APPROVED
+# Implementation: NOT IMPLEMENTED
+# Tests: NOT EXECUTED
+# Production: NO-GO
 # ============================================================
 
-schema_version: "1.2"
-baseline_version: "1.2"
+schema_version: "1.2.1"
+baseline_version: "1.2.1"
 
 budget:
   ledger_currency: TWD
@@ -34,7 +37,7 @@ budget:
     verified_free_status_required: true
     unknown_pricing_is_not_free: true
     free_tier_limits_must_be_verified: true
-    free_tier_exhaustion_behavior: deny_or_request_user_approval
+    free_tier_exhaustion_behavior: deny_and_require_separate_paid_approval
     no_automatic_paid_fallback: true
 
   fx_conversion:
@@ -51,13 +54,12 @@ budget:
       - persisted_rate_snapshot
     unavailable_rate_behavior: block_cross_currency_paid_dispatch
 
-cost_states:
+cost_observation_types:
   - estimated
   - reported_usage
   - derived_cost
-  - unknown_unreconciled
-  - partially_reconciled
-  - refunded_adjusted
+
+# Observation types are evidence categories, not reconciliation lifecycle states.
 
 reservation:
   transaction_mode: BEGIN_IMMEDIATE
@@ -147,6 +149,19 @@ provider_request:
     - cancelled_client_side
     - confirmed_not_sent
     - outcome_unknown
+    - manually_adjudicated
+  state_semantics:
+    parse_failed:
+      means: response_received_but_could_not_be_parsed
+      does_not_prove_non_delivery: true
+      reconcile_usage_or_mark_outcome_unknown: true
+    manually_adjudicated:
+      requires_authorized_human: true
+      requires_evidence_and_audit: true
+      does_not_authorize_retry_by_itself: true
+    expired_pending_audit:
+      belongs_to: lease_state_machine
+      must_not_be_used_as_provider_request_state: true
 
   dispatch_rules:
     persist_intent_before_network_dispatch: true
@@ -167,6 +182,14 @@ reconciliation:
     - partially_reconciled
     - refunded_adjusted
 
+  state_semantics:
+    reserved_estimated: initial_cost_reservation_not_actual_usage
+    reconciled_reported: provider_reported_usage_verified_and_applied
+    reconciled_derived: cost_derived_from_verified_usage_and_pricing
+    unknown_unreconciled: delivery_or_cost_not_yet_verified
+    partially_reconciled: some_amount_verified_some_amount_unresolved
+    refunded_adjusted: compensating_entry_added_for_verified_refund_or_correction
+
   rules:
     uncertain_charges_must_not_be_released: true
     missing_usage_is_not_zero: true
@@ -178,22 +201,47 @@ reconciliation:
     manual_adjudication_must_be_audited: true
 
   usage_deduplication:
+    internal_idempotency_key:
+      scope: aimc_internal_only
+      provider_idempotency_header_allowed_only_if_officially_supported: true
+      provider_support_must_be_verified_per_adapter: true
     prefer_provider_usage_record_id: true
     fallback_to_provider_request_id_and_usage_type: true
     fallback_to_deterministic_payload_fingerprint: true
     fingerprint_algorithm: SHA256
     fingerprint_input_must_be_versioned: true
+    canonicalization:
+      field_order: deterministic_schema_defined_order
+      missing_fields: explicit_presence_marker_distinct_from_null
+      numeric_values: canonical_decimal_representation
+      strings: UTF8_with_documented_unicode_normalization
+      provider_metadata: allowlisted_fields_only_and_schema_versioned
+      algorithm_version_required: true
     do_not_use_random_internal_id_as_deduplication_key: true
     insufficient_identity_behavior: hold_for_manual_adjudication
     duplicate_receipt_behavior: return_existing_reconciliation_result
 
   missing_provider_identifiers:
     generate_internal_usage_event_id: true
+    link_to_internal_dispatch_id: true
     preserve_raw_provider_metadata_securely: true
+    missing_provider_request_id_must_not_merge_unrelated_events: true
     do_not_merge_unrelated_null_identifiers: true
     do_not_assume_missing_usage_is_zero: true
 
   settlement:
+    monetary_representation:
+      use_decimal_or_integer_minor_units: true
+      binary_floating_point_for_ledger_amounts_allowed: false
+    refunds_and_corrections:
+      overwrite_original_ledger_entry_allowed: false
+      append_compensating_entry: true
+      reference_original_entry: true
+      negative_amount_semantics_must_be_explicitly_tested: true
+    overrun:
+      preserve_original_reservation: true
+      append_actual_cost_adjustment: true
+      do_not_silently_increase_or_replace_cap: true
     reported_usage_preferred_when_verified: true
     derived_cost_must_be_labeled: true
     estimated_cost_must_not_be_labeled_as_actual: true
@@ -268,10 +316,10 @@ thresholds:
 
 sqlite:
   transaction_mode: BEGIN_IMMEDIATE
-  busy_timeout_ms: 5000
-  max_retries: 5
-  backoff_min_ms: 25
-  backoff_max_ms: 500
+  busy_timeout_ms: null
+  max_retries: null
+  backoff_min_ms: null
+  backoff_max_ms: null
   journal_mode: pending_verification
   synchronous_mode: pending_verification
   foreign_keys: pending_verification

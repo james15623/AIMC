@@ -1,6 +1,6 @@
 # AIMC Architecture Specification
 
-> Version: 1.2 — DRAFT / NOT APPROVED / NOT IMPLEMENTED
+> Version: 1.2.1 — DESIGN REVISION APPROVED / NOT IMPLEMENTED / TESTS NOT EXECUTED / NO-GO
 > Release decision: NO-GO for paid API dispatch, Runner, Release Apply,
 > merge, or production release.
 
@@ -186,7 +186,7 @@ Lease expiry alone must never release uncertain provider cost.
 
 | Source | Target | Preconditions | Failure/recovery |
 |---|---|---|---|
-| not_sent | dispatch_intent_recorded | Reservation committed; approval valid; gate passes | No network call before durable intent |
+| not_sent | dispatch_intent_recorded | Applicable free or paid Dispatch Gate passes | No network call before durable intent |
 | dispatch_intent_recorded | dispatched | Adapter begins network dispatch | If delivery cannot be proven, mark outcome_unknown |
 | dispatch_intent_recorded | confirmed_not_sent | Positive evidence proves no request was sent | Retry may be considered after a new gate check |
 | dispatched | streaming | Response stream established | Persist events in sequence |
@@ -195,6 +195,8 @@ Lease expiry alone must never release uncertain provider cost.
 | dispatched/streaming | timed_out | Deadline reached | Do not assume provider did not process request |
 | dispatched/streaming | stream_broken | Transport stream fails | Reconcile or mark outcome_unknown |
 | dispatched/streaming | cancelled_client_side | Local cancellation requested | Remote cancellation acknowledgement is separate |
+| dispatched/streaming | parse_failed | Response received but parsing/validation failed | Delivery occurred; usage must be reconciled or outcome marked unknown |
+| outcome_unknown | parse_failed | Reliable response evidence arrives but cannot be parsed | Preserve raw evidence safely; no assumption of zero cost |
 | any ambiguous state | outcome_unknown | Delivery or provider outcome cannot be proven | No automatic retry or cost release |
 | outcome_unknown | completed | Reliable provider evidence arrives | Reconcile usage idempotently |
 | outcome_unknown | confirmed_not_sent | Positive non-delivery evidence is obtained | Retry requires new attempt and gate |
@@ -203,19 +205,31 @@ Lease expiry alone must never release uncertain provider cost.
 No transition from outcome_unknown to not_sent is allowed merely
 because a timeout or process restart occurred.
 
+parse_failed means response material was received but could not be
+validated. It does not prove non-delivery or zero cost. It may be
+resolved only by reliable provider evidence or authorized manual
+adjudication. manually_adjudicated is an audited human resolution
+state, not permission to retry. expired_pending_audit belongs only
+to the Lease state machine and is never a Provider Request state.
+
 ### 6.4 Cost reconciliation state machine
+
+Cost observations (estimated, reported_usage, derived_cost) are
+evidence types, not reconciliation lifecycle states. The lifecycle
+states below are the canonical values also listed in
+config/budgets.yaml.
 
 | Source | Target | Preconditions | Failure/recovery |
 |---|---|---|---|
-| estimated | reported_usage | Verified provider usage received | Validate mapping and deduplicate |
-| estimated | derived_cost | Verified pricing and usage calculation available | Mark as derived, not reported |
-| estimated | unknown_unreconciled | Usage or delivery cannot be confirmed | Keep uncertainty visible |
-| reported_usage | reconciled_reported | Provider usage validated and applied once | Duplicate receipt returns existing result |
-| derived_cost | reconciled_derived | Verified derivation and pricing version | Preserve calculation evidence |
+| reserved_estimated | reconciled_reported | Provider usage verified, mapped, and applied once | Duplicate receipt returns existing result |
+| reserved_estimated | reconciled_derived | Verified usage and pricing calculation available | Preserve calculation evidence and label as derived |
+| reserved_estimated | unknown_unreconciled | Delivery or cost cannot be confirmed | Keep uncertainty visible; do not release reservation |
 | unknown_unreconciled | partially_reconciled | Only part of usage/cost is verified | Keep unresolved remainder |
+| unknown_unreconciled | reconciled_reported | Complete provider usage later verified | Append idempotent adjustment |
 | partially_reconciled | reconciled_reported | Remaining usage verified | Append adjustment |
 | partially_reconciled | reconciled_derived | Remaining cost derived under verified rules | Append adjustment |
-| reconciled_* | refunded_adjusted | Verified refund or correction evidence | Append compensating entry |
+| reconciled_reported | refunded_adjusted | Verified refund or correction evidence | Append compensating entry |
+| reconciled_derived | refunded_adjusted | Verified refund or correction evidence | Append compensating entry |
 
 Ledger entries are append-only. Corrections never overwrite original
 financial records. Missing usage is not zero.
@@ -266,6 +280,13 @@ Required constraints and indexes:
 3. Unique provider usage identity when provider supplies stable IDs.
 4. Deterministic fingerprint plus fingerprint version when provider
    usage IDs are unavailable.
+5. Internal idempotency keys are AIMC-only unless an adapter has
+   verified official Provider support for an idempotency header.
+6. Fingerprint canonicalization fixes field order, missing/null
+   semantics, decimal number representation, Unicode normalization,
+   and an allowlisted versioned metadata set.
+7. Missing Provider request IDs are linked through internal dispatch_id;
+   unrelated events with null identifiers must never be merged.
 5. Unique event sequence:
    `(run_id, sequence_number)`.
 6. At most one unresolved attempt for a logical task, enforced by a
@@ -281,8 +302,10 @@ A process-local mutex is not sufficient for multi-process correctness.
 ### 7.1 Financial invariants
 
 - Paid dispatch requires all hard caps to be configured and valid.
-- Null cap means deny.
-- Reservation commits before network dispatch.
+- Verified-free dispatch does not require paid hard caps, but must prove
+  free eligibility, remaining quota, and no billable overage or fallback.
+- Null cap means deny for paid dispatch.
+- Reservation commits before every paid network dispatch.
 - No network wait occurs inside a database transaction.
 - Unknown cost is never zero.
 - Expiration does not release uncertain cost.
@@ -290,6 +313,10 @@ A process-local mutex is not sufficient for multi-process correctness.
 - An unresolved prior attempt blocks automatic retry.
 - Duplicate usage receipt cannot create a second charge.
 - All corrections are append-only and reference the original entry.
+- Ledger amounts use decimal arithmetic or integer minor units, never
+  binary floating-point accumulation.
+- Refunds/corrections append compensating entries; originals are immutable.
+- Overruns preserve the original reservation and append an adjustment.
 
 ### 7.2 Fencing invariant
 
@@ -303,22 +330,23 @@ A stale worker with an older token cannot update authoritative state.
 
 `config/policy.yaml` is the single canonical definition.
 
-The decision consumes evidence from:
-- provider configuration and runtime verification;
-- secure credential availability;
-- provider endpoint validation;
-- verified pricing and cost estimation;
-- TWD budget caps and FX snapshot where required;
-- committed reservation;
-- persistent operation-scoped user approval;
-- absence of unresolved prior attempts;
-- required security-control verification.
+The canonical policy defines two mutually exclusive real-dispatch routes.
 
-The gate is evaluated before network dispatch. Missing, stale,
-conflicting, or unverified evidence means deny.
+Verified-free route consumes evidence for provider configuration and
+runtime verification, secure credentials, model capability, verified
+free eligibility, remaining quota/rate limits, no billable overage or
+automatic paid fallback, endpoint validation, and required security
+controls. It does not require paid caps, a paid reservation, or paid
+operation approval.
 
-Free-first routing may choose a verified free option, but cannot
-bypass the gate or infer that unknown pricing is free.
+Paid route additionally requires verified pricing and estimation,
+all positive hard caps, TWD accounting or verified FX, a committed
+reservation, no unresolved prior attempt, and persistent operation-
+scoped approval.
+
+Unknown or unverified pricing is denied. Free quota exhaustion stops
+dispatch; it never silently switches to paid service. Both routes are
+evaluated before network dispatch and fail closed on missing evidence.
 
 ## 9. Provider Adapter contract
 
@@ -407,8 +435,11 @@ Mock results must never be presented as provider-verified behavior.
 Financial operations require atomic transactions and unique
 constraints. BEGIN IMMEDIATE is the proposed transaction mode.
 
-Journal mode, synchronous mode, connection ownership, foreign-key
-settings, and async event-loop strategy remain pending verification.
+Busy timeout, retry count, backoff values, journal mode, synchronous
+mode, connection ownership, foreign-key settings, and async event-loop
+strategy remain unset or pending verification. No numeric SQLite
+contention values are approved until stress, crash-recovery, and
+multi-process tests provide evidence.
 
 Required tests:
 - lock contention;
