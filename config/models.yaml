@@ -1,103 +1,175 @@
-schema_version: "1.0"
-baseline_version: "1.0"
+# ============================================================
+# AIMC Provider Configuration
+# Version: 1.1
+# Status: DRAFT / NOT APPROVED
+# ============================================================
+
+schema_version: "1.1"
+baseline_version: "1.1"
+
+global:
+  execution_mode: mock
+  real_api_enabled: false
+  explicit_user_approval_required: true
+  mock_mode_must_not_require_provider_credentials: true
+  disabled_provider_must_not_create_client: true
 
 provider_slots:
   openai:
     configured: true
-    enabled: true
-    credentials_required: true
+    enabled: false
+    credentials_available: false
     connection_verified: false
     capability_verified: false
-    role: planner_orchestrator
     model: null
+    role: planner_orchestrator
+    required_for_real_execution: true
+    real_api_approved: false
+    status: not_activated
 
   anthropic:
     configured: true
-    enabled: true
-    credentials_required: true
+    enabled: false
+    credentials_available: false
     connection_verified: false
     capability_verified: false
-    role: builder
     model: null
+    role: builder
+    required_for_real_execution: true
+    real_api_approved: false
+    status: not_activated
 
   google:
     configured: true
     enabled: false
-    credentials_required: false
+    credentials_available: false
     connection_verified: false
     capability_verified: false
-    role: reserved_provider
     model: null
+    role: reserved_provider
+    required_for_real_execution: false
+    real_api_approved: false
+    status: not_activated
 
   deepseek:
     configured: true
     enabled: false
-    credentials_required: false
+    credentials_available: false
     connection_verified: false
     capability_verified: false
-    role: verifier
     model: null
+    role: verifier
+    required_for_real_execution: false
+    real_api_approved: false
+    status: not_activated
 
   xai:
     configured: true
-    enabled: true
-    credentials_required: true
+    enabled: false
+    credentials_available: false
     connection_verified: false
     capability_verified: false
-    role: independent_reviewer
     model: null
+    role: independent_reviewer
+    required_for_real_execution: false
+    real_api_approved: false
+    status: not_activated
 
 candidates:
   muse:
     configured: true
     enabled: false
-    credentials_required: false
+    credentials_available: false
     connection_verified: false
     capability_verified: false
-    role: verifier_candidate
     model: null
+    role: verifier_candidate
+    real_api_approved: false
+    status: candidate_not_verified
     acceptance_requirements:
-      - official_api_availability
-      - account_and_region_eligibility
-      - pricing_verification
-      - sdk_or_http_contract_verification
-      - connection_test
-      - capability_test
+      - official_api_availability_verified
+      - account_and_region_eligibility_verified
+      - pricing_verified
+      - sdk_or_http_contract_verified
+      - credential_handling_verified
+      - connection_test_passed
+      - capability_test_passed
+      - budget_integration_tested
       - explicit_user_approval
 
 roles:
   planner_orchestrator:
     provider: openai
     required: true
-
   builder:
     provider: anthropic
     required: true
-
   verifier:
     provider: deepseek
     required: false
     fallback_candidate: muse
-
   independent_reviewer:
     provider: xai
     required: false
-
   reserved_provider:
     provider: google
     required: false
+
+provider_state_contract:
+  configured: provider_slot_exists_in_configuration
+  enabled: provider_is_permitted_for_runtime_selection
+  credentials_available: valid_credential_material_available_from_secure_source
+  connection_verified: provider_authentication_and_connectivity_test_passed
+  capability_verified: required_model_capabilities_tested_and_confirmed
+  real_api_approved: explicit_user_authorization_exists_for_real_provider_use
 
 activation_rules:
   disabled_provider:
     create_client: false
     require_credentials: false
     accept_tasks: false
+    perform_network_request: false
+
+  mock_mode:
+    real_provider_clients: false
+    real_provider_network_requests: false
+    paid_dispatch: false
+    mock_adapter_allowed: true
+
+  real_dispatch:
+    require_all:
+      - global_real_api_enabled
+      - provider_enabled
+      - credentials_available
+      - connection_verified
+      - capability_verified
+      - model_id_present
+      - explicit_user_approval
+      - valid_hard_budget_caps
+      - successful_budget_reservation
+    missing_requirement_behavior: deny
 
   missing_enabled_credentials:
-    startup_error: true
-
-  connection_verification:
-    independent_from_capability_verification: true
+    behavior: fail_closed
+  unverified_connection:
+    behavior: deny_dispatch
+  unverified_capability:
+    behavior: deny_dispatch
 
   candidate_activation:
     requires_explicit_user_approval: true
+    automatic_fallback_activation: false
+
+  role_resolution:
+    mock_mode:
+      use_mock_adapter: true
+      do_not_require_real_provider_enabled: true
+    real_mode:
+      missing_required_provider: block_real_execution
+
+security:
+  provider_credentials_must_not_be_logged: true
+  provider_credentials_must_not_be_sent_to_unapproved_hosts: true
+  provider_base_url_must_pass_policy_validation: true
+  provider_sdk_automatic_retries_must_be_disabled_or_verified: true
+  provider_state_changes_must_be_audited: true
