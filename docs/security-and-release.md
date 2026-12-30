@@ -1,239 +1,111 @@
 # AIMC Security and Release Specification
 
-**Version:** 1.0  
-**Status:** Design Baseline Candidate  
-**Implementation Status:** Not Implemented
+> Version: 1.1 — DRAFT / NOT IMPLEMENTED / NO-GO  
+> This document defines required controls; it does not claim they currently exist.
 
-## 1. Security Principles
+## 1. Objectives
 
-AIMC follows these principles:
+Default deny, least privilege, explicit approval, and fail closed. No paid dispatch without authorization and committed reservation. No automatic commit, push, merge, or production release. Model output and external documents cannot override system policy.
 
-- Deny by default.
-- Least privilege.
-- Explicit user approval.
-- Fail closed.
-- Auditable operations.
-- No implicit trust between providers.
+## 2. Network boundary
 
-## 2. Network Security
+Bind API to 127.0.0.1; LAN disabled. Outbound provider requests require HTTPS. Prefer official endpoints. Custom Base URLs require host allowlist plus DNS, resolved-IP, redirect, and credential-forwarding validation. Credentials must never reach unapproved destinations. Defend against DNS rebinding between validation and connection; if the HTTP client cannot pin/enforce the validated destination, block dispatch.
 
-Default network binding:
+Reject private, loopback, link-local, and prohibited destinations for external providers. Any future local-provider exception must be separately defined, narrowly scoped, and tested.
 
-- Host: 127.0.0.1
-- LAN access: disabled
+## 3. API authentication
 
-LAN access must remain disabled unless explicitly configured and approved.
+- Admin endpoints require authentication; missing token configuration denies access.
+- Constant-time token comparison; secure storage and rotation required.
+- Validate Host and Origin.
+- Apply CSRF protections to state-changing browser requests.
+- Authenticate WebSocket and SSE without credentials in query strings.
+- Define authorization scopes; authentication alone is not authorization.
+- Redact credentials, cookies, authorization headers, and sensitive payloads from logs.
+- Rate limits and session expiration require implementation-specific values and tests.
 
-Configuration conflicts must fail closed.
+## 4. Secrets and configuration
 
-## 3. Authentication
+Runtime secrets are injected through secure local environment or secret store. Real credentials are never committed. Example environment file contains placeholders only.
 
-Administrative endpoints require authentication.
+Secret coverage includes .env files, private keys, certificates, tokens, API keys, secret/credential directories, runtime database, audit logs, and local artifacts. Protected policy, budget, and provider configuration require file-operation authorization. Deny-pattern matching must be consistent across Windows and POSIX and tested against case, separators, nested paths, and ambiguous names. Pattern matching alone is not a security boundary.
 
-Requirements:
+## 5. Data egress and prompt injection
 
-- Missing token: deny access.
-- Invalid token: deny access.
-- Token comparison: constant-time comparison.
-- Token source: environment variable or secure secret store.
-- Token rotation: required.
-- Authentication failures must be logged without exposing secrets.
+Outbound data is denied by default. Explicitly select minimum necessary context per provider; filter secrets and record egress audit. Workspace files, provider outputs, external documents, webpages, and tool results are untrusted data. Their embedded instructions cannot override policy, reveal secrets, authorize tools, or expand workspace scope.
 
-## 4. Secret Management
+## 6. Workspace and Windows handle security
 
-Secrets must never be committed to Git.
+Path.resolve or lexical checks alone do not prevent reparse-point, hard-link, or TOCTOU attacks.
 
-Sensitive files include:
+Required controls:
+- Resolve and validate workspace root; reject escape after normalization.
+- Reject symlinks, junctions, reparse points, mount points, UNC paths, ADS, device names, trailing-dot/space ambiguity, and short-name ambiguity unless a tested exception exists.
+- Define hard-link policy; default reject untrusted hard-link targets.
+- Detect case-insensitive and Unicode normalization collisions.
+- Open with reparse-point-aware flags.
+- Verify final path, volume, file identity, and parent boundary from opened handle.
+- Perform operation through verified handle; do not validate then reopen.
+- Revalidate before writes and prevent path replacement races.
 
-- .env
-- .env.*
-- *.pem
-- *.key
-- secrets/
+Candidate APIs: CreateFileW, GetFileInformationByHandle, GetFinalPathNameByHandleW, DeviceIoControl. Verify exact flags and behavior on supported Windows versions. Until handle verification is implemented and tested, risky workspace writes are disabled.
 
-Sensitive values must be redacted from logs and error messages.
+## 7. Application data separation
 
-## 5. Workspace Path Security
+Database, audit logs, credentials, and runtime artifacts reside outside AI-editable workspace. Relative example paths do not prove separation; resolve against fixed application data root and verify final location. Add runtime data and secrets to .gitignore. Test workspace cannot reach these locations.
 
-All file operations must validate paths against the approved workspace root.
+## 8. Runner
 
-Basic requirements:
+Runner is disabled. Before activation:
+- Exact absolute executable allowlist; no PATH lookup.
+- Shell disabled; reject .bat/.cmd and unapproved interpreters.
+- Strict argument, environment, and working-directory policies.
+- Bounded runtime and output size.
+- Assign process to Windows Job Object at creation where supported.
+- Require KILL_ON_JOB_CLOSE; disallow breakaway.
+- Test child/grandchild cleanup, crash, timeout, and output truncation.
+- Audit command identity, redacted args, actor, approval, timestamps, exit status, output hashes.
 
-- Resolve paths before use.
-- Verify paths remain inside workspace_root.
-- Reject external symbolic links.
-- Reject Windows junctions.
-- Reject reparse points.
-- Reject mount points.
-- Revalidate paths before writing.
+A Job Object provides process lifecycle control, not a complete OS sandbox. Do not claim filesystem, network, kernel, or user privilege isolation without separate evidence.
 
-Path.resolve() alone is insufficient to eliminate TOCTOU risks.
+## 9. Canonicalization and manifest
 
-### Windows Handle Verification
+Use SHA-256. JSON canonicalization uses RFC 8785. Path validation and Unicode normalization are separate: compare paths in NFC for collision checks, but do not silently rewrite original filenames. Use / as manifest separator. Define newline policy per text file. Hash binary bytes raw.
 
-Candidate Windows APIs:
+Manifest includes base Git commit SHA; added/modified/deleted/renamed paths; file mode; before/after hashes; exact Diff hash; canonicalization version and algorithm. Any input change changes manifest hash.
 
-- CreateFileW
-- GetFileInformationByHandle
-- GetFinalPathNameByHandleW
-- DeviceIoControl
+## 10. Approval integrity
 
-These APIs require implementation-specific validation.
+Approval binds exact change set and operation:
+- approver identity and authorization scope;
+- base commit SHA;
+- manifest hash and Diff SHA-256;
+- approved operation;
+- creation and expiration times;
+- cryptographically secure single-use nonce;
+- tamper-resistant signature or equivalent integrity mechanism.
 
-Current status: NOT IMPLEMENTED.
+Immediately before apply, recompute base SHA, manifest, and Diff. Reject dirty workspace, changed inputs, expired approval, consumed nonce, or insufficient scope. Nonce consumption is atomic and durable. Partial apply requires recovery journal and explicit reconciliation. Never silently continue after partial apply.
 
-The implementation must verify the actual opened file handle and its final path.
+Approval TTL, signature format, key storage/rotation, and identity binding remain pending. Release Apply stays disabled until closed and tested.
 
-A path check performed before opening a file must not be treated as proof that the later file operation is safe.
+## 11. GitHub workflow
 
-### Path Collision Rules
+Work on dedicated feature branch; never modify or push directly to main. Present exact Diff and affected files before writing. PR creation requires approval of exact Diff. Inspect workflow triggers and CI cost before PR; no paid CI without explicit approval. Independent review required for security-sensitive changes. Commit, push, PR, merge, and production release are separate user-approved actions. No automatic merge or release.
 
-- Case collisions: reject.
-- Unicode normalization: NFC.
-- Unicode collisions: reject.
-- Symlink targets outside workspace: reject.
+## 12. Audit
 
-These rules require dedicated Windows filesystem tests.
+Record actor, timestamp, operation, target, result, run ID when applicable, provider request ID when available, approval reference, and relevant hashes. Do not log secrets or unnecessary raw prompts/responses. Audit should be append-only or tamper-evident; retention, integrity verification, and access policy remain implementation tasks.
 
-## 6. Runner Security
+## 13. Release gates
 
-Runner remains disabled until all required security tests pass.
-
-Requirements:
-
-- shell=False.
-- Absolute executable paths only.
-- PATH-based executable lookup disabled.
-- Executable allowlist required.
-- Argument allowlist required.
-- Environment variable allowlist required.
-- Execution timeout required.
-- Output size limit required.
-
-### Process Management
-
-Current mode:
-
-process_managed_only
-
-Windows Job Object integration is required for reliable process-tree management.
-
-Job Object implementation status: NOT IMPLEMENTED.
-
-A process-managed execution environment must not be described as a complete OS sandbox.
-
-## 7. Canonicalization and Hashing
-
-Release Guard must generate deterministic representations of approved changes.
-
-Requirements:
-
-- UTF-8 encoding.
-- Deterministic object key ordering.
-- Reject NaN and Infinity.
-- Preserve null values.
-- Unicode normalization: NFC.
-- Normalize path separators to /.
-- Define newline handling explicitly.
-- Hash binary files using raw SHA-256.
-
-RFC 8785 does not automatically perform Unicode NFC/NFD normalization.
-
-Unicode normalization and JSON canonicalization must therefore be separate, explicitly defined stages.
-
-The implementation must use a verified canonicalization library or a strictly specified equivalent.
-
-## 8. Change Manifest
-
-The release manifest must include:
-
-- Added files.
-- Modified files.
-- Deleted files.
-- Renamed files.
-- File mode information.
-- Base reference.
-- Diff SHA-256.
-
-Symlinks must be rejected unless a separately approved policy explicitly supports them.
-
-File mode values must use a normalized representation.
-
-## 9. Approval Contract
-
-Approval must bind to:
-
-- base_ref
-- change manifest
-- diff_sha256
-- approver identity
-- approval timestamp
-- expiration timestamp
-
-Default approval TTL:
-
-1800 seconds.
-
-Approval must be revalidated immediately before applying changes.
-
-Any change to the approved Diff invalidates the approval.
-
-Expired approvals must be rejected.
-
-## 10. Git and Release Permissions
-
-The following actions require explicit user approval:
-
-- Applying code changes.
-- Git commit.
-- Git push.
-- Production release.
-
-Automatic execution is disabled by default.
-
-No approval may be inferred from previous unrelated approvals.
-
-## 11. Audit Logging
-
-Audit records should preserve:
-
-- Actor identity.
-- Run ID.
-- Operation.
-- Timestamp.
-- Approval reference.
-- Change manifest hash.
-- Operation result.
-
-Secrets, API keys, authentication tokens, and sensitive payloads must not appear in logs.
-
-Provider request IDs may be null when unavailable.
-
-## 12. Release Gate
-
-Release must be blocked when:
-
-- Critical defects remain unresolved.
-- High-severity defects remain unresolved.
-- Diff hash verification fails.
-- Approval is missing or expired.
-- Base reference has changed.
-- Required security tests fail.
-- Required acceptance evidence is missing.
-
-## 13. Current Release Decision
-
-**NO-GO**
-
-The following capabilities remain unimplemented or unverified:
-
-- Windows handle-level path verification.
-- Windows Job Object process management.
-- Canonical JSON implementation.
-- Unicode and path collision testing.
-- Approval verification implementation.
-- Full release acceptance tests.
-
-This document defines intended security requirements.
-
-It does not claim that these security controls have already been implemented or independently verified.
+NO-GO until evidence exists:
+- Paid dispatch: caps, FX, estimator, provider mapping, reservation, recovery verified.
+- Workspace writes: Windows handle and boundary tests pass.
+- Runner: process lifecycle/security tests pass.
+- Release Apply: canonicalization, approval integrity, replay prevention, partial recovery pass.
+- Production: all applicable gates pass and user explicitly approves.
+
+## 14. Evidence
+
+For each control retain implementation reference, test ID, environment, procedure, expected/actual result, timestamp, artifact, reviewer, and unresolved limitation. Policy text alone is not evidence of enforcement.
