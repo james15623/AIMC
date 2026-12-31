@@ -117,7 +117,11 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
         issue(blockers, "SOURCE_COMMIT_INVALID", "Registry must pin a full lowercase Git commit SHA.")
     tracked_count = registry.get("tracked_file_count")
     scanned_count = registry.get("scanned_file_count")
-    if not isinstance(tracked_count, int) or not isinstance(scanned_count, int) or tracked_count != scanned_count:
+    if (
+        not isinstance(tracked_count, int) or isinstance(tracked_count, bool)
+        or not isinstance(scanned_count, int) or isinstance(scanned_count, bool)
+        or tracked_count != scanned_count
+    ):
         issue(blockers, "FILE_COVERAGE_INCOMPLETE", "tracked_file_count and scanned_file_count must be integers with equal values.")
     if registry.get("classification_review") != "COMPLETE":
         issue(blockers, "CLASSIFICATION_REVIEW_INCOMPLETE", "classification_review must be COMPLETE before a global PASS.")
@@ -324,7 +328,11 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
         line = occurrence.get("line")
         column = occurrence.get("column")
         classification = occurrence.get("classification")
-        if not isinstance(token, str) or not isinstance(source_path, str) or not isinstance(line, int) or not isinstance(column, int):
+        if (
+            not isinstance(token, str) or not isinstance(source_path, str)
+            or not isinstance(line, int) or isinstance(line, bool)
+            or not isinstance(column, int) or isinstance(column, bool)
+        ):
             issue(blockers, "OCCURRENCE_FIELDS_MISSING", f"{label} requires token, source_path, line and column.")
             continue
         if line < 1 or column < 1:
