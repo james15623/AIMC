@@ -1,8 +1,8 @@
-# AIMC Identifier Validation Specification v0.1
+# AIMC Identifier Validation Specification v0.2
 
-> Status: DRAFT — NON-NORMATIVE VALIDATION DESIGN  
+> Status: DRAFT — VALIDATION DESIGN; APPROVED NAMESPACE POLICY BINDING  
 > Source snapshot reviewed: `d1fc3902b09f9ea6daa210235861552ba8fb723d`  
-> Namespace policy: NOT APPROVED BY THIS DOCUMENT  
+> Namespace policy: APPROVED — `docs/registry/namespace-policy.yaml` v1.0.0  
 > Existing identifiers: UNCHANGED  
 > Validator implementation: NOT IMPLEMENTED  
 > Fixtures/tests: SPECIFIED, NOT EXECUTED  
@@ -39,14 +39,9 @@ Out of scope:
 
 ## 3. Normative status and configuration boundary
 
-All namespace patterns and metadata requirements below are proposed validation rules. Before implementation, the authorized project owner must approve:
-1. the namespace catalogue and allowed types;
-2. owner registry identifiers and ownership boundaries;
-3. canonical-record status vocabulary;
-4. treatment of legacy IDs and plan-local identifiers;
-5. whether validation is warning-only or blocking for each repository phase.
+The namespace catalogue, allowed identifier forms, ownership boundaries, lifecycle vocabulary, legacy-ID treatment and plan-local scope rules are approved in `docs/registry/namespace-policy.yaml` v1.0.0. Other validation-contract details in this document remain design requirements and are not evidence of implementation.
 
-A validator must load an explicitly versioned, approved namespace-policy manifest. It must not infer approval from this draft, examples, directory names, commit recency or model output. If the manifest is absent, invalid, ambiguous or unapproved, the result is BLOCKED and no global PASS may be emitted.
+A validator must load the explicitly approved, versioned manifest. It must not infer policy from this draft, examples, directory names, commit recency or model output. If the manifest is absent, invalid, ambiguous or unapproved, the result is BLOCKED and no global PASS may be emitted. A future policy change requires a new approved manifest version and corresponding compatibility review.
 
 ## 4. Canonical record model
 
@@ -299,15 +294,22 @@ This specification is a DRAFT design artifact only. It does not approve proposed
 Existing IDs remain unchanged. The validator is NOT IMPLEMENTED; fixtures are NOT RUN; independent review is NOT COMPLETED. AUD-004 remains PARTIALLY_RESOLVED at documentation/reconciliation level only. Release posture remains NO-GO for provider activation, paid dispatch, Runner, Release Apply, merge and production.
 
 
-## 16. Namespace governance decision dependency
+## 16. Approved namespace governance binding
 
-A separate proposal, `docs/registry/namespace-governance-decision.md` v0.1, records recommended options for namespace ownership and lifecycle decisions. It is DRAFT and all decision items NG-01–NG-10 remain PENDING.
+Namespace governance was approved on 2027-01-01 and is recorded in:
+- Decision record: `docs/registry/namespace-governance-decision.md` v1.0.
+- Normative policy manifest: `docs/registry/namespace-policy.yaml` v1.0.0.
 
-The validator specification must not be treated as a final policy until the project owner explicitly accepts, rejects or amends the governance decisions and an approved, versioned namespace-policy manifest is published. In particular:
-- `RLS-NNN` is only a proposed candidate for release records; it is not approved or allocated.
-- `REL-001–020` remain legacy test IDs and are unchanged.
-- `API-001–014` remain legacy test IDs and are unchanged.
-- `API-<DOMAIN>-NNN` and `TEST-<DOMAIN>-NNN` remain proposed patterns.
-- AUD/SCA remain separate audit-owned families; E2E/WF remain plan-local; CDR remains distinct from ADR pending evidence.
+The approved decisions are:
+- API endpoints use `API-<DOMAIN>-NNN`; `API-001–014` remain legacy test IDs.
+- Future canonical tests use `TEST-<DOMAIN>-NNN`; existing legacy test IDs remain unchanged pending a separately approved migration.
+- Future release records use `RLS-NNN`; `REL-001–020` remain legacy test IDs.
+- AUD and SCA remain separate owner-scoped finding families.
+- E2E-SNN and WF-COMP-SNN remain plan-local scenario keys.
+- CDR remains distinct from ADR; CDR-001–008 remain unmapped absent source evidence.
+- Each canonical record has one authoritative owner; derived views link to the source.
+- Record lifecycle, approval and migration states are separate dimensions.
+- Canonical identifiers are globally unique; plan-local keys are unique within their declared plan scope.
+- No existing identifiers are allocated, renamed, retired or migrated by this approval.
 
-The older examples in this document, including illustrative alias YAML, are not an alias registry and do not authorize any mapping. The approved manifest, not a draft table or example, is the future validator's policy source.
+This approval settles namespace policy only. The validator design remains unimplemented; fixture expectations remain unexecuted; global uniqueness is not established. The illustrative alias examples in this document are not an alias registry and do not authorize mappings.
