@@ -1,0 +1,278 @@
+# AIMC Master Traceability Index v0.1
+
+> Status: DRAFT — REPOSITORY INVENTORY SNAPSHOT  
+> Repository: `james15623/AIMC`  
+> Branch: `docs/aimc-v1.2.2-role-sync`  
+> Inventory baseline commit: `632fe441a4dcdd3f34fa611172db7eec930638d5`  
+> Scope: Files and registries verified in the repository at the baseline commit  
+> Implementation: NOT VERIFIED  
+> Tests: NOT EXECUTED  
+> Independent review: NOT COMPLETED  
+> Release disposition: NO-GO for paid dispatch, Runner, Release Apply, merge and production
+
+## 1. Purpose
+
+This document is the navigation and traceability entry point for AIMC's repository specifications, registries and configuration baselines.
+
+It answers:
+
+- Which project documents actually exist in the indexed repository baseline?
+- Which document is authoritative for each information domain?
+- Which files are indexes, specifications, policies, configuration examples or verification plans?
+- Which design artifacts are committed, and which remain proposals outside the repository?
+- Where are the known gaps, conflicts and stale-reference risks?
+- What must be checked before implementation or release decisions?
+
+This index is a directory and cross-reference map. It is not a replacement for any owning specification, policy, registry, test result or approval record.
+
+**Presence in Git is not evidence of approval, implementation, successful testing, security validation or production readiness.**
+
+## 2. Baseline and inventory method
+
+The inventory was checked against the repository root, `docs/`, `docs/registry/` and `config/` at baseline commit:
+
+`632fe441a4dcdd3f34fa611172db7eec930638d5`
+
+The verified repository structure at that baseline is:
+
+```text
+AIMC/
+├── README.md
+├── config/
+│   ├── budgets.yaml
+│   ├── env.example
+│   ├── models.yaml
+│   └── policy.yaml
+└── docs/
+    ├── architecture.md
+    ├── security-and-release.md
+    ├── test-matrix.md
+    └── registry/
+        ├── adr-registry.md
+        ├── end-to-end-security-verification-plan.md
+        ├── global-id-legacy-mapping-registry.md
+        ├── master-specification-registry.md
+        ├── requirements-traceability-architecture.md
+        ├── security-control-traceability-matrix.md
+        └── specification-conflict-audit.md
+```
+
+This is the verified inventory for the inspected directories, not a claim that every possible Git object, historical branch, external design note or untracked local file has been inventoried.
+
+## 3. Authority principles
+
+1. `config/policy.yaml` remains the canonical security and dispatch policy authority.
+2. `config/budgets.yaml` remains the canonical budget configuration source.
+3. `config/models.yaml` remains the provider/model configuration source, subject to its own approved role and provider rules.
+4. `docs/architecture.md` defines the v1.2.1 architecture requirements baseline; it does not prove implementation.
+5. `docs/security-and-release.md` defines security and release requirements; it does not prove controls are implemented.
+6. `docs/test-matrix.md` defines test and acceptance expectations; it does not prove tests ran or passed.
+7. Registry documents index, map or analyze records; they do not silently become a second authority for the source domains.
+8. Git commit history records repository changes; a commit does not mean the content has passed technical, security or release approval.
+9. Model outputs, external sources and generated mappings are untrusted proposals until verified and accepted through the relevant process.
+10. No index entry grants permission to activate providers, spend money, execute Runner, change policy, merge or release.
+
+If two documents conflict, use the owning authority and approved change-control process. Do not resolve a conflict merely by choosing the newest filename or the document with the broadest scope.
+
+## 4. Repository document inventory
+
+### 4.1 Project entry point
+
+| Path | Type | Responsibility | Observed status |
+|---|---|---|---|
+| `README.md` | Repository entry point | Project title only | Minimal placeholder; no architecture or implementation claim |
+
+### 4.2 Core specifications
+
+| Path | Authority / responsibility | Observed document status | Important limitation |
+|---|---|---|---|
+| `docs/architecture.md` | AIMC v1.2.1 architecture requirements and core system behavior | DESIGN REVISION APPROVED / NOT IMPLEMENTED / TESTS NOT EXECUTED / NO-GO | Approved design baseline is not implementation evidence |
+| `docs/security-and-release.md` | Security requirements, paid/free dispatch boundaries, release controls | DESIGN REVISION APPROVED / NOT IMPLEMENTED / TESTS NOT EXECUTED / NO-GO | Controls have not been proven in runtime |
+| `docs/test-matrix.md` | Test requirements, environments, acceptance gates and evidence rules | TESTS NOT EXECUTED / NO-GO | Existing test IDs require global inventory and reconciliation |
+
+### 4.3 Registry and traceability documents
+
+| Path | Primary responsibility | Observed status / limitation |
+|---|---|---|
+| `docs/registry/master-specification-registry.md` | Master module inventory, ownership, model-role baseline, status dimensions and intended registry map | DRAFT; some target registry paths listed there are not present in this baseline |
+| `docs/registry/adr-registry.md` | ADR lifecycle, decision status and architecture decision index | DRAFT; ADR acceptance must be assessed per record |
+| `docs/registry/specification-conflict-audit.md` | Known and plausible specification conflicts | PRELIMINARY; repository-wide verification not completed |
+| `docs/registry/global-id-legacy-mapping-registry.md` | Identifier namespaces, legacy mapping and collision policy | PARTIAL inventory; global uniqueness and collision-free status not established |
+| `docs/registry/security-control-traceability-matrix.md` | Security controls mapped to owners, enforcement boundaries and test references | DRAFT; not implemented, tested or independently reviewed |
+| `docs/registry/end-to-end-security-verification-plan.md` | End-to-end negative, integration, recovery and controlled-operation test scenarios | DRAFT; scenarios are local plan references, not formally reserved Test IDs; tests NOT RUN |
+| `docs/registry/requirements-traceability-architecture.md` | Requirement records, typed links, coverage, gap analysis and change-impact design | DRAFT; data/API proposals not approved or implemented |
+
+### 4.4 Configuration baselines
+
+| Path | Authority / responsibility | Observed status | Important limitation |
+|---|---|---|---|
+| `config/policy.yaml` | Canonical security, authorization and dispatch policy | v1.2.1 DESIGN REVISION APPROVED / NOT IMPLEMENTED / TESTS NOT EXECUTED / NO-GO | Policy text is not proof of enforcement |
+| `config/budgets.yaml` | Budget caps, currency, reservations and cost-control requirements | v1.2.1 DESIGN REVISION APPROVED / NOT IMPLEMENTED / TESTS NOT EXECUTED / NO-GO | Null/unconfigured caps must not be interpreted as unlimited permission |
+| `config/models.yaml` | Provider slots, model configuration, roles and provider execution prerequisites | v1.2.1 DESIGN REVISION APPROVED / NOT IMPLEMENTED / TESTS NOT EXECUTED / NO-GO | Provider enablement remains disabled; role/config alignment requires separate controlled review |
+| `config/env.example` | Safe example of environment variables and local execution settings | v1.2.1 design example; NOT IMPLEMENTED / TESTS NOT EXECUTED | Example file is not a secret store; real credentials must not be committed |
+
+## 5. Registry authority map
+
+| Domain | Canonical authority | Indexing / supporting documents |
+|---|---|---|
+| Overall specification and module inventory | Master Specification Registry | This index |
+| Architecture requirements | `docs/architecture.md` | ADR Registry, Conflict Audit, Requirements Traceability Architecture |
+| Architecture decisions | ADR Registry, subject to recorded decision status and approval basis | Master Specification Registry, this index |
+| Security policy and dispatch decisions | `config/policy.yaml` | Security and Release Specification, Security Control Traceability Matrix |
+| Budget configuration | `config/budgets.yaml` | Architecture and Security/Release specifications |
+| Provider/model configuration | `config/models.yaml` | Architecture specification, Master Specification Registry |
+| Security/release requirements | `docs/security-and-release.md`, with policy authority retained by `config/policy.yaml` | Security Control Traceability Matrix, End-to-End Security Verification Plan |
+| Test definitions and acceptance requirements | `docs/test-matrix.md` until a formal Test Registry is established | End-to-End Security Verification Plan, Quality Management design |
+| Legacy/global identifiers | Global ID & Legacy Mapping Registry, pending full inventory | All registries; canonical object owners retain object semantics |
+| Requirements and cross-document links | Requirements Traceability Architecture is design-only; no operational registry is implemented | Master Traceability Index, Master Specification Registry |
+| Conflict tracking | Specification Conflict Audit | Owning source documents |
+| Implementation evidence | Git repository commit, path and immutable artifact evidence | Future Implementation Registry proposal; not present in this baseline |
+| Formal release decision | Governance and release process defined by approved security/release requirements | Future release registry may index evidence but cannot grant approval |
+
+A supporting document may describe a domain without owning it. The table above must not be interpreted as transferring ownership.
+
+## 6. End-to-end traceability navigation
+
+The target chain is:
+
+`REQ → ADR → MOD → API/CTR → DATA → SEC → TEST → EVID → IMPL → REL`
+
+Use the following navigation rules:
+
+1. Start with the requirement source and its acceptance criteria.
+2. Follow the ADR reference to the approved decision and its conditions.
+3. Follow the module reference to the single authoritative owner.
+4. Follow API/Contract and Data references only when applicable.
+5. Follow security controls to the canonical policy and enforcement owner.
+6. Follow test references to the test definition and actual execution record.
+7. Follow evidence to immutable run, environment and artifact references.
+8. Follow implementation to repository path and exact commit or artifact hash.
+9. Follow release to the authorized quality-gate and Governance decision.
+
+A missing link must be reported as a traceability gap. Do not fill it with an assumed ID or a conversational draft.
+
+## 7. Documents and registries not yet present in this repository baseline
+
+The current Master Specification Registry lists or anticipates several registry targets that were not found in the verified `docs/registry/` directory at baseline commit `632fe441a4dcdd3f34fa611172db7eec930638d5`.
+
+| Proposed document / capability | Repository state at baseline | Required next action |
+|---|---|---|
+| API Registry | Not present at listed target path | Reconcile legacy API identifiers; define owner and complete contracts before committing |
+| Data Model Registry | Not present at listed target path | Consolidate data-domain ownership and validate schema proposals |
+| Interface / Contract Registry | Not present at listed target path | Establish contract authority and compatibility lifecycle |
+| Security Control Registry | Not present as a separate registry | Decide whether the existing Security Control Traceability Matrix is sufficient or a distinct registry is justified |
+| Test Registry | Not present as a separate registry | Reconcile existing test IDs and establish Quality Management ownership |
+| Implementation Registry | Not present | Define immutable commit/artifact evidence model |
+| Module Registry | No separate registry file found | Determine whether Master Specification Registry remains sufficient or a dedicated registry is needed |
+
+These are not assertions that the concepts have never been designed. Some have been discussed as design drafts. They are marked absent only as committed files at the inspected branch baseline.
+
+## 8. Design material not yet committed as repository specifications
+
+The following architecture topics have been developed as design material in project discussions, but must not be treated as committed, reviewed, implemented or tested specifications unless a corresponding file is independently verified in Git:
+
+- Workflow Engine.
+- Persistent Memory & Knowledge Base.
+- Governance Engine.
+- Observability & Performance Intelligence.
+- Foundation Architecture and Interface Contracts.
+- Data Model and Security Boundaries.
+- Foundation Test Plan.
+- Long-Term Architecture Roadmap.
+- Integration Architecture.
+- API Gateway & API Architecture.
+- Scheduler & Notification Architecture.
+- Runner & Workspace Security Architecture.
+- Provider & Model Orchestration.
+- Autonomous Research & Business Discovery.
+- Self-Optimization & Adaptive Intelligence.
+- External AI Ecosystem Intelligence.
+- System Architecture Integration and Consistency Reviews.
+- Identity & Access Management.
+- Tool Registry & Permission Architecture.
+- Configuration Management.
+- Disaster Recovery & Backup.
+- Interface & Contract Registry.
+- Central Emergency Control.
+- Database & Migration Management.
+- Integrated Test & Quality Management.
+- Data Model Registry and API Registry drafts.
+
+This list is a navigation warning, not a complete specification inventory. Each item requires a separate source-of-truth decision, review, ownership assignment and repository action before it can be called a formal project document.
+
+## 9. Known cross-document risks and unresolved issues
+
+1. **Identifier collisions and aliases:** existing API and test identifiers are not globally reconciled. No collision-free claim is permitted.
+2. **Stale target paths:** Master Specification Registry includes planned registry paths that do not all exist in the current tree.
+3. **Model-role/configuration alignment:** role decisions and older configuration/document wording require a controlled consistency review; this index does not silently edit role assignments.
+4. **Policy vs supporting security documents:** `config/policy.yaml` remains canonical; supporting matrices and plans cannot override it.
+5. **Test IDs vs scenario labels:** E2E-Sxx labels are plan-local references, not formal Test Registry IDs.
+6. **Requirements traceability maturity:** the architecture exists as a draft, but no operational Requirements Registry, graph or impact analyzer is implemented.
+7. **Implementation evidence:** this repository baseline contains documentation/configuration inventory; this index does not assert runtime code, CI pass, local test execution or production deployment.
+8. **Independent review:** document existence and commit success do not equal independent technical or security acceptance.
+9. **Version semantics:** schema, document, configuration, policy, contract, component and baseline versions must remain distinct.
+10. **Release status:** paid dispatch, Runner, Release Apply, merge and production remain NO-GO under the current documented baseline.
+
+The Specification Conflict Audit remains the detailed issue register. This index summarizes navigation risks and does not close findings.
+
+## 10. Change-control requirements for this index
+
+Whenever a file is added, renamed, moved, superseded or materially changed:
+
+1. Re-read the repository tree at the target branch and exact commit.
+2. Confirm the file path, content, version and current status.
+3. Update this index with the authoritative owner and cross-references.
+4. Preserve old paths as superseded aliases where historical traceability requires them.
+5. Recheck links, identifier references and status wording.
+6. Record the baseline commit used for the inventory.
+7. Submit material authority or scope changes to the owning review process.
+8. Do not infer implementation or test status from a document change.
+9. Do not change policy, budget, provider activation, Runner, GitHub permissions or release state through an index update.
+10. Require explicit approval for separately controlled repository mutations and release operations.
+
+This index should be updated in the same governed change set as material registry reorganization where practical, but its update must never substitute for review of the underlying content.
+
+## 11. Readiness snapshot
+
+| Area | Current repository-level assessment |
+|---|---|
+| Core architecture specification | Present; design approved, implementation not established |
+| Security and release specification | Present; implementation not established |
+| Test matrix | Present; tests not executed |
+| Master/ADR registries | Present as drafts |
+| Specification conflict audit | Present; preliminary only |
+| Global ID registry | Present; partial inventory, uniqueness not established |
+| Security traceability | Present as draft |
+| End-to-end security test plan | Present as draft; scenarios not executed |
+| Requirements traceability architecture | Present as draft; not implemented |
+| API/Data/Contract/Test/Implementation registries | Not present as separate committed files at listed target paths |
+| Runtime implementation | Not established by this index |
+| Independent security acceptance | Not completed |
+| Production readiness | NO-GO |
+
+## 12. Acceptance criteria for the Master Traceability Index
+
+The index is ready for formal review when:
+
+1. All paths listed as present resolve at the pinned baseline commit.
+2. Every indexed document has a clear type, owner and status.
+3. Canonical policy/configuration authorities are not duplicated.
+4. Drafts, approved designs, implementations and executed tests are clearly distinguished.
+5. Absent registry targets and chat-only design material are explicitly separated from committed files.
+6. Legacy identifiers and unresolved collisions are not silently normalized.
+7. Cross-document conflicts remain visible until closed by the owning process.
+8. Every implementation or release claim is backed by immutable evidence.
+9. The index can be regenerated or checked against the repository tree without relying on conversational memory.
+10. Independent review and implementation tests are recorded separately.
+
+## 13. Status
+
+- Index content: DRAFT
+- Repository inventory: VERIFIED for the listed root, `docs/`, `docs/registry/` and `config/` entries at baseline `632fe441a4dcdd3f34fa611172db7eec930638d5`
+- Full historical branch inventory: NOT COMPLETED
+- Global identifier uniqueness: NOT ESTABLISHED
+- Cross-document consistency: NOT COMPLETED
+- Independent review: NOT COMPLETED
+- Runtime implementation: NOT VERIFIED
+- Tests: NOT EXECUTED
+- Production readiness: NO-GO
