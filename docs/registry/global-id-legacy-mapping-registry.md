@@ -1,4 +1,4 @@
-# AIMC Global ID & Legacy Mapping Registry v0.4
+# AIMC Global ID & Legacy Mapping Registry v0.5
 
 > Status: DRAFT — INVENTORY AND VALIDATION DESIGN RECORDED  
 > Repository inspection: ALL 17 TRACKED FILES AT BASELINE COMMIT INSPECTED  
@@ -518,3 +518,25 @@ The new specification defines a proposed deterministic validation contract cover
 This specification is non-normative. It does not approve namespace formats, allocate or reserve IDs, migrate any existing identifiers, or establish global uniqueness. Existing IDs remain unchanged. Validator implementation and fixture execution remain NOT IMPLEMENTED / NOT EXECUTED; independent review remains NOT COMPLETED.
 
 AUD-004 remains PARTIALLY_RESOLVED at documentation/reconciliation level only. The next required governance step is explicit approval of namespace ownership, type catalogue, lifecycle vocabulary and migration boundaries before implementation. No PR, merge, release or production action is implied.
+
+
+## 15. Namespace governance decision proposal reconciliation
+
+> Proposal: `docs/registry/namespace-governance-decision.md` v0.1  
+> Proposal commit: `89189d99fc26db9cb744a0a8b10e1fa835f5ca62`  
+> Status: DRAFT — NOT APPROVED
+
+The earlier namespace catalogue and alias examples in this registry are proposals and illustrative fixtures only. They are not an approved policy manifest, canonical allocations or migration authorization.
+
+The governance proposal recommends:
+- `API-<DOMAIN>-NNN` for future API endpoints; current `API-001–014` remain legacy test IDs.
+- `TEST-<DOMAIN>-NNN` as a future canonical test form; all legacy test IDs remain unchanged pending an approved migration.
+- `RLS-NNN` as the preferred candidate release-record form, rather than the earlier illustrative `REL-NNN`, because `REL-001–020` are already legacy test IDs. `RLS-NNN` is not approved or allocated.
+- `AUD-NNN` and `SCA-NNN` remain separate audit-owned finding families.
+- `E2E-SNN` and `WF-COMP-SNN` remain plan-local scenario keys.
+- `CDR-NNN` remains distinct from `ADR-NNN` pending source and approval reconciliation.
+- One canonical record owner per record, with derived views explicitly linked to the source.
+
+This follow-up is a governance recommendation, not a silent amendment of the normative policy. All decision items NG-01–NG-10 remain PENDING. Until the project owner explicitly approves or amends them and an approved versioned policy manifest is created, this registry remains DRAFT and the validator must not enforce the proposed forms as accepted policy.
+
+No existing ID has been changed, reserved, allocated, deprecated or migrated. The illustrative `API-001` → `TEST-API-001` alias example remains PROPOSED only and is not an active mapping.
