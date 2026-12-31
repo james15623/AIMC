@@ -1,10 +1,11 @@
 # AIMC Master Traceability Index v0.2
 
-> Status: DRAFT — REPOSITORY INVENTORY SNAPSHOT  
+> Status: DRAFT — CURRENT BRANCH SNAPSHOT / TRACEABILITY RECONCILIATION  
+> Index revision: v0.2  
 > Repository: `james15623/AIMC`  
 > Branch: `docs/aimc-v1.2.2-role-sync`  
-> Inventory baseline commit: `632fe441a4dcdd3f34fa611172db7eec930638d5`  
-> Scope: Files and registries verified in the repository at the baseline commit  
+> Inventory baseline commit: `09a623783c6779f440c3cfa99b01bb44db7fd909`  
+> Scope: All 17 tracked repository files inspected at the pinned feature-branch HEAD; see §14 for current reconciliation and limitations  
 > Implementation: NOT VERIFIED  
 > Tests: NOT EXECUTED  
 > Independent review: NOT COMPLETED  
@@ -29,7 +30,7 @@ This index is a directory and cross-reference map. It is not a replacement for a
 
 ## 2. Baseline and inventory method
 
-The inventory was checked against the repository root, `docs/`, `docs/registry/` and `config/` at baseline commit:
+The inventory was rechecked against the repository root, `docs/`, `docs/registry/` and `config/` at the pinned feature-branch HEAD:
 
 `632fe441a4dcdd3f34fa611172db7eec930638d5`
 
@@ -52,9 +53,11 @@ AIMC/
         ├── end-to-end-security-verification-plan.md
         ├── global-id-legacy-mapping-registry.md
         ├── master-specification-registry.md
+        ├── master-traceability-index.md
         ├── requirements-traceability-architecture.md
         ├── security-control-traceability-matrix.md
-        └── specification-conflict-audit.md
+        ├── specification-conflict-audit.md
+        └── specification-consistency-audit-v1.0.md
 ```
 
 This is the verified inventory for the inspected directories, not a claim that every possible Git object, historical branch, external design note or untracked local file has been inventoried.
@@ -64,7 +67,7 @@ This is the verified inventory for the inspected directories, not a claim that e
 1. `config/policy.yaml` remains the canonical security and dispatch policy authority.
 2. `config/budgets.yaml` remains the canonical budget configuration source.
 3. `config/models.yaml` remains the provider/model configuration source, subject to its own approved role and provider rules.
-4. `docs/architecture.md` defines the v1.2.1 architecture requirements baseline; it does not prove implementation.
+4. `docs/architecture.md` defines the v1.2.3 workflow-completion-integrity design revision; it does not prove implementation.
 5. `docs/security-and-release.md` defines security and release requirements; it does not prove controls are implemented.
 6. `docs/test-matrix.md` defines test and acceptance expectations; it does not prove tests ran or passed.
 7. Registry documents index, map or analyze records; they do not silently become a second authority for the source domains.
@@ -86,7 +89,7 @@ If two documents conflict, use the owning authority and approved change-control 
 
 | Path | Authority / responsibility | Observed document status | Important limitation |
 |---|---|---|---|
-| `docs/architecture.md` | AIMC v1.2.1 architecture requirements and core system behavior | DESIGN REVISION APPROVED / NOT IMPLEMENTED / TESTS NOT EXECUTED / NO-GO | Approved design baseline is not implementation evidence |
+| `docs/architecture.md` | AIMC architecture requirements and core system behavior | v1.2.3 DESIGN REVISION / NOT IMPLEMENTED / TESTS NOT EXECUTED / NO-GO | Design revision is not implementation evidence |
 | `docs/security-and-release.md` | Security requirements, paid/free dispatch boundaries, release controls | DESIGN REVISION APPROVED / NOT IMPLEMENTED / TESTS NOT EXECUTED / NO-GO | Controls have not been proven in runtime |
 | `docs/test-matrix.md` | Test requirements, environments, acceptance gates and evidence rules | TESTS NOT EXECUTED / NO-GO | Existing test IDs require global inventory and reconciliation |
 
@@ -101,6 +104,7 @@ If two documents conflict, use the owning authority and approved change-control 
 | `docs/registry/security-control-traceability-matrix.md` | Security controls mapped to owners, enforcement boundaries and test references | DRAFT; not implemented, tested or independently reviewed |
 | `docs/registry/end-to-end-security-verification-plan.md` | End-to-end negative, integration, recovery and controlled-operation test scenarios | DRAFT; scenarios are local plan references, not formally reserved Test IDs; tests NOT RUN |
 | `docs/registry/requirements-traceability-architecture.md` | Requirement records, typed links, coverage, gap analysis and change-impact design | DRAFT; data/API proposals not approved or implemented |
+| `docs/registry/specification-consistency-audit-v1.0.md` | Cross-document consistency findings AUD-001–AUD-007 and remediation status | DRAFT; documentation review only; findings remain open or partially resolved; no runtime verification |
 
 ### 4.4 Configuration baselines
 
@@ -108,7 +112,7 @@ If two documents conflict, use the owning authority and approved change-control 
 |---|---|---|---|
 | `config/policy.yaml` | Canonical security, authorization and dispatch policy | v1.2.1 DESIGN REVISION APPROVED / NOT IMPLEMENTED / TESTS NOT EXECUTED / NO-GO | Policy text is not proof of enforcement |
 | `config/budgets.yaml` | Budget caps, currency, reservations and cost-control requirements | v1.2.1 DESIGN REVISION APPROVED / NOT IMPLEMENTED / TESTS NOT EXECUTED / NO-GO | Null/unconfigured caps must not be interpreted as unlimited permission |
-| `config/models.yaml` | Provider slots, model configuration, roles and provider execution prerequisites | v1.2.1 DESIGN REVISION APPROVED / NOT IMPLEMENTED / TESTS NOT EXECUTED / NO-GO | Provider enablement remains disabled; role/config alignment requires separate controlled review |
+| `config/models.yaml` | Provider slots, model configuration, roles and provider execution prerequisites | v1.2.2 MODEL ROLE SYNCHRONIZATION DESIGN APPROVED / NOT IMPLEMENTED / TESTS NOT EXECUTED / NO-GO | Config schema compatibility NOT VERIFIED; providers remain disabled/not activated |
 | `config/env.example` | Safe example of environment variables and local execution settings | v1.2.1 design example; NOT IMPLEMENTED / TESTS NOT EXECUTED | Example file is not a secret store; real credentials must not be committed |
 
 ## 5. Registry authority map
@@ -236,12 +240,12 @@ This index should be updated in the same governed change set as material registr
 
 | Area | Current repository-level assessment |
 |---|---|
-| Core architecture specification | Present; design approved, implementation not established |
+| Core architecture specification | Present; v1.2.3 design revision, implementation not established |
 | Security and release specification | Present; implementation not established |
 | Test matrix | Present; tests not executed |
 | Master/ADR registries | Present as drafts |
 | Specification conflict audit | Present; preliminary only |
-| Global ID registry | Present; partial inventory, uniqueness not established |
+| Global ID registry | Present; v0.2 lexical inventory baseline recorded, semantic uniqueness not established |
 | Security traceability | Present as draft |
 | End-to-end security test plan | Present as draft; scenarios not executed |
 | Requirements traceability architecture | Present as draft; not implemented |
@@ -268,7 +272,7 @@ The index is ready for formal review when:
 ## 13. Status
 
 - Index content: DRAFT
-- Repository inventory: VERIFIED for the listed root, `docs/`, `docs/registry/` and `config/` entries at baseline `632fe441a4dcdd3f34fa611172db7eec930638d5`
+- Repository inventory: VERIFIED for all 17 tracked files at pinned HEAD `09a623783c6779f440c3cfa99b01bb44db7fd909`
 - Full historical branch inventory: NOT COMPLETED
 - Global identifier uniqueness: NOT ESTABLISHED
 - Cross-document consistency: NOT COMPLETED
