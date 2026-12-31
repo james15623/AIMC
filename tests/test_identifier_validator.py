@@ -180,6 +180,52 @@ class IdentifierValidatorTests(unittest.TestCase):
         self.assertEqual(result["status"], "FAIL")
         self.assertIn("INVALID_SOURCE_PATH", {x["code"] for x in result["errors"]})
 
+
+    def test_registry_cannot_self_approve_domain(self):
+        self.registry["approved_domains"] = ["GOV"]
+        self.registry["records"][0].update({
+            "id": "API-GOV-001",
+            "namespace": "API",
+            "entity_type": "API_ENDPOINT",
+            "owner_registry": "Future Interface / API Registry",
+        })
+        self.registry["occurrence_ledger"][0].update({
+            "token": "API-GOV-001", "target_id": "API-GOV-001"
+        })
+        result = self.run_validation()
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIn("DOMAIN_CATALOGUE_UNTRUSTED", {x["code"] for x in result["blockers"]})
+
+    def test_aliases_are_blocked_without_migration_policy(self):
+        self.registry["aliases"] = [{
+            "alias_id": "MOD-998",
+            "canonical_id": "MOD-999",
+        }]
+        result = self.run_validation()
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIn("ALIASES_NOT_ENABLED", {x["code"] for x in result["blockers"]})
+
+    def test_plan_local_namespace_cannot_be_canonical(self):
+        record = self.registry["records"][0]
+        record.update({
+            "id": "E2E-S01",
+            "namespace": "E2E",
+            "entity_type": "E2E",
+            "owner_registry": "Owning end-to-end verification plan",
+        })
+        self.registry["occurrence_ledger"][0].update({
+            "token": "E2E-S01", "target_id": "E2E-S01"
+        })
+        result = self.run_validation()
+        self.assertEqual(result["status"], "FAIL")
+        self.assertIn("PLAN_LOCAL_NAMESPACE_AS_CANONICAL", {x["code"] for x in result["errors"]})
+
+    def test_occurrence_count_mismatch_is_blocked(self):
+        self.registry["scanner_occurrence_count"] = 2
+        result = self.run_validation()
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIn("OCCURRENCE_COVERAGE_MISMATCH", {x["code"] for x in result["blockers"]})
+
     def test_unclassified_occurrences_block_global_pass(self):
         self.registry["unclassified_occurrences"] = [{"token": "ADR-001", "source_path": "docs/source.md"}]
         result = self.run_validation()
