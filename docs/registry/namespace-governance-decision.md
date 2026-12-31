@@ -1,19 +1,19 @@
-# AIMC Namespace Governance Decision — Proposal v0.1
+# AIMC Namespace Governance Decision v1.0 — APPROVED
 
-> Status: DRAFT — DECISION PROPOSAL / NOT APPROVED  
+> Status: APPROVED — NORMATIVE GOVERNANCE DECISION  
 > Repository: `james15623/AIMC`  
 > Branch: `docs/aimc-v1.2.2-role-sync`  
 > Source snapshot: `39b358675e29c531934baefb5980aa06053c125f`  
 > Related specification: `docs/registry/identifier-validation-specification.md` v0.1  
 > Existing identifiers: UNCHANGED  
-> Namespace policy manifest: NOT CREATED  
-> Validator: NOT IMPLEMENTED
+> Namespace policy manifest: APPROVED — `docs/registry/namespace-policy.yaml` v1.0.0  
+> Validator: NOT IMPLEMENTED — policy approval does not authorize implementation
 
 ## 1. Purpose
 
-This proposal resolves the governance questions that must be decided before a deterministic identifier validator can enforce namespace rules. It provides a recommended policy, alternatives, compatibility boundaries and explicit approval items.
+This decision records the approved namespace governance rules for AIMC. The normative machine-readable policy is `docs/registry/namespace-policy.yaml` v1.0.0. This document provides rationale, compatibility boundaries and the human-readable decision record.
 
-This document is not an accepted ADR, not an approved namespace policy, and not permission to allocate, rename, reserve, retire or migrate identifiers. A commit to this document records a proposal only.
+This approval does not allocate, reserve, rename, retire or migrate identifiers; does not implement or activate a validator; and does not authorize PR creation, merge, release, provider activation, paid dispatch, Runner or production actions.
 
 ## 2. Decision principles
 
@@ -193,16 +193,16 @@ The project owner must explicitly accept, reject or amend each item before this 
 
 | Decision | Recommended option | Approval status |
 |---|---|---|
-| NG-01 | API endpoints use API-DOMAIN-NNN; API-001–014 remain legacy tests | PENDING |
-| NG-02 | TEST-DOMAIN-NNN is future canonical test form; legacy test IDs unchanged until migration approval | PENDING |
-| NG-03 | REL-001–020 remain legacy tests; RLS-NNN is preferred candidate for release records | PENDING |
-| NG-04 | AUD and SCA remain distinct owner-scoped finding families | PENDING |
-| NG-05 | E2E and WF-COMP remain plan-local scenario keys until explicit test registration | PENDING |
-| NG-06 | CDR remains distinct from ADR; CDR-001–008 remain unmapped absent evidence | PENDING |
-| NG-07 | One canonical owner per record; derived views must link to source | PENDING |
-| NG-08 | Proposed lifecycle vocabulary and separate approval/migration states | PENDING |
-| NG-09 | Global canonical ID string uniqueness; scoped plan-local keys are separately governed | PENDING |
-| NG-10 | No ID allocation, renumbering or migration under this decision proposal | PENDING |
+| NG-01 | API endpoints use API-DOMAIN-NNN; API-001–014 remain legacy tests | APPROVED |
+| NG-02 | TEST-DOMAIN-NNN is future canonical test form; legacy test IDs unchanged until migration approval | APPROVED |
+| NG-03 | REL-001–020 remain legacy tests; RLS-NNN is preferred candidate for release records | APPROVED |
+| NG-04 | AUD and SCA remain distinct owner-scoped finding families | APPROVED |
+| NG-05 | E2E and WF-COMP remain plan-local scenario keys until explicit test registration | APPROVED |
+| NG-06 | CDR remains distinct from ADR; CDR-001–008 remain unmapped absent evidence | APPROVED |
+| NG-07 | One canonical owner per record; derived views must link to source | APPROVED |
+| NG-08 | Proposed lifecycle vocabulary and separate approval/migration states | APPROVED |
+| NG-09 | Global canonical ID string uniqueness; scoped plan-local keys are separately governed | APPROVED |
+| NG-10 | No ID allocation, renumbering or migration under this decision proposal | APPROVED |
 
 No response, silence, continued work, document commit or reviewer recommendation may be interpreted as approval of these items.
 
@@ -219,6 +219,14 @@ Only after explicit approval:
 
 ## 10. Current status and release boundary
 
-This document is a proposal only. All NG-01–NG-10 items are PENDING. No namespace policy is approved by this file; no identifiers have been allocated, reserved, renamed, retired or migrated. The earlier Global ID Registry contains draft proposals and illustrative examples; those must not be mistaken for approved policy.
+This decision is APPROVED for NG-01–NG-10. The normative manifest is `docs/registry/namespace-policy.yaml` v1.0.0. No identifiers have been allocated, reserved, renamed, retired or migrated. The earlier Global ID Registry examples remain historical draft material except where explicitly reconciled to this approved policy.
 
-AUD-004 remains PARTIALLY_RESOLVED at documentation/reconciliation level. Validator NOT IMPLEMENTED; fixtures NOT EXECUTED; global uniqueness NOT ESTABLISHED; independent review NOT COMPLETED. No PR, merge, release, provider activation, paid dispatch, Runner or production action is authorized by this proposal.
+AUD-004 remains PARTIALLY_RESOLVED at documentation/reconciliation level. Validator NOT IMPLEMENTED; fixtures NOT EXECUTED; repository-wide uniqueness NOT ESTABLISHED; independent review NOT COMPLETED. No PR, merge, release, provider activation, paid dispatch, Runner or production action is authorized by this decision.
+
+## 11. Approval record
+
+- Decision set: NG-01 through NG-10.
+- Decision: APPROVED AS PROPOSED, without amendments.
+- Approval evidence: user confirmation in the ChatGPT conversation on 2027-01-01, in direct response to the explicit request to approve all ten recommendations.
+- Machine-readable policy: `docs/registry/namespace-policy.yaml` v1.0.0.
+- Approval scope is limited to namespace governance. It does not authorize identifier allocation or migration, Validator implementation/activation, PR, merge, release, provider activation, paid dispatch, Runner or production actions.
