@@ -10,6 +10,7 @@ import argparse
 import json
 import re
 import sys
+import subprocess
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -68,7 +69,7 @@ def _safe_source(root: Path, relative: str) -> Path | None:
     return candidate if candidate.is_file() else None
 
 
-def validate(policy: Any, registry: Any, root: Path) -> dict[str, Any]:
+def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None = None) -> dict[str, Any]:
     """Validate a structured registry against the approved policy manifest."""
     errors: list[dict[str, str]] = []
     blockers: list[dict[str, str]] = []
@@ -115,6 +116,8 @@ def validate(policy: Any, registry: Any, root: Path) -> dict[str, Any]:
         issue(blockers, "FILE_COVERAGE_INCOMPLETE", "tracked_file_count and scanned_file_count must be integers with equal values.")
     if registry.get("classification_review") != "COMPLETE":
         issue(blockers, "CLASSIFICATION_REVIEW_INCOMPLETE", "classification_review must be COMPLETE before a global PASS.")
+    if expected_commit and source_commit != expected_commit:
+        issue(blockers, "SOURCE_COMMIT_MISMATCH", "Registry source_commit does not match the checked-out Git HEAD.")
 
     records = registry.get("records")
     references = registry.get("references", [])
@@ -139,10 +142,11 @@ def validate(policy: Any, registry: Any, root: Path) -> dict[str, Any]:
     ids: dict[str, dict[str, Any]] = {}
     record_keys: dict[tuple[str, str], str] = {}
     source_rows = 0
-    approved_domains = registry.get("approved_domains", [])
-    if not isinstance(approved_domains, list) or any(not isinstance(x, str) for x in approved_domains):
-        issue(blockers, "DOMAIN_CATALOGUE_SCHEMA", "approved_domains must be a list of uppercase domain tokens.")
-        approved_domains = []
+    # Domain tokens must be approved by a future versioned policy catalogue.
+    # A data registry cannot grant itself namespace approval.
+    approved_domains: list[str] = []
+    if registry.get("approved_domains"):
+        issue(blockers, "DOMAIN_CATALOGUE_UNTRUSTED", "approved_domains cannot be self-declared by the record registry; add an approved policy catalogue first.")
 
     for index, record in enumerate(records):
         label = f"records[{index}]"
@@ -316,7 +320,12 @@ def main(argv: list[str] | None = None) -> int:
         registry_path = args.registry if args.registry.is_absolute() else root / args.registry
         policy = _load_yaml(policy_path)
         registry = _load_yaml(registry_path)
-        result = validate(policy, registry, root)
+        head_result = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=root, check=True,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        )
+        expected_commit = head_result.stdout.strip()
+        result = validate(policy, registry, root, expected_commit=expected_commit)
     except InputError as exc:
         result = {
             "status": "BLOCKED",
