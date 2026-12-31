@@ -381,3 +381,29 @@ The approved decisions establish:
 The approval closes the policy-decision gate only. It does not establish repository-wide uniqueness or prove that the current identifier inventory is complete. Validator NOT IMPLEMENTED; fixtures/tests NOT EXECUTED; independent review NOT COMPLETED. No identifier migration occurred. Runtime enforcement, PR, merge, release, provider activation, paid dispatch, Runner and production remain outside this approval scope.
 
 This section supersedes the pending-policy statements in earlier AUD-004 follow-up sections as the current disposition. Those sections remain historical records of the state at the time they were written.
+
+
+## 16. AUD-004 follow-up — first validator implementation
+
+> Implementation guide: `docs/registry/identifier-validator-implementation.md` v0.1  
+> Validator: `tools/identifier_validator.py`  
+> Discovery scanner: `tools/identifier_inventory_scanner.py`  
+> Structured registry template: `docs/registry/identifier-records.template.yaml`  
+> Unit tests: `tests/test_identifier_validator.py`, `tests/test_identifier_inventory_scanner.py`  
+> Runtime dependency: `requirements-validator.txt`  
+> Implementation snapshot before this audit update: `cea1082cfc0ed1da74a6d490e91f81d4d8d43cdd`
+
+A standalone first implementation and discovery scanner have been added to the feature branch. The scanner reads Git-tracked text files and emits identifier-shaped occurrences as UNCLASSIFIED. The validator consumes an explicitly reviewed structured registry and fails closed on incomplete coverage, unclassified occurrences, unapproved policy, invalid record syntax/type/owner, duplicate IDs, invalid references, local-key collisions, unapproved domains, unapproved canonical allocation, unsupported aliases and invalid source paths.
+
+The implementation intentionally does not infer canonical records from lexical occurrences. A human-reviewed occurrence ledger and complete structured registry are required before a global PASS. Domain-qualified canonical IDs remain blocked until a policy-owned domain catalogue is approved. Alias resolution remains disabled. Existing identifiers have not been changed.
+
+| Finding | Current disposition | Remaining closure work |
+|---|---|---|
+| AUD-004 | PARTIALLY_RESOLVED — namespace policy approved; standalone scanner and structured-registry validator implemented in feature branch; unit tests written | Execute unit tests in a controlled checkout; perform full tracked-file scan; manually classify every occurrence; populate and independently review the authoritative registry; resolve source gaps; prove global uniqueness; independent review |
+
+Evidence boundary:
+- Code and test files are committed, but no test command has been executed in this session.
+- The structured identifier registry is a template only and is not populated.
+- No global PASS has been produced; repository-wide uniqueness remains NOT ESTABLISHED.
+- No CI workflow, runtime AIMC integration, provider activation, paid dispatch, Runner, PR, merge, release or production action has occurred.
+- AUD-004 remains PARTIALLY_RESOLVED and release posture remains NO-GO.
