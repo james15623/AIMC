@@ -1,4 +1,4 @@
-# AIMC ADR Registry v0.2
+# AIMC ADR Registry v0.3
 
 > Status: DRAFT  
 > Implementation: NOT IMPLEMENTED  
@@ -147,3 +147,60 @@ evidence: []
 - Supersession links are bidirectional and consistent.
 - Every accepted decision has a defined scope and owner.
 - Reviews, tests and implementation evidence are not conflated with approval.
+
+
+## 9. ADR source-recovery audit (2027-01-01)
+
+> Audit baseline commit: `2d1699bec7ffe5963caaa71060740bc3ed540ac6`  
+> Scope: all tracked files on the feature branch, plus the available earlier project branches listed below.  
+> Result: INDIVIDUAL ADR SOURCE RECORDS NOT RECOVERED.  
+> Mapping: CDR-001–008 remain UNMAPPED.  
+> This is a bounded repository/ref audit, not proof that no external conversation export or untracked local copy exists.
+
+### 9.1 Repository and ref coverage
+
+The feature-branch Git tree was fetched recursively at the audit baseline. GitHub reported `truncated: false` and 18 tracked files. All 18 tracked files were fetched and scanned for individual ADR headings and ADR/CDR identifier occurrences.
+
+Findings:
+- No standalone individual ADR files or individual ADR record headings were present.
+- `docs/registry/adr-registry.md` contains only provisional ADR range entries and the separate CDR-001–008 register; it does not contain the full individual ADR records or per-record approval evidence.
+- `docs/registry/specification-conflict-audit.md` identifies ADR-013–027 and ADR-151–170 as unrecovered.
+- `docs/registry/global-id-legacy-mapping-registry.md` records CDR-001–008 as distinct from numbered ADRs until explicit mapping is established.
+- `docs/registry/version-supersession-map.md` explicitly prohibits guessed CDR-to-ADR assignment.
+
+Earlier available refs were also checked:
+- `docs/aimc-v1.1-design-baseline` at `036072d17bd65016f48d971200a2658ffd4e1dee`: tree contains 8 tracked files and no separate ADR registry or ADR record files. Its architecture, security/release and test-matrix files contain no ADR/CDR identifiers.
+- `docs/aimc-v1.2-design-revision` at `bb1affee7fa0f68a263ec393618c244f44d0a6b3`: tree contains 8 tracked files and no separate ADR registry or ADR record files. Its architecture, security/release and test-matrix files contain no ADR/CDR identifiers.
+- `main` at `cab08ea3fef1dca97d9ffbe4b5f623dd3381900e`: tree contains 8 tracked files and no separate ADR registry or ADR record files. Its architecture, security/release and test-matrix files contain no ADR/CDR identifiers.
+
+The branch/ref audit does not cover deleted objects no longer reachable from the available refs, private exports, external documents, local untracked files or conversation records not represented in Git. No claim is made that those sources were searched.
+
+### 9.2 CDR-to-ADR reconciliation result
+
+| CDR | Decision scope recorded in this registry | Candidate thematic area (not an ID assignment) | Mapping result | Evidence gap |
+|---|---|---|---|---|
+| CDR-001 | Fixed five-model role assignment | Provider & Model Orchestration; ADR-028–036 is only a provisional range label | UNMAPPED | No individual ADR text, exact title, approval reference or supersession record recovered |
+| CDR-002 | Muse as on-demand External Strategy Advisor | Provider & Model Orchestration; possible thematic overlap only | UNMAPPED | No individual ADR text or evidence that any numbered ADR specifically decided Muse's status |
+| CDR-003 | GPT recommends but does not replace user approval | Cross-cutting decision governance | UNMAPPED | No unique numbered ADR record or approval-evidence link recovered |
+| CDR-004 | User approval for material architecture, budget, policy and irreversible external actions | Cross-cutting governance/security | UNMAPPED | Existing policy documents define controls, but no source evidence ties this CDR to a specific numbered ADR |
+| CDR-005 | `task.required_roles` is the single runtime source of truth | Workflow / model orchestration | UNMAPPED | Architecture/config reflect the decision, but no individual ADR source record or exact numbered mapping recovered |
+| CDR-006 | Missing required roles/verification cannot be represented as complete | Workflow completion integrity | UNMAPPED | Architecture and test-matrix revisions document the rule, but do not establish an originating ADR ID |
+| CDR-007 | REV-001 task-scoped authorization boundary | Historical task authorization | UNMAPPED / TASK-SCOPED | No individual ADR record; must not be converted into a standing architecture decision |
+| CDR-008 | REV-001 M3 A scope selection | Historical task-scoped decision | UNMAPPED / TASK-SCOPED | No individual ADR record; preserve only as REV-001 provenance unless a source record is recovered |
+
+The thematic labels above are search hints only. They are not proposed mappings, and no ADR number is assigned to any CDR. In particular, a broad topic range marked PROPOSED cannot serve as evidence that an individual decision exists or was approved.
+
+### 9.3 Identifier-range discrepancy
+
+The ADR range table in this document lists ADR-001–180, with gaps, while the global ID inventory records an observed upper identifier of ADR-181. No individual ADR-181 source record was recovered in the current tracked tree. This is recorded as an UNVERIFIED inventory discrepancy, not evidence that ADR-181 is a valid accepted record or that the range should be extended automatically.
+
+### 9.4 Closure conditions
+
+AUD-005's ADR-recovery portion remains OPEN until:
+1. An original source record for each claimed ADR is recovered with its exact ID and content.
+2. Its decision owner, status, scope and approval evidence are verified independently.
+3. CDR-to-ADR links are made only where the record text and approval provenance support the mapping.
+4. Supersession links and affected requirements are checked bidirectionally.
+5. Unrecovered records remain UNVERIFIED; missing IDs are not allocated by inference.
+
+If the original ADR records cannot be recovered, the user may choose to ratify selected CDRs as new canonical decision records through an explicit approval process. That would be a new governance action, not historical recovery, and must not reuse an unverified historical ADR number without a separately approved ID decision.
