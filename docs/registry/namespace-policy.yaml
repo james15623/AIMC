@@ -1,0 +1,180 @@
+# AIMC Namespace Policy Manifest
+# Version: 1.0.0
+# Status: APPROVED
+# Effective date: 2027-01-01
+# Source proposal: docs/registry/namespace-governance-decision.md
+# Approval provenance: User approval in the conversation on 2027-01-01,
+# given in direct response to the request to approve all recommendations NG-01 through NG-10.
+# Approval phrase: "好的請繼續"
+# Approval scope: namespace governance decisions NG-01..NG-10 only.
+# Does not authorize legacy ID migration, new ID allocation, validator implementation,
+# PR creation, merge, release, provider activation, paid dispatch, Runner, or production actions.
+
+policy:
+  id: AIMC-NAMESPACE-POLICY
+  version: 1.0.0
+  status: APPROVED
+  effective_date: "2027-01-01"
+  source_snapshot: "2b76381e6e9b2a4a2b256fa51c4b97b85ffc6447"
+  proposal_path: "docs/registry/namespace-governance-decision.md"
+  decisions:
+    NG-01:
+      status: APPROVED
+      rule: "API endpoint identifiers use API-<DOMAIN>-NNN."
+      legacy: "API-001..014 remain legacy test-case identifiers and are not reinterpreted as endpoints."
+      migration: "No migration is authorized."
+    NG-02:
+      status: APPROVED
+      rule: "Future canonical test identifiers use TEST-<DOMAIN>-NNN."
+      legacy: "Existing test identifiers remain unchanged as legacy identifiers."
+      migration: "Any legacy-to-TEST mapping requires a separately approved migration plan."
+    NG-03:
+      status: APPROVED
+      rule: "RLS-NNN is the canonical namespace form for future release records."
+      legacy: "REL-001..020 remain legacy test-case identifiers; REL-NNN is not used for new release records."
+      migration: "No REL test migration is authorized."
+    NG-04:
+      status: APPROVED
+      rule: "AUD-NNN and SCA-NNN remain distinct finding families with separate owning registers."
+      ownership:
+        AUD: "Specification Consistency Audit"
+        SCA: "Specification Conflict Audit"
+      migration: "No consolidation or renumbering is authorized."
+    NG-05:
+      status: APPROVED
+      rule: "E2E-SNN and WF-COMP-SNN remain plan-local scenario keys."
+      promotion: "Promotion to canonical TEST identifiers requires explicit registration, source linkage, and approval."
+    NG-06:
+      status: APPROVED
+      rule: "CDR-NNN remains distinct from ADR-NNN."
+      unresolved: "CDR-001..008 remain unmapped absent authoritative source and approval evidence."
+      migration: "No historical mapping or ratification is authorized."
+    NG-07:
+      status: APPROVED
+      rule: "Each canonical record has exactly one authoritative owner and source record."
+      derived_views: "Secondary tables and indexes reference the canonical record; they do not create another allocation."
+    NG-08:
+      status: APPROVED
+      rule: "Record lifecycle, approval state, and migration state are separate dimensions."
+      record_lifecycle: [DRAFT, PROPOSED, ACCEPTED, DEPRECATED, RETIRED, HISTORICAL, UNRESOLVED]
+      approval_state: [NOT_REQUIRED_WITH_REASON, PENDING, APPROVED, REJECTED, REVOKED, EXPIRED, UNVERIFIED]
+      migration_state: [NOT_APPLICABLE, PROPOSED, APPROVED, IN_PROGRESS, MIGRATED, ALIAS_ONLY, REJECTED, NEEDS_REVIEW, BLOCKED]
+      invariant: "Existence, commit, review PASS, test PASS, or model consensus alone does not imply approval."
+    NG-09:
+      status: APPROVED
+      rule: "Canonical identifier strings are globally unique across all canonical record types."
+      scoped_keys: "Plan-local identifiers are unique within their declared owner scope and are not canonical global IDs."
+      validator_requirements:
+        - "Check global canonical identifier string uniqueness."
+        - "Check typed identifier syntax and entity type."
+        - "Check one authoritative owner per canonical record."
+        - "Resolve references explicitly."
+        - "Check local-key uniqueness within each declared plan."
+        - "Do not implicitly promote local keys to global IDs."
+        - "Do not reuse missing, unresolved, historical, or retired IDs without explicit governance approval."
+    NG-10:
+      status: APPROVED
+      rule: "This policy does not allocate, reserve, rename, renumber, retire, or migrate any existing identifier."
+      migration_gate: "Any future migration requires a separate scope-specific approval and auditable one-to-one mapping."
+
+namespace_catalogue:
+  ADR:
+    pattern: "ADR-NNN"
+    owner: "ADR Registry"
+    status: "existing family; source gaps remain unresolved"
+  CDR:
+    pattern: "CDR-NNN"
+    owner: "ADR Registry, separate CDR section"
+    status: "distinct from ADR; CDR-001..008 unmapped"
+  API:
+    pattern: "API-<DOMAIN>-NNN"
+    owner: "Future Interface / API Registry"
+    status: "approved future form; no IDs allocated"
+  TEST:
+    pattern: "TEST-<DOMAIN>-NNN"
+    owner: "Future Test Registry"
+    status: "approved future form; no IDs allocated"
+  RLS:
+    pattern: "RLS-NNN"
+    owner: "Future Release / Quality Registry"
+    status: "approved future form; no IDs allocated"
+  SEC:
+    pattern: "SEC-<DOMAIN>-NNN"
+    owner: "Security Control Registry / current control matrix"
+    status: "existing controls unchanged"
+  REQ:
+    pattern: "REQ-<DOMAIN>-NNN"
+    owner: "Future Requirements Registry"
+    status: "approved namespace form; registry not yet established"
+  MOD:
+    pattern: "MOD-NNN"
+    owner: "Future Module Registry"
+    status: "approved namespace form; registry not yet established"
+  DATA:
+    pattern: "DATA-<DOMAIN>-NNN"
+    owner: "Future Data Registry"
+    status: "approved namespace form; registry not yet established"
+  CTR:
+    pattern: "CTR-<DOMAIN>-NNN"
+    owner: "Future Contract Registry"
+    status: "approved namespace form; registry not yet established"
+  IMPL:
+    pattern: "IMPL-<DOMAIN>-NNN"
+    owner: "Owning module or implementation evidence registry"
+    status: "approved namespace form; registry not yet established"
+  CR:
+    pattern: "CR-NNN"
+    owner: "Future Change Registry"
+    status: "approved namespace form; registry not yet established"
+  AUD:
+    pattern: "AUD-NNN"
+    owner: "Specification Consistency Audit"
+    status: "audit-local family"
+  SCA:
+    pattern: "SCA-NNN"
+    owner: "Specification Conflict Audit"
+    status: "audit-local family"
+  E2E:
+    pattern: "E2E-SNN"
+    owner: "Owning end-to-end verification plan"
+    status: "plan-local; not canonical TEST"
+  WF-COMP:
+    pattern: "WF-COMP-SNN"
+    owner: "Owning workflow completion plan"
+    status: "plan-local; not canonical TEST"
+
+syntax:
+  sequence_width: 3
+  domain_token:
+    case: UPPERCASE
+    source: "A separately governed domain catalogue; arbitrary free-text domains are not accepted."
+  local_scenario_sequence_width: 2
+  no_implicit_aliasing: true
+
+compatibility:
+  existing_identifiers: "UNCHANGED"
+  legacy_test_families:
+    - API
+    - REL
+    - BUD
+    - CFG
+    - DB
+    - MAP
+    - WIN
+    - RUN
+    - EGR
+    - GIT
+    - DOC
+    - MOCK
+    - PRV
+  migration_authorized: false
+  allocation_authorized_by_this_manifest: false
+
+enforcement:
+  validator_implementation: "NOT_IMPLEMENTED"
+  validator_may_infer_policy_from_drafts: false
+  missing_or_invalid_manifest_result: "BLOCKED"
+  repository_wide_uniqueness: "NOT_ESTABLISHED"
+  tests: "NOT_EXECUTED"
+  independent_review: "NOT_COMPLETED"
+  enforcement_activation: "REQUIRES_SEPARATE_IMPLEMENTATION_AND_TEST_EVIDENCE"
