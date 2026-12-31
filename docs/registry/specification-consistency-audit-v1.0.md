@@ -68,8 +68,8 @@ No finding proves that an unsafe runtime path exists; implementation is not veri
 ### AUD-004 — Global identifier uniqueness and namespace ownership remain unresolved
 
 **Severity: HIGH**  
-**Status: OPEN**  
-**Evidence:** `global-id-legacy-mapping-registry.md` describes a partial inventory and legacy `API-001..014` test identifiers. `docs/test-matrix.md` uses `API-001..` for API/browser security test scenarios. The Master Traceability Index correctly states that global uniqueness is not established and that E2E-Sxx labels are plan-local rather than formal Test IDs.
+**Status: OPEN at initial audit; documentation follow-up: PARTIALLY_RESOLVED**  
+**Evidence:** The v0.2 lexical inventory identified legacy `API-001..014` test identifiers and unresolved namespace collisions. The v0.3 semantic follow-up now classifies all 18 tracked files, 318 distinct identifier-shaped tokens, 208 test-matrix rows, 21 security controls, 26 E2E plan-local scenarios and 15 WF-COMP local scenarios. It confirms API/REL type-collision risks, distinguishes CDR repeated summary rows from new allocations, and records unresolved source references. Global uniqueness and ownership remain unproven.
 
 **Risk:** Reusing the same identifier string for different object classes can cause ambiguous trace links, test evidence attachment and change-impact analysis.
 
@@ -275,3 +275,28 @@ This follow-up narrows the evidence gap but does not close AUD-005. The audit do
 Closure still requires original source and approval evidence, exact requirement-level supersession review, and independently verified bidirectional links. If historical sources remain unavailable, the user must explicitly decide whether to ratify selected CDRs as new canonical records; such ratification is not historical recovery.
 
 Implementation: NOT IMPLEMENTED. Tests: NOT EXECUTED. Independent review: NOT COMPLETED. AUD-005: PARTIALLY_RESOLVED; NOT CLOSED. Release posture remains NO-GO.
+
+
+## 12. AUD-004 follow-up — semantic identifier classification
+
+> Input snapshot: `87dbf7ac6cf827437f`  
+> Global ID Registry follow-up commit: `667b78a3f24d0e183cbca28e8cbf7c4b3983dffd`  
+> Result: DOCUMENTATION-LEVEL SEMANTIC CLASSIFICATION RECORDED; GLOBAL UNIQUENESS NOT ESTABLISHED.
+
+The Global ID & Legacy Mapping Registry was advanced to v0.3 with a semantic classification appendix. The follow-up:
+- inspected all 18 tracked files at the pinned feature-branch snapshot;
+- distinguished record definitions, references, ranges, proposed examples and plan-local scenarios;
+- classified 208 Test Matrix scenario rows across 13 legacy families, 21 security controls, 26 E2E plan-local scenarios and 15 WF-COMP local scenarios;
+- confirmed API-001–014 and REL-001–020 are legacy test-case IDs whose visible forms conflict with proposed API endpoint and release-record namespaces;
+- recorded CDR-001–008 as repeated in a mapping summary within the same registry, not as duplicate allocations;
+- retained AUD and SCA as distinct audit finding families with unresolved global ownership/lifecycle rules;
+- retained ADR range placeholders, ADR-181 discrepancy and source-recovery gaps as UNVERIFIED;
+- kept TEST-* migration examples and other proposed namespace examples unallocated.
+
+The 318-token figure is a lexical count of identifier-shaped strings, including references, range endpoints and examples. It is not a count of canonical records and does not prove uniqueness. No validator, parser, reference resolver, automated test or migration was implemented or executed.
+
+| Finding | Updated disposition | Remaining closure work |
+|---|---|---|
+| AUD-004 | PARTIALLY_RESOLVED — repository-wide semantic classification and collision dispositions documented | Approve namespace ownership and migration policy; recover unresolved source records; implement deterministic validator; run positive/negative tests; independent review |
+
+AUD-004 remains OPEN for implementation/validation purposes and is not closed. No IDs were renamed, allocated, retired or migrated. Tests remain NOT EXECUTED. Independent review remains NOT COMPLETED. Release posture remains NO-GO.
