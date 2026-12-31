@@ -1,11 +1,12 @@
-# AIMC Global ID & Legacy Mapping Registry v0.2
+# AIMC Global ID & Legacy Mapping Registry v0.3
 
 > Status: DRAFT — INVENTORY BASELINE RECORDED  
 > Repository inspection: ALL 17 TRACKED FILES AT BASELINE COMMIT INSPECTED  
 > Identifier migration: NOT EXECUTED  
 > Collision-free status: NOT ESTABLISHED  
 > Automated validator / tests: NOT IMPLEMENTED / NOT EXECUTED  
-> Inventory baseline commit: `cd8f5ac1c6519866c33bf7e69685d4c99719ff89`
+> Lexical inventory baseline commit: `cd8f5ac1c6519866c33bf7e69685d4c99719ff89`  
+> Semantic audit input snapshot: `87dbf7ac6cf82731444343769c977cf278371407`
 
 ## 1. Purpose
 
@@ -394,3 +395,101 @@ or rename existing IDs:
 - AUD-004 remains OPEN pending record-level classification, source recovery,
   policy approval and future validation evidence.
 
+
+
+## 13. Semantic identifier classification — 2027-01-01
+
+> Input snapshot: `87dbf7ac6cf82731444343769c977cf278371407`  
+> Scope: all 18 tracked files in the feature-branch Git tree; tree response was not truncated.  
+> Result: RECORD-LEVEL CLASSIFICATION IMPROVED; GLOBAL UNIQUENESS NOT PROVEN.  
+> No identifiers were renamed, migrated, deleted or newly allocated by this audit.
+
+### 13.1 Method and counting limits
+
+All 18 tracked files were fetched at the pinned input snapshot and scanned for identifier-shaped tokens. The expanded token pattern recognized 318 distinct identifier-shaped strings across the repository. This is a lexical count only: it includes references, range endpoints, examples, proposed mappings and actual record keys. It is not a count of 318 canonical records.
+
+A second pass classified table-leading identifiers, headings, plan-local scenario labels and known registry entries. Classification was manually reconciled against the owning documents. The scan is not a parser, semantic resolver, duplicate-record validator or proof of global uniqueness. It does not establish the status of identifiers whose source records are absent.
+
+### 13.2 Record families and owning sources
+
+| Family | Evidence found | Semantic classification | Current disposition |
+|---|---|---|---|
+| ADR | 18 range rows in ADR Registry; no individual ADR record bodies recovered | Range/topic placeholders, not individual accepted decision records | Keep ranges PROPOSED or UNVERIFIED as recorded; no ID allocation |
+| CDR | CDR-001–008 in ADR Registry decision table and repeated in its CDR-to-ADR reconciliation table | Eight distinct conversation-backed decision keys; second appearance is a mapping summary, not eight additional allocations | Keep CDR namespace separate; all eight remain unmapped to ADR |
+| AUD | AUD-001–007 headings in Specification Consistency Audit | Seven audit finding records | Audit-local records; global namespace ownership/lifecycle still requires formalization |
+| SCA | SCA-001–018 rows in Specification Conflict Audit | Eighteen audit finding records | Audit-local records; do not merge with AUD records |
+| SEC | 21 domain-prefixed controls in Security Control Traceability Matrix | Security control records, not test cases | Matrix is the current owning inventory; lifecycle/registry integration remains pending |
+| Test matrix | 208 scenario rows across 13 legacy families | 208 defined test scenarios, not execution results | Preserve legacy IDs pending approved migration; all tests remain NOT RUN |
+| E2E | E2E-S01–S26 in End-to-End Security Verification Plan | 26 plan-local end-to-end scenarios | Keep plan-local; all marked NOT RUN |
+| WF-COMP | WF-COMP-S01–S15 in Test Matrix | 15 local workflow-completion scenarios | Keep local until global Test ID migration is approved |
+| REV | REV-001 cited as provenance for CDR-007/008 | Historical review/task reference | Not an ADR or test ID; preserve provenance |
+| Proposed namespace examples | REQ-GOV-001, MOD-003, API-GOV-001, DATA-GOV-001, CTR-API-001, SEC-EXEC-001, TEST-GOV-001, IMPL-GOV-001, CR-001, FIND-001 | Illustrative examples or proposals in the Global ID Registry | No live record is implied; do not count as allocated canonical IDs |
+
+### 13.3 Test matrix family inventory
+
+The 208 test rows in `docs/test-matrix.md` are distributed as follows:
+
+| Legacy family | Defined rows | Source |
+|---|---:|---|
+| BUD | 31 | `docs/test-matrix.md` |
+| PRV | 22 | `docs/test-matrix.md` |
+| DB | 15 | `docs/test-matrix.md` |
+| MAP | 16 | `docs/test-matrix.md` |
+| WIN | 20 | `docs/test-matrix.md` |
+| REL | 20 | `docs/test-matrix.md` |
+| RUN | 10 | `docs/test-matrix.md` |
+| API | 14 | `docs/test-matrix.md` |
+| CFG | 14 | `docs/test-matrix.md` |
+| EGR | 7 | `docs/test-matrix.md` |
+| GIT | 11 | `docs/test-matrix.md` |
+| DOC | 18 | `docs/test-matrix.md` |
+| MOCK | 10 | `docs/test-matrix.md` |
+| **Total** | **208** | |
+
+These are scenario definitions only. Their presence does not mean they have been executed, passed or independently reviewed. The Test Matrix marks execution as NOT RUN / NOT EXECUTED.
+
+### 13.4 Confirmed semantic collisions and duplicate appearances
+
+1. **API namespace collision — CONFIRMED TYPE COLLISION RISK.** `API-001`–`API-014` are test-case IDs in the Test Matrix. Other design material uses API-prefixed domain forms such as `API-GOV-001`, `API-WF-001` and `API-BUD-001` for API endpoint concepts. Do not interpret a legacy `API-NNN` test key as an API endpoint. Keep existing test references unchanged until an approved migration maps them to `TEST-API-NNN`.
+2. **REL namespace collision — CONFIRMED TYPE COLLISION RISK.** `REL-001`–`REL-020` are test-case IDs. The proposed release-record family `REL-NNN` would reuse the same visible shape for a different record type. Reserve release records for a distinct approved namespace before any new allocation; keep the existing test IDs unchanged and do not silently map them.
+3. **CDR repeated representation — NON-COLLIDING DUPLICATE APPEARANCE.** CDR-001–008 each appear once in the primary decision register and once in the reconciliation table in the same ADR Registry. The latter is a summary/mapping view, not evidence of a second decision allocation. A future registry schema should distinguish canonical record definition from derived views.
+4. **AUD and SCA ownership — REGISTRY BOUNDARY GAP.** AUD-001–007 and SCA-001–018 are separate finding families in separate audit documents. They are not duplicate IDs, but their global namespace ownership, lifecycle and closure evidence should be explicitly governed.
+5. **ADR range placeholders — NOT INDIVIDUAL RECORDS.** A range such as ADR-028–036 does not establish nine individual ADR records. ADR-013–027 and ADR-151–170 remain explicitly UNVERIFIED; no gap may be reused without source recovery and approval.
+6. **ADR-181 discrepancy — UNVERIFIED.** The earlier inventory mentions ADR-181, while the ADR Registry range table ends at ADR-180 and no individual ADR-181 source record was recovered. Do not treat ADR-181 as an accepted record or automatically extend the range.
+7. **Plan-local scenarios — SCOPE AMBIGUITY, NOT COLLISION.** E2E-S01–S26 and WF-COMP-S01–S15 belong to their named plans/matrices. They are not globally registered Test IDs.
+8. **Proposed TEST mappings — NOT ALLOCATED.** `TEST-<DOMAIN>-NNN` and examples such as `TEST-API-001` are proposals. No bulk migration or canonical TEST-ID allocation has been approved or executed.
+
+### 13.5 Orphan and source-recovery findings
+
+- `API-021` and references to `API-021..040` appear in the legacy inventory/conflict discussion but are not defined as test rows in the current Test Matrix. Their source ownership and record status remain UNVERIFIED; do not infer a missing API contract or test record.
+- `WF-016`, `MEM-016`, `GOV-023–024`, `OBS-021`, `INT-001` and `BUS-001` are design references recorded as source-recovery gaps. Their complete authoritative records and owners were not established by this scan.
+- Illustrative IDs such as `REQ-GOV-001`, `MOD-003`, `DATA-GOV-001`, `CTR-API-001`, `SEC-EXEC-001`, `TEST-GOV-001`, `IMPL-GOV-001`, `CR-001` and `FIND-001` must remain examples until their owning registries contain real records and approval evidence.
+- The 21 security-control identifiers are defined in the Security Control Traceability Matrix. Their references to test scenarios are traceability links, not proof that those tests have run or passed.
+
+### 13.6 Governance decisions required before migration
+
+The following decisions remain proposals and require explicit approval by the user before implementation:
+
+1. Adopt `TEST-<DOMAIN>-NNN` as the canonical future test identifier format.
+2. Define a separate release-record namespace that cannot collide with legacy `REL-NNN` test cases.
+3. Define global ownership and lifecycle rules for ADR, CDR, AUD, SCA, SEC, REQ, MOD, API, DATA, CTR, TEST, IMPL, CR and FIND.
+4. Decide whether existing API and REL test IDs will be mapped through a legacy alias registry or migrated with a formally approved compatibility window.
+5. Decide whether plan-local E2E/WF scenario labels remain permanently local or receive explicit TEST registry aliases.
+6. Recover source records for unresolved references before classifying them as orphaned, retired or valid historical records.
+
+No migration, renumbering, namespace reservation or new ID allocation is authorized by this audit document.
+
+### 13.7 Validation and closure criteria
+
+AUD-004 may not be closed until:
+- every canonical ID has exactly one authoritative record owner and record key;
+- references resolve to an existing record or are explicitly marked external, historical, proposed or unresolved;
+- duplicate record definitions are distinguished from repeated references and derived views;
+- all ranges are expanded only from source evidence, never by assumption;
+- API/REL type collisions are resolved by an approved compatibility/migration plan;
+- plan-local IDs and canonical Test IDs have explicit scope semantics;
+- a deterministic validator checks duplicate keys, dangling references, malformed IDs, range claims and namespace ownership;
+- validator tests pass against the complete repository tree and negative fixtures;
+- an independent review confirms the inventory and migration plan.
+
+Current disposition: AUD-004 is suitable to move from OPEN to PARTIALLY_RESOLVED at the documentation/reconciliation level only. Global uniqueness is NOT ESTABLISHED; validator NOT IMPLEMENTED; tests NOT EXECUTED; migration NOT APPROVED; release posture NO-GO.
