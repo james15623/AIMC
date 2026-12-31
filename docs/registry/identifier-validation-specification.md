@@ -1,4 +1,4 @@
-# AIMC Identifier Validation Specification v0.3
+# AIMC Identifier Validation Specification v0.4
 
 > Status: DRAFT — VALIDATION DESIGN; APPROVED NAMESPACE POLICY BINDING  
 > Source snapshot reviewed: `d1fc3902b09f9ea6daa210235861552ba8fb723d`  
@@ -337,3 +337,10 @@ The implementation is deliberately fail-closed:
 This is a structured-registry validator and discovery scanner, not yet a fully automated semantic classifier. The occurrence ledger requires human review. The current repository has no populated authoritative identifier-record registry, so it cannot receive a global PASS.
 
 No local test command has been executed in this session. Tests are written but NOT EXECUTED; no CI workflow or runtime AIMC integration was added. Global uniqueness remains NOT ESTABLISHED and AUD-004 remains PARTIALLY_RESOLVED.
+
+
+## 18. Canonical allocation lifecycle handling
+
+The implementation accepts a canonical record only when its lifecycle state demonstrates an accepted allocation history: `ACCEPTED`, `DEPRECATED`, `RETIRED` or `HISTORICAL`. Each such record must retain original `APPROVED` allocation evidence, including approval reference and scope.
+
+`DRAFT`, `PROPOSED` and `UNRESOLVED` canonical entries do not count as allocated canonical records and block global PASS if presented as canonical definitions. Legacy test records retain their separate compatibility handling. This distinction preserves historical canonical IDs without treating an unapproved proposal as an allocation.
