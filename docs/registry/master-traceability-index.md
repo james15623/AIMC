@@ -1,11 +1,11 @@
-# AIMC Master Traceability Index v0.7
+# AIMC Master Traceability Index v0.8
 
 > Status: DRAFT — CURRENT BRANCH SNAPSHOT / TRACEABILITY RECONCILIATION  
-> Index revision: v0.7  
+> Index revision: v0.8  
 > Repository: `james15623/AIMC`  
 > Branch: `docs/aimc-v1.2.2-role-sync`  
-> Inventory baseline commit: `b2fdf7a4e969d727288db4282e03e2c3d6a596bd`  
-> Scope: All 20 tracked repository files inspected at the pinned feature-branch HEAD; see §14, §17 and §18 for current reconciliation and limitations  
+> Inventory baseline commit: `a7fce064a40e735d4bd7ea35b0153c831e8d825d`  
+> Scope: All 21 tracked repository files inspected at the pinned feature-branch HEAD; see §14, §17, §18 and §19 for current reconciliation and limitations  
 > Implementation: NOT VERIFIED  
 > Tests: NOT EXECUTED  
 > Independent review: NOT COMPLETED  
@@ -419,3 +419,50 @@ Pinned input snapshot for this v0.7 index revision: `b2fdf7a4e969d727288db4282e0
 - All decision items NG-01–NG-10 remain PENDING. The proposal does not approve a namespace policy, create an active policy manifest, allocate identifiers or authorize migration.
 - Existing identifiers remain unchanged. Validator NOT IMPLEMENTED; tests NOT EXECUTED; global uniqueness NOT ESTABLISHED; independent review NOT COMPLETED.
 - AUD-004 remains PARTIALLY_RESOLVED at documentation/reconciliation level only; release posture remains NO-GO.
+
+
+## 19. AUD-004 approved namespace policy and current branch snapshot
+
+Pinned input snapshot for this v0.8 index revision: `a7fce064a40e735d4bd7ea35b0153c831e8d825d`.
+
+The recursive Git tree at the pinned snapshot contains 21 tracked files: README (1), config (4), docs direct (3), docs/registry (13). This v0.8 index update is a subsequent commit and must not be confused with its pinned input snapshot.
+
+### 19.1 Approved governance records
+
+| Path | Revision / status | Commit |
+|---|---|---|
+| `docs/registry/namespace-policy.yaml` | v1.0.0 — APPROVED normative manifest | `92866873cb78b356779b496a84891a858d1e63c2` |
+| `docs/registry/namespace-governance-decision.md` | v1.0 — APPROVED NG-01–NG-10 | `8e625645df32c031aa63cf9fd4c91a4c647e2fc1` |
+| `docs/registry/identifier-validation-specification.md` | v0.2 — draft validator design bound to approved namespace policy | `6ae2d900adb1e13be678351ed3c03f62444c9be8` |
+| `docs/registry/global-id-legacy-mapping-registry.md` | v0.5 — historical inventory reconciled to approved namespace policy | `f574ab172f9802c1c0d3405d21ba63d88aaf0f2f` |
+| `docs/registry/specification-consistency-audit-v1.0.md` | §15 records approved namespace decisions; AUD-004 remains partially resolved | `a7fce064a40e735d4bd7ea35b0153c831e8d825d` |
+
+### 19.2 Approved policy disposition
+
+- NG-01–NG-10: APPROVED AS PROPOSED on 2027-01-01.
+- API endpoints: `API-<DOMAIN>-NNN`; legacy API-001–014 remain test IDs.
+- Future canonical tests: `TEST-<DOMAIN>-NNN`; existing legacy IDs unchanged pending separate migration approval.
+- Future release records: `RLS-NNN`; legacy REL-001–020 remain test IDs.
+- AUD/SCA remain separate owner-scoped finding families.
+- E2E/WF-COMP remain plan-local; CDR remains distinct from ADR.
+- Canonical records have one authoritative owner; canonical ID strings are globally unique; local plan keys are scoped.
+- Lifecycle, approval and migration state are separate dimensions.
+- No identifier was allocated, reserved, renamed, retired or migrated by the policy approval.
+
+### 19.3 AUD-004 current disposition and evidence boundary
+
+| Item | Current status |
+|---|---|
+| Namespace policy decisions | APPROVED |
+| Versioned policy manifest | PUBLISHED |
+| Legacy ID migration | NOT AUTHORIZED / NOT EXECUTED |
+| Canonical ID inventory completeness | NOT ESTABLISHED |
+| Repository-wide global uniqueness | NOT ESTABLISHED |
+| Validator implementation | NOT IMPLEMENTED |
+| Positive/negative fixture execution | NOT EXECUTED |
+| Independent review | NOT COMPLETED |
+| Runtime enforcement | NOT IMPLEMENTED / NOT VERIFIED |
+
+AUD-004 remains PARTIALLY_RESOLVED. The governance approval closes the policy-decision gate only. The validator, full-tree semantic inventory, source-record recovery, execution evidence and independent review remain outstanding. Provider activation, paid dispatch, Runner, PR, merge, release and production remain NO-GO.
+
+This section is the current disposition and supersedes earlier pending-policy statements in historical snapshots (§14 and §18) wherever they conflict. Historical sections remain unchanged as records of their pinned input states.
