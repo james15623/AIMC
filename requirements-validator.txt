@@ -1,0 +1,2 @@
+# Runtime dependency for the standalone AIMC identifier validator.
+PyYAML>=6.0,<7.0
