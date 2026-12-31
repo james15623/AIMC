@@ -255,3 +255,23 @@ The documentation ambiguity is corrected. AUD-002 remains open for implementatio
 | AUD-005 | PARTIALLY_RESOLVED — draft supersession/change-impact map created | Recover original ADRs and approval evidence; complete requirement-level source diff; obtain required independent review and explicit approval of any normative supersession; update owning specifications/registries as approved |
 
 The new map is a draft traceability artifact. It does not itself approve project-wide supersession, amend canonical policy or budget configuration, establish implementation, or close AUD-005.
+
+
+## 11. AUD-005 follow-up — original ADR source recovery
+
+> Recovery baseline: `2d1699bec7ffe5963caaa71060740bc3ed540ac6`  
+> ADR registry follow-up commit: `707bc263b451d46a6f10cce76aef8332d0fee516`  
+> Result: SOURCE RECORDS NOT RECOVERED; CDR-001–008 REMAIN UNMAPPED.
+
+A bounded GitHub ref audit was performed:
+- The current feature branch tree was complete (18 tracked files; GitHub reported no tree truncation) and all tracked files were inspected for individual ADR records and ADR/CDR identifiers.
+- The earlier refs `docs/aimc-v1.1-design-baseline`, `docs/aimc-v1.2-design-revision` and `main` were inspected. Their trees each contain 8 files and no standalone ADR record or ADR registry files. Their architecture, security/release and test-matrix documents contain no ADR/CDR identifiers.
+- No individual numbered ADR source record or per-record approval evidence was recovered from those refs.
+- CDR-001–006 remain conversation-backed decisions reflected in current design/config documents, but no originating numbered ADR can be proven. CDR-007/008 remain historical REV-001 task-scoped records.
+- The ADR registry records each CDR as UNMAPPED, prohibits guessed IDs, and notes the ADR-181 inventory discrepancy between the global ID inventory and the current ADR range table.
+
+This follow-up narrows the evidence gap but does not close AUD-005. The audit does not cover private exports, untracked local files, external documents, unreachable deleted Git objects or conversation records not represented in Git. No original ADR has been recreated, no new ADR ID allocated, and no CDR has been ratified as a new ADR.
+
+Closure still requires original source and approval evidence, exact requirement-level supersession review, and independently verified bidirectional links. If historical sources remain unavailable, the user must explicitly decide whether to ratify selected CDRs as new canonical records; such ratification is not historical recovery.
+
+Implementation: NOT IMPLEMENTED. Tests: NOT EXECUTED. Independent review: NOT COMPLETED. AUD-005: PARTIALLY_RESOLVED; NOT CLOSED. Release posture remains NO-GO.
