@@ -11,7 +11,6 @@ import json
 import re
 import sys
 import subprocess
-from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
@@ -218,6 +217,8 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
                 issue(errors, "LEGACY_TYPE_MISMATCH", f"{identifier!r} must use entity_type LEGACY_TEST.")
             if source_path != "docs/test-matrix.md":
                 issue(errors, "LEGACY_SOURCE_MISMATCH", f"{identifier!r} must remain sourced from docs/test-matrix.md.")
+            if owner != "Legacy Test Matrix":
+                issue(errors, "LEGACY_OWNER_MISMATCH", f"{identifier!r} must be owned by Legacy Test Matrix.")
             continue
 
         if kind == "plan_local":
@@ -326,6 +327,8 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
         if not isinstance(token, str) or not isinstance(source_path, str) or not isinstance(line, int) or not isinstance(column, int):
             issue(blockers, "OCCURRENCE_FIELDS_MISSING", f"{label} requires token, source_path, line and column.")
             continue
+        if line < 1 or column < 1:
+            issue(errors, "OCCURRENCE_LOCATION_INVALID", f"{label} line and column must be positive integers.")
         if classification not in allowed_classifications:
             issue(blockers, "OCCURRENCE_CLASSIFICATION_INVALID", f"{label} has unsupported classification {classification!r}.")
             continue
