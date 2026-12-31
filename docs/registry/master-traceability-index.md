@@ -1,11 +1,11 @@
-# AIMC Master Traceability Index v1.0
+# AIMC Master Traceability Index v1.1
 
 > Status: DRAFT — CURRENT BRANCH SNAPSHOT / TRACEABILITY RECONCILIATION  
-> Index revision: v1.0  
+> Index revision: v1.1  
 > Repository: `james15623/AIMC`  
 > Branch: `docs/aimc-v1.2.2-role-sync`  
-> Inventory baseline commit: `f788e3483edf76dc6675746560e8c8259eee1d3b`  
-> Scope: All 29 tracked repository files inspected at the pinned feature-branch HEAD; see §14, §17–§21 for current reconciliation and limitations  
+> Inventory baseline commit: `37133b5f1a87f0ac066c11dd32523724a22bb38c`  
+> Scope: All 29 tracked repository files inspected at the pinned feature-branch HEAD; see §14, §17–§22 for current reconciliation and limitations  
 > Validator implementation: COMMITTED IN FEATURE BRANCH / NOT EXECUTED; Runtime integration: NOT IMPLEMENTED  
 > Tests: WRITTEN / NOT EXECUTED  
 > Independent review: NOT COMPLETED  
@@ -543,3 +543,37 @@ The 29-file repository tree remains complete (`truncated: false`) at the pinned 
 | PR / merge / release | NOT AUTHORIZED |
 
 The 23 figure counts test methods only; it is not a test pass count. No local test command has been executed in this session. No global PASS has been generated. AUD-004 remains PARTIALLY_RESOLVED. This section is the current implementation status; §20 is retained as the prior snapshot.
+
+
+## 22. AUD-004 current source-review snapshot
+
+Pinned input snapshot for this v1.1 index revision: `37133b5f1a87f0ac066c11dd32523724a22bb38c`.
+
+The complete recursive tree remains at 29 tracked files (`truncated: false`). The validator and scanner source are committed; the test files are present but have not been executed.
+
+### 22.1 Final source-level controls
+
+- Registry source commit is checked against the checked-out Git HEAD.
+- The scanner covers the configured text suffixes, including `config/env.example`; unsupported or unreadable tracked files remain skipped and cause tracked/scanned count mismatch, preventing global PASS.
+- Every scanner match must appear in the occurrence ledger exactly once and receive an explicit classification.
+- Canonical records require ACCEPTED lifecycle and APPROVED allocation evidence, including approval reference and scope.
+- Domain tokens are read only from a policy-owned `domain_catalogue` whose status is APPROVED; registry self-approval is rejected.
+- Legacy test IDs are constrained to audited ranges, `LEGACY_TEST` type, `Legacy Test Matrix` owner and `docs/test-matrix.md` source.
+- Aliases remain blocked; E2E/WF keys remain plan-local.
+- Missing Git, malformed inputs, missing registry or incomplete evidence produce BLOCKED rather than a false PASS.
+
+### 22.2 Evidence status
+
+| Item | Status |
+|---|---|
+| Validator / scanner source | COMMITTED |
+| Validator tests | 19 methods by source inspection; NOT EXECUTED |
+| Scanner tests | 4 methods by source inspection; NOT EXECUTED |
+| Structured authoritative registry | NOT POPULATED |
+| Complete semantic inventory | NOT ESTABLISHED |
+| Global uniqueness | NOT ESTABLISHED |
+| Independent review | NOT COMPLETED |
+| CI / runtime integration | NOT IMPLEMENTED |
+| PR / merge / release | NOT AUTHORIZED |
+
+The test-method count is not a test result. The source-level review is not independent review. No global PASS has been generated. AUD-004 remains PARTIALLY_RESOLVED; no ID allocation or migration occurred.
