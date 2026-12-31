@@ -1,6 +1,6 @@
 # AIMC Global ID & Legacy Mapping Registry v0.5
 
-> Status: DRAFT — INVENTORY AND VALIDATION DESIGN RECORDED  
+> Status: DRAFT — HISTORICAL INVENTORY; NAMESPACE POLICY APPROVED  
 > Repository inspection: ALL 17 TRACKED FILES AT BASELINE COMMIT INSPECTED  
 > Identifier migration: NOT EXECUTED  
 > Collision-free status: NOT ESTABLISHED  
@@ -520,23 +520,27 @@ This specification is non-normative. It does not approve namespace formats, allo
 AUD-004 remains PARTIALLY_RESOLVED at documentation/reconciliation level only. The next required governance step is explicit approval of namespace ownership, type catalogue, lifecycle vocabulary and migration boundaries before implementation. No PR, merge, release or production action is implied.
 
 
-## 15. Namespace governance decision proposal reconciliation
+## 15. Approved namespace governance reconciliation
 
-> Proposal: `docs/registry/namespace-governance-decision.md` v0.1  
-> Proposal commit: `89189d99fc26db9cb744a0a8b10e1fa835f5ca62`  
-> Status: DRAFT — NOT APPROVED
+> Decision record: `docs/registry/namespace-governance-decision.md` v1.0  
+> Normative manifest: `docs/registry/namespace-policy.yaml` v1.0.0  
+> Approval date: 2027-01-01  
+> Status: APPROVED FOR NG-01–NG-10
 
-The earlier namespace catalogue and alias examples in this registry are proposals and illustrative fixtures only. They are not an approved policy manifest, canonical allocations or migration authorization.
+The approved namespace policy supersedes conflicting draft recommendations in this registry only to the extent explicitly stated in the manifest. Historical inventory observations and unresolved source classifications remain historical evidence and are not rewritten as canonical record allocations.
 
-The governance proposal recommends:
-- `API-<DOMAIN>-NNN` for future API endpoints; current `API-001–014` remain legacy test IDs.
-- `TEST-<DOMAIN>-NNN` as a future canonical test form; all legacy test IDs remain unchanged pending an approved migration.
-- `RLS-NNN` as the preferred candidate release-record form, rather than the earlier illustrative `REL-NNN`, because `REL-001–020` are already legacy test IDs. `RLS-NNN` is not approved or allocated.
-- `AUD-NNN` and `SCA-NNN` remain separate audit-owned finding families.
-- `E2E-SNN` and `WF-COMP-SNN` remain plan-local scenario keys.
-- `CDR-NNN` remains distinct from `ADR-NNN` pending source and approval reconciliation.
-- One canonical record owner per record, with derived views explicitly linked to the source.
+Approved rules:
+- `API-<DOMAIN>-NNN` is the future API endpoint form; `API-001–014` remain legacy test IDs.
+- `TEST-<DOMAIN>-NNN` is the future canonical test form; legacy test IDs remain unchanged until a separately approved migration.
+- `RLS-NNN` is the future release-record form; `REL-001–020` remain legacy test IDs. No `REL-NNN` release records are to be allocated.
+- `AUD-NNN` and `SCA-NNN` remain separate owner-scoped finding families.
+- `E2E-SNN` and `WF-COMP-SNN` remain plan-local scenario keys, not canonical TEST IDs.
+- `CDR-NNN` remains distinct from `ADR-NNN`; CDR-001–008 remain unmapped absent source evidence.
+- Every canonical record has one authoritative owner; derived views link to that source.
+- Lifecycle, approval and migration states are separate dimensions.
+- Canonical identifier strings are globally unique; plan-local keys are scoped to their declared plan.
+- Existing IDs are not allocated, reserved, renamed, retired or migrated by this approval.
 
-This follow-up is a governance recommendation, not a silent amendment of the normative policy. All decision items NG-01–NG-10 remain PENDING. Until the project owner explicitly approves or amends them and an approved versioned policy manifest is created, this registry remains DRAFT and the validator must not enforce the proposed forms as accepted policy.
+The earlier catalogue and alias examples in this registry remain historical draft material wherever they conflict with the approved manifest. In particular, illustrative alias examples such as `API-001` → `TEST-API-001` are not active mappings. The approved manifest is the sole namespace-policy source for future validator enforcement.
 
-No existing ID has been changed, reserved, allocated, deprecated or migrated. The illustrative `API-001` → `TEST-API-001` alias example remains PROPOSED only and is not an active mapping.
+No identifier migration has occurred. Repository-wide uniqueness remains NOT ESTABLISHED; validator NOT IMPLEMENTED; fixtures/tests NOT EXECUTED; independent review NOT COMPLETED. This policy approval does not itself activate enforcement or authorize PR, merge, release, provider activation, paid dispatch, Runner or production actions.
