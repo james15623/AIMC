@@ -1,0 +1,315 @@
+#!/usr/bin/env python3
+"""Fail-closed validator for an explicitly classified AIMC identifier registry.
+
+This tool validates structured records. It deliberately does not infer canonical
+records from Markdown/YAML token occurrences. An incomplete inventory is BLOCKED.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path
+from typing import Any
+
+try:
+    import yaml
+except ImportError:  # pragma: no cover - exercised by CLI environments
+    yaml = None
+
+
+EXIT_CODES = {"PASS": 0, "FAIL": 1, "BLOCKED": 2, "NOT_RUN": 3}
+LIFECYCLE_STATES = {
+    "DRAFT", "PROPOSED", "ACCEPTED", "DEPRECATED",
+    "RETIRED", "HISTORICAL", "UNRESOLVED",
+}
+
+
+class InputError(Exception):
+    """Raised when required input is missing or structurally unusable."""
+
+
+def _load_yaml(path: Path) -> Any:
+    if yaml is None:
+        raise InputError("PyYAML is required; install requirements-validator.txt")
+    try:
+        with path.open("r", encoding="utf-8") as stream:
+            return yaml.safe_load(stream)
+    except FileNotFoundError as exc:
+        raise InputError(f"Required input not found: {path}") from exc
+    except (OSError, yaml.YAMLError) as exc:
+        raise InputError(f"Cannot read YAML input {path}: {exc}") from exc
+
+
+def _pattern_from_manifest(pattern: str) -> re.Pattern[str]:
+    escaped = re.escape(pattern)
+    escaped = escaped.replace(re.escape("<DOMAIN>"), r"[A-Z][A-Z0-9]*")
+    escaped = escaped.replace("NNN", r"[0-9]{3}")
+    escaped = escaped.replace("SNN", r"S[0-9]{2}")
+    return re.compile(r"^" + escaped + r"$")
+
+
+def _safe_source(root: Path, relative: str) -> Path | None:
+    if not isinstance(relative, str) or not relative.strip():
+        return None
+    candidate = (root / relative).resolve()
+    try:
+        candidate.relative_to(root.resolve())
+    except ValueError:
+        return None
+    return candidate if candidate.is_file() else None
+
+
+def validate(policy: Any, registry: Any, root: Path) -> dict[str, Any]:
+    """Validate a structured registry against the approved policy manifest."""
+    errors: list[dict[str, str]] = []
+    blockers: list[dict[str, str]] = []
+    warnings: list[dict[str, str]] = []
+
+    def issue(target: list[dict[str, str]], code: str, message: str) -> None:
+        target.append({"code": code, "message": message})
+
+    if not isinstance(policy, dict) or not isinstance(policy.get("policy"), dict):
+        return {"status": "BLOCKED", "errors": [], "blockers": [
+            {"code": "POLICY_SCHEMA", "message": "Policy manifest has no policy mapping."}
+        ], "warnings": [], "summary": {}}
+
+    p = policy["policy"]
+    if p.get("status") != "APPROVED" or not p.get("version"):
+        issue(blockers, "POLICY_NOT_APPROVED", "Policy must have APPROVED status and a version.")
+
+    decisions = p.get("decisions")
+    required_decisions = {f"NG-{i:02d}" for i in range(1, 11)}
+    if not isinstance(decisions, dict) or not required_decisions.issubset(decisions):
+        issue(blockers, "POLICY_DECISIONS_MISSING", "Manifest must contain NG-01 through NG-10.")
+    else:
+        for decision_id in sorted(required_decisions):
+            if not isinstance(decisions[decision_id], dict) or decisions[decision_id].get("status") != "APPROVED":
+                issue(blockers, "POLICY_DECISION_UNAPPROVED", f"{decision_id} is not APPROVED.")
+
+    catalogue = policy.get("namespace_catalogue")
+    if not isinstance(catalogue, dict) or not catalogue:
+        issue(blockers, "NAMESPACE_CATALOGUE_MISSING", "Policy namespace_catalogue is missing.")
+
+    if not isinstance(registry, dict):
+        issue(blockers, "REGISTRY_SCHEMA", "Record registry must be a YAML mapping.")
+        registry = {}
+
+    inventory_complete = registry.get("inventory_complete") is True
+    if not inventory_complete:
+        issue(blockers, "INVENTORY_INCOMPLETE", "Registry does not attest a complete, classified inventory.")
+    if not registry.get("source_commit"):
+        issue(blockers, "SOURCE_COMMIT_MISSING", "Registry must pin the repository source commit.")
+
+    records = registry.get("records")
+    references = registry.get("references", [])
+    local_keys = registry.get("local_keys", [])
+    unclassified = registry.get("unclassified_occurrences", [])
+
+    if not isinstance(records, list):
+        issue(blockers, "RECORDS_MISSING", "Registry records must be a list.")
+        records = []
+    if not isinstance(references, list):
+        issue(blockers, "REFERENCES_SCHEMA", "references must be a list.")
+        references = []
+    if not isinstance(local_keys, list):
+        issue(blockers, "LOCAL_KEYS_SCHEMA", "local_keys must be a list.")
+        local_keys = []
+    if not isinstance(unclassified, list):
+        issue(blockers, "UNCLASSIFIED_SCHEMA", "unclassified_occurrences must be a list.")
+        unclassified = []
+    if unclassified:
+        issue(blockers, "UNCLASSIFIED_OCCURRENCES", f"{len(unclassified)} identifier occurrences remain unclassified.")
+
+    ids: dict[str, dict[str, Any]] = {}
+    record_keys: dict[tuple[str, str], str] = {}
+    source_rows = 0
+    approved_domains = registry.get("approved_domains", [])
+    if not isinstance(approved_domains, list) or any(not isinstance(x, str) for x in approved_domains):
+        issue(blockers, "DOMAIN_CATALOGUE_SCHEMA", "approved_domains must be a list of uppercase domain tokens.")
+        approved_domains = []
+
+    for index, record in enumerate(records):
+        label = f"records[{index}]"
+        if not isinstance(record, dict):
+            issue(blockers, "RECORD_SCHEMA", f"{label} must be a mapping.")
+            continue
+        identifier = record.get("id")
+        kind = record.get("kind")
+        entity_type = record.get("entity_type")
+        owner = record.get("owner_registry")
+        record_key = record.get("record_key")
+        status = record.get("status")
+        source_path = record.get("source_path")
+
+        missing = [field for field, value in (
+            ("id", identifier), ("kind", kind), ("entity_type", entity_type),
+            ("owner_registry", owner), ("record_key", record_key),
+            ("status", status), ("source_path", source_path)
+        ) if not isinstance(value, str) or not value.strip()]
+        if missing:
+            issue(blockers, "RECORD_FIELDS_MISSING", f"{label} missing: {', '.join(missing)}.")
+            continue
+        if status not in LIFECYCLE_STATES:
+            issue(errors, "INVALID_LIFECYCLE", f"{label} has unsupported lifecycle state {status!r}.")
+        if not _safe_source(root, source_path):
+            issue(errors, "INVALID_SOURCE_PATH", f"{label} source_path is missing or escapes repository root: {source_path!r}.")
+        else:
+            source_rows += 1
+
+        if identifier in ids:
+            issue(errors, "DUPLICATE_GLOBAL_ID", f"{identifier!r} is defined by multiple canonical records.")
+        else:
+            ids[identifier] = record
+
+        key = (entity_type, record_key)
+        if key in record_keys and record_keys[key] != identifier:
+            issue(errors, "MULTIPLE_IDS_FOR_RECORD_KEY", f"{record_key!r} maps to multiple IDs for {entity_type}.")
+        else:
+            record_keys[key] = identifier
+
+        if kind == "legacy_test":
+            legacy_prefix = identifier.split("-", 1)[0]
+            allowed = set(policy.get("compatibility", {}).get("legacy_test_families", []))
+            if legacy_prefix not in allowed or not re.fullmatch(r"[A-Z]+-[0-9]{3}", identifier):
+                issue(errors, "INVALID_LEGACY_TEST_ID", f"{identifier!r} is not an allowed legacy test form.")
+            if entity_type != "LEGACY_TEST":
+                issue(errors, "LEGACY_TYPE_MISMATCH", f"{identifier!r} must use entity_type LEGACY_TEST.")
+            if source_path != "docs/test-matrix.md":
+                issue(errors, "LEGACY_SOURCE_MISMATCH", f"{identifier!r} must remain sourced from docs/test-matrix.md.")
+            continue
+
+        if kind == "plan_local":
+            issue(errors, "LOCAL_KEY_IN_CANONICAL_RECORDS", f"{identifier!r} belongs in local_keys, not records.")
+            continue
+        if kind != "canonical":
+            issue(errors, "UNKNOWN_RECORD_KIND", f"{label} has unsupported kind {kind!r}.")
+            continue
+
+        if not isinstance(catalogue, dict) or entity_type not in catalogue:
+            issue(errors, "UNKNOWN_ENTITY_TYPE", f"{identifier!r} uses unregistered entity_type {entity_type!r}.")
+            continue
+        namespace = record.get("namespace")
+        if namespace not in catalogue:
+            issue(errors, "UNKNOWN_NAMESPACE", f"{identifier!r} uses unknown namespace {namespace!r}.")
+            continue
+        spec = catalogue[namespace]
+        if not isinstance(spec, dict) or not isinstance(spec.get("pattern"), str):
+            issue(blockers, "NAMESPACE_SPEC_INVALID", f"Namespace {namespace!r} has no usable pattern.")
+            continue
+        if owner != spec.get("owner"):
+            issue(errors, "OWNER_MISMATCH", f"{identifier!r} owner {owner!r} does not match policy owner {spec.get('owner')!r}.")
+        if not _pattern_from_manifest(spec["pattern"]).fullmatch(identifier):
+            issue(errors, "IDENTIFIER_SYNTAX", f"{identifier!r} does not match {namespace} pattern {spec['pattern']!r}.")
+        if "<DOMAIN>" in spec["pattern"]:
+            domain_match = re.search(r"^[A-Z]+-([A-Z][A-Z0-9]*)-[0-9]{3}$", identifier)
+            if not domain_match or domain_match.group(1) not in approved_domains:
+                issue(blockers, "DOMAIN_NOT_APPROVED", f"{identifier!r} has no approved domain token in registry.approved_domains.")
+        approval = record.get("approval")
+        if status == "ACCEPTED" and not isinstance(approval, dict):
+            issue(blockers, "APPROVAL_EVIDENCE_MISSING", f"Accepted record {identifier!r} has no approval evidence.")
+        if isinstance(approval, dict) and approval.get("state") not in set(p.get("decisions", {}).get("NG-08", {}).get("approval_state", [])):
+            issue(errors, "APPROVAL_STATE_INVALID", f"{identifier!r} has an invalid approval state.")
+
+    local_seen: set[tuple[str, str]] = set()
+    for index, item in enumerate(local_keys):
+        label = f"local_keys[{index}]"
+        if not isinstance(item, dict):
+            issue(blockers, "LOCAL_KEY_SCHEMA", f"{label} must be a mapping.")
+            continue
+        identifier, scope, source_path = item.get("id"), item.get("owner_scope"), item.get("source_path")
+        if not all(isinstance(v, str) and v.strip() for v in (identifier, scope, source_path)):
+            issue(blockers, "LOCAL_KEY_FIELDS_MISSING", f"{label} requires id, owner_scope and source_path.")
+            continue
+        if not re.fullmatch(r"(?:E2E-S[0-9]{2}|WF-COMP-S[0-9]{2})", identifier):
+            issue(errors, "LOCAL_KEY_SYNTAX", f"{identifier!r} is not an approved plan-local scenario form.")
+        if not _safe_source(root, source_path):
+            issue(errors, "LOCAL_KEY_SOURCE_INVALID", f"{identifier!r} source path is missing or outside repository root.")
+        pair = (scope, identifier)
+        if pair in local_seen:
+            issue(errors, "DUPLICATE_LOCAL_KEY", f"{identifier!r} is duplicated within scope {scope!r}.")
+        local_seen.add(pair)
+
+    for index, reference in enumerate(references):
+        label = f"references[{index}]"
+        if not isinstance(reference, dict):
+            issue(blockers, "REFERENCE_SCHEMA", f"{label} must be a mapping.")
+            continue
+        target = reference.get("id")
+        expected_type = reference.get("expected_entity_type")
+        source_path = reference.get("source_path")
+        if not all(isinstance(v, str) and v.strip() for v in (target, expected_type, source_path)):
+            issue(blockers, "REFERENCE_FIELDS_MISSING", f"{label} requires id, expected_entity_type and source_path.")
+            continue
+        if not _safe_source(root, source_path):
+            issue(errors, "REFERENCE_SOURCE_INVALID", f"{label} source path is missing or outside repository root.")
+        target_record = ids.get(target)
+        if target_record is None:
+            issue(errors, "UNRESOLVED_REFERENCE", f"{label} references unknown canonical ID {target!r}.")
+        elif target_record.get("entity_type") != expected_type:
+            issue(errors, "REFERENCE_TYPE_MISMATCH", f"{label} expects {expected_type!r} but {target!r} is {target_record.get('entity_type')!r}.")
+
+    if errors:
+        status = "FAIL"
+    elif blockers:
+        status = "BLOCKED"
+    else:
+        status = "PASS"
+
+    return {
+        "status": status,
+        "policy_version": p.get("version"),
+        "source_commit": registry.get("source_commit"),
+        "summary": {
+            "canonical_and_legacy_records": len(records),
+            "references": len(references),
+            "plan_local_keys": len(local_keys),
+            "source_files_verified": source_rows,
+            "unclassified_occurrences": len(unclassified),
+            "errors": len(errors),
+            "blockers": len(blockers),
+            "warnings": len(warnings),
+        },
+        "errors": errors,
+        "blockers": blockers,
+        "warnings": warnings,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path.cwd(), help="Repository root")
+    parser.add_argument("--policy", type=Path, default=Path("docs/registry/namespace-policy.yaml"))
+    parser.add_argument("--registry", type=Path, default=Path("docs/registry/identifier-records.yaml"))
+    parser.add_argument("--output", type=Path, help="Optional JSON report path")
+    args = parser.parse_args(argv)
+
+    try:
+        root = args.root.resolve()
+        policy_path = args.policy if args.policy.is_absolute() else root / args.policy
+        registry_path = args.registry if args.registry.is_absolute() else root / args.registry
+        policy = _load_yaml(policy_path)
+        registry = _load_yaml(registry_path)
+        result = validate(policy, registry, root)
+    except InputError as exc:
+        result = {
+            "status": "BLOCKED",
+            "summary": {"errors": 0, "blockers": 1},
+            "errors": [],
+            "blockers": [{"code": "INPUT_UNAVAILABLE", "message": str(exc)}],
+            "warnings": [],
+        }
+
+    rendered = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
+    if args.output:
+        output = args.output if args.output.is_absolute() else root / args.output
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(rendered, encoding="utf-8")
+    sys.stdout.write(rendered)
+    return EXIT_CODES[result["status"]]
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
