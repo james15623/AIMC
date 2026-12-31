@@ -1,11 +1,11 @@
-# AIMC Identifier Validation Specification v0.2
+# AIMC Identifier Validation Specification v0.3
 
 > Status: DRAFT — VALIDATION DESIGN; APPROVED NAMESPACE POLICY BINDING  
 > Source snapshot reviewed: `d1fc3902b09f9ea6daa210235861552ba8fb723d`  
 > Namespace policy: APPROVED — `docs/registry/namespace-policy.yaml` v1.0.0  
 > Existing identifiers: UNCHANGED  
-> Validator implementation: NOT IMPLEMENTED  
-> Fixtures/tests: SPECIFIED, NOT EXECUTED  
+> Validator implementation: IMPLEMENTED IN FEATURE BRANCH — NOT EXECUTED  
+> Fixtures/tests: CODE WRITTEN, NOT EXECUTED  
 > Independent review: NOT COMPLETED
 
 ## 1. Purpose
@@ -313,3 +313,27 @@ The approved decisions are:
 - No existing identifiers are allocated, renamed, retired or migrated by this approval.
 
 This approval settles namespace policy only. The validator design remains unimplemented; fixture expectations remain unexecuted; global uniqueness is not established. The illustrative alias examples in this document are not an alias registry and do not authorize mappings.
+
+
+## 17. First implementation binding
+
+A first standalone implementation is now present in the feature branch:
+- `tools/identifier_inventory_scanner.py` enumerates identifier-shaped occurrences in Git-tracked text files. It marks every match UNCLASSIFIED and never infers a canonical definition.
+- `tools/identifier_validator.py` validates a structured record registry against this approved manifest, including global ID uniqueness, record ownership, legacy test ranges, references, plan-local scope, approval evidence, occurrence-level classification, source paths and repository commit binding.
+- `docs/registry/identifier-records.template.yaml` defines the reviewed registry input shape.
+- `tests/test_identifier_inventory_scanner.py` and `tests/test_identifier_validator.py` contain unit tests.
+- `requirements-validator.txt` declares the PyYAML runtime dependency.
+- `docs/registry/identifier-validator-implementation.md` documents operation, constraints and known limitations.
+
+The implementation is deliberately fail-closed:
+- Missing structured registry or incomplete inventory => BLOCKED.
+- Any unclassified occurrence or occurrence-ledger coverage mismatch => BLOCKED.
+- Canonical allocation without explicit APPROVED state, approval reference and scope => BLOCKED.
+- Domain-qualified identifiers remain blocked until a policy-owned domain catalogue is approved; the record registry cannot self-approve domains.
+- Alias resolution remains disabled pending separate migration policy approval.
+- E2E/WF local keys cannot be declared as canonical records.
+- Existing legacy test IDs are checked against audited ranges and remain sourced from `docs/test-matrix.md`.
+
+This is a structured-registry validator and discovery scanner, not yet a fully automated semantic classifier. The occurrence ledger requires human review. The current repository has no populated authoritative identifier-record registry, so it cannot receive a global PASS.
+
+No local test command has been executed in this session. Tests are written but NOT EXECUTED; no CI workflow or runtime AIMC integration was added. Global uniqueness remains NOT ESTABLISHED and AUD-004 remains PARTIALLY_RESOLVED.
