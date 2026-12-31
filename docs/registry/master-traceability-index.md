@@ -1,13 +1,13 @@
-# AIMC Master Traceability Index v0.8
+# AIMC Master Traceability Index v0.9
 
 > Status: DRAFT — CURRENT BRANCH SNAPSHOT / TRACEABILITY RECONCILIATION  
-> Index revision: v0.8  
+> Index revision: v0.9  
 > Repository: `james15623/AIMC`  
 > Branch: `docs/aimc-v1.2.2-role-sync`  
-> Inventory baseline commit: `a7fce064a40e735d4bd7ea35b0153c831e8d825d`  
-> Scope: All 21 tracked repository files inspected at the pinned feature-branch HEAD; see §14, §17, §18 and §19 for current reconciliation and limitations  
-> Implementation: NOT VERIFIED  
-> Tests: NOT EXECUTED  
+> Inventory baseline commit: `77df65ae29634c91e46f6b6da30c6cc98cb20177`  
+> Scope: All 29 tracked repository files inspected at the pinned feature-branch HEAD; see §14, §17–§20 for current reconciliation and limitations  
+> Validator implementation: COMMITTED IN FEATURE BRANCH / NOT EXECUTED; Runtime integration: NOT IMPLEMENTED  
+> Tests: WRITTEN / NOT EXECUTED  
 > Independent review: NOT COMPLETED  
 > Release disposition: NO-GO for paid dispatch, Runner, Release Apply, merge and production
 
@@ -466,3 +466,49 @@ The recursive Git tree at the pinned snapshot contains 21 tracked files: README 
 AUD-004 remains PARTIALLY_RESOLVED. The governance approval closes the policy-decision gate only. The validator, full-tree semantic inventory, source-record recovery, execution evidence and independent review remain outstanding. Provider activation, paid dispatch, Runner, PR, merge, release and production remain NO-GO.
 
 This section is the current disposition and supersedes earlier pending-policy statements in historical snapshots (§14 and §18) wherever they conflict. Historical sections remain unchanged as records of their pinned input states.
+
+
+## 20. AUD-004 first validator implementation snapshot
+
+Pinned input snapshot for this v0.9 index revision: `77df65ae29634c91e46f6b6da30c6cc98cb20177`.
+
+The recursive Git tree at the pinned snapshot is complete (`truncated: false`) and contains 29 tracked files: README (1), config (4), direct docs (3), docs/registry (14), tests (2), tools (3), and root dependency file (1).
+
+### 20.1 New implementation artifacts
+
+| Path | Purpose | Status |
+|---|---|---|
+| `tools/identifier_validator.py` | Fail-closed structured registry validator | Implemented in feature branch; not executed |
+| `tools/identifier_inventory_scanner.py` | Git-tracked text occurrence scanner | Implemented in feature branch; not executed |
+| `tools/__init__.py` | Python tools package marker | Added |
+| `tests/test_identifier_validator.py` | Validator unit tests | Written; not executed |
+| `tests/test_identifier_inventory_scanner.py` | Scanner unit tests | Written; not executed |
+| `requirements-validator.txt` | PyYAML dependency declaration | Added |
+| `docs/registry/identifier-records.template.yaml` | Structured registry input template | Added; no authoritative registry populated |
+| `docs/registry/identifier-validator-implementation.md` | Usage, design boundaries and evidence requirements | Added |
+
+### 20.2 Validation behavior and safety boundary
+
+- The scanner reports identifier-shaped occurrences with source path, line and column; every match is UNCLASSIFIED.
+- The validator requires a versioned approved policy, pinned Git HEAD, complete tracked/scanned file counts, a manually reviewed occurrence ledger and a structured record registry.
+- Canonical allocations require ACCEPTED lifecycle state and explicit APPROVED evidence, approval reference and scope.
+- Legacy test IDs are constrained to the audited ranges and their legacy source.
+- Global ID duplicates, owner/type/syntax mismatches, invalid source paths, unresolved references and local-scope collisions are rejected.
+- Domain-qualified canonical IDs remain blocked until a policy-owned domain catalogue is approved. The registry cannot self-approve domain tokens.
+- Alias resolution remains blocked; E2E/WF plan-local keys cannot be promoted to canonical records by inference.
+
+### 20.3 Current evidence status
+
+| Item | Status |
+|---|---|
+| Namespace policy | APPROVED |
+| Scanner and validator source | COMMITTED; NOT EXECUTED |
+| Unit tests | WRITTEN; NOT EXECUTED |
+| Structured authoritative registry | TEMPLATE ONLY; NOT POPULATED |
+| Full semantic classification | NOT COMPLETE |
+| Global uniqueness | NOT ESTABLISHED |
+| CI / runtime integration | NOT IMPLEMENTED |
+| Independent review | NOT COMPLETED |
+| PR / merge / release | NOT AUTHORIZED |
+
+AUD-004 remains PARTIALLY_RESOLVED. The new source files are not test evidence or proof of repository-wide uniqueness. This section supersedes prior implementation-status summaries for the current snapshot; earlier sections remain historical records.
