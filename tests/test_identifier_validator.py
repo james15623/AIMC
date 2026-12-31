@@ -26,6 +26,9 @@ class IdentifierValidatorTests(unittest.TestCase):
         self.registry = {
             "source_commit": "a" * 40,
             "inventory_complete": True,
+            "tracked_file_count": 1,
+            "scanned_file_count": 1,
+            "classification_review": "COMPLETE",
             "approved_domains": [],
             "records": [{
                 "id": "MOD-999",
