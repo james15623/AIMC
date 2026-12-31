@@ -37,8 +37,13 @@ class IdentifierValidatorTests(unittest.TestCase):
                 "entity_type": "MOD",
                 "owner_registry": "Future Module Registry",
                 "record_key": "fixture:module-999",
-                "status": "PROPOSED",
+                "status": "ACCEPTED",
                 "source_path": "docs/source.md",
+                "approval": {
+                    "state": "APPROVED",
+                    "approval_reference": "TEST-FIXTURE-APPROVAL",
+                    "scope": "unit-test-only",
+                },
             }],
             "references": [],
             "local_keys": [],
@@ -63,6 +68,27 @@ class IdentifierValidatorTests(unittest.TestCase):
     def test_complete_valid_registry_passes(self):
         result = self.run_validation()
         self.assertEqual(result["status"], "PASS")
+
+
+    def test_canonical_allocation_without_approval_is_blocked(self):
+        self.registry["records"][0].pop("approval")
+        result = self.run_validation()
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIn("APPROVAL_EVIDENCE_MISSING", {x["code"] for x in result["blockers"]})
+
+    def test_out_of_range_legacy_identifier_fails(self):
+        self.registry["records"] = [{
+            "id": "API-999",
+            "kind": "legacy_test",
+            "entity_type": "LEGACY_TEST",
+            "owner_registry": "Legacy Test Matrix",
+            "record_key": "docs/test-matrix.md#API-999",
+            "status": "HISTORICAL",
+            "source_path": "docs/test-matrix.md",
+        }]
+        result = self.run_validation()
+        self.assertEqual(result["status"], "FAIL")
+        self.assertIn("INVALID_LEGACY_TEST_ID", {x["code"] for x in result["errors"]})
 
     def test_duplicate_global_identifier_fails(self):
         duplicate = copy.deepcopy(self.registry["records"][0])
