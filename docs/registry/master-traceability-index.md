@@ -1,10 +1,10 @@
-# AIMC Master Traceability Index v0.3
+# AIMC Master Traceability Index v0.4
 
 > Status: DRAFT — CURRENT BRANCH SNAPSHOT / TRACEABILITY RECONCILIATION  
-> Index revision: v0.3  
+> Index revision: v0.4  
 > Repository: `james15623/AIMC`  
 > Branch: `docs/aimc-v1.2.2-role-sync`  
-> Inventory baseline commit: `be445f4273b19da75ff2c3acceb51e5ec718ee50`  
+> Inventory baseline commit: `800fd968000b34927ccf2ec3b3e720048c48fec8`  
 > Scope: All 18 tracked repository files inspected at the pinned feature-branch HEAD; see §14 for current reconciliation and limitations  
 > Implementation: NOT VERIFIED  
 > Tests: NOT EXECUTED  
@@ -32,7 +32,7 @@ This index is a directory and cross-reference map. It is not a replacement for a
 
 The inventory was rechecked against the repository root, `docs/`, `docs/registry/` and `config/` at the pinned feature-branch HEAD:
 
-`be445f4273b19da75ff2c3acceb51e5ec718ee50`
+`800fd968000b34927ccf2ec3b3e720048c48fec8`
 
 The verified repository structure at the pinned input snapshot is:
 
@@ -159,7 +159,7 @@ A missing link must be reported as a traceability gap. Do not fill it with an as
 
 ## 7. Documents and registries not yet present in this repository baseline
 
-The current Master Specification Registry lists or anticipates several registry targets that were not found in the verified `docs/registry/` directory at baseline commit `be445f4273b19da75ff2c3acceb51e5ec718ee50`.
+The current Master Specification Registry lists or anticipates several registry targets that were not found in the verified `docs/registry/` directory at baseline commit `800fd968000b34927ccf2ec3b3e720048c48fec8`.
 
 | Proposed document / capability | Repository state at baseline | Required next action |
 |---|---|---|
@@ -275,7 +275,7 @@ The index is ready for formal review when:
 ## 13. Status
 
 - Index content: DRAFT
-- Repository inventory: VERIFIED for all 18 tracked files at pinned HEAD `be445f4273b19da75ff2c3acceb51e5ec718ee50`
+- Repository inventory: VERIFIED for all 18 tracked files at pinned HEAD `800fd968000b34927ccf2ec3b3e720048c48fec8`
 - Full historical branch inventory: NOT COMPLETED
 - Global identifier uniqueness: NOT ESTABLISHED
 - Cross-document consistency: NOT COMPLETED
@@ -291,7 +291,7 @@ The index is ready for formal review when:
 
 This reconciliation was performed against feature-branch HEAD:
 
-`be445f4273b19da75ff2c3acceb51e5ec718ee50`
+`800fd968000b34927ccf2ec3b3e720048c48fec8`
 
 The inventory contains 18 tracked files: `README.md`, four files under `config/`, three files directly under `docs/`, and ten files under `docs/registry/`. This index, the Specification Consistency Audit and the new Version Supersession Map are included in that count.
 
@@ -311,14 +311,14 @@ The following versions and statuses were read from the files at the pinned snaps
 | `config/budgets.yaml` | 1.2.1 | Design revision approved; NOT IMPLEMENTED; TESTS NOT EXECUTED | Budget controls are not runtime enforcement evidence |
 | `config/env.example` | 1.2.1 | Design example; NOT IMPLEMENTED; TESTS NOT EXECUTED | Example environment template only |
 | `docs/registry/master-specification-registry.md` | v0.1 | DRAFT; implementation NOT IMPLEMENTED; tests NOT EXECUTED; review not independent | Registry status does not approve every listed specification |
-| `docs/registry/adr-registry.md` | v0.2 | DRAFT; record recovery and status reconciliation remain | ADR ranges and individual decision authority require record-level evidence |
+| `docs/registry/adr-registry.md` | v0.3 | DRAFT; record recovery and status reconciliation remain | ADR ranges and individual decision authority require record-level evidence |
 | `docs/registry/global-id-legacy-mapping-registry.md` | v0.2 | DRAFT; inventory baseline recorded; collision-free status NOT ESTABLISHED; validator/tests NOT IMPLEMENTED/NOT EXECUTED | Lexical inventory is not semantic uniqueness proof |
 | `docs/registry/security-control-traceability-matrix.md` | v0.1 | DRAFT; NOT IMPLEMENTED / NOT VERIFIED; tests NOT EXECUTED; independent security review NOT COMPLETED | Matrix is a mapping/design artifact |
 | `docs/registry/end-to-end-security-verification-plan.md` | v0.1 | DRAFT; implementation NOT VERIFIED; independent security review NOT COMPLETED | Scenarios are a plan, not executed tests |
 | `docs/registry/requirements-traceability-architecture.md` | v0.1 | DRAFT; NOT IMPLEMENTED; tests NOT EXECUTED; independent review NOT COMPLETED | Proposed traceability architecture, not an operational registry |
 | `docs/registry/specification-conflict-audit.md` | v0.1 | PRELIMINARY DESIGN AUDIT; implementation/tests NOT EXECUTED; independent review NOT COMPLETED | Preliminary issue register, not closure evidence |
 | `docs/registry/specification-consistency-audit-v1.0.md` | v1.0 | DRAFT repository-backed document review; code execution/local tests NOT PERFORMED; implementation NOT VERIFIED | AUD-001/002/006 partially resolved; other findings remain open |
-| `docs/registry/master-traceability-index.md` | v0.3 | DRAFT; this repository snapshot and version ledger are navigation metadata only | Self-included; does not certify global traceability |
+| `docs/registry/master-traceability-index.md` | v0.4 | DRAFT; this repository snapshot and version ledger are navigation metadata only | Self-included; does not certify global traceability |
 | `docs/registry/version-supersession-map.md` | v0.1 | DRAFT; scoped change relationships recorded; complete supersession coverage and formal approval NOT ESTABLISHED | Does not itself amend or supersede normative requirements |
 
 ### 14.3 Authority and version interpretation
@@ -339,7 +339,7 @@ The following versions and statuses were read from the files at the pinned snaps
 | AUD-002 — workflow completion integrity | PARTIALLY_RESOLVED | Runtime completion enforcement, persistence/event ordering tests and independent review |
 | AUD-003 — stale/self-excluding Master Traceability Index | DOCUMENTATION UPDATE RECORDED IN THIS REVISION; NOT INDEPENDENTLY ACCEPTED | Recheck after commit; independent review and future automated tree/index consistency check |
 | AUD-004 — global identifier uniqueness | OPEN; lexical inventory baseline recorded | Semantic record-level classification, source recovery, approved namespace policy and validator/tests |
-| AUD-005 — approved v1.2.1 baseline and later decisions lack supersession map | PARTIALLY_RESOLVED — draft map recorded | Recover original ADRs, complete requirement-level diff, obtain required independent review and explicit approval of normative supersession |
+| AUD-005 — approved v1.2.1 baseline and later decisions lack supersession map | PARTIALLY_RESOLVED — draft map recorded | Original ADR sources were not recovered from available refs; keep CDR-001–008 unmapped, decide whether to ratify selected CDRs as new records, complete requirement-level diff, obtain required independent review and explicit approval of normative supersession |
 | AUD-006 — task required-role semantics | PARTIALLY_RESOLVED | Runtime consumer verification and tests proving legacy provider flags cannot weaken task requirements |
 | AUD-007 — security and verification plans are not execution evidence | OPEN | Actual controlled test execution, immutable evidence and independent security review |
 
@@ -359,3 +359,17 @@ The index update itself does not close any runtime, security, identifier, approv
 - Provider activation, paid dispatch, Runner, Release Apply, merge and production: NO-GO.
 
 This section supersedes earlier inventory counts, stale-version descriptions and self-exclusion statements in this index wherever they conflict. It does not rewrite the historical baselines inside the individual source documents.
+
+
+## 15. ADR source-recovery snapshot
+
+Pinned input snapshot for this index revision: `800fd968000b34927ccf2ec3b3e720048c48fec8`.
+
+- ADR registry is now v0.3 and contains a bounded source-recovery audit.
+- The current feature branch has 18 tracked files; no standalone individual ADR source files or individual ADR record headings were found.
+- Earlier available refs (v1.1 baseline, v1.2 design revision and main) contain no separate ADR source files; their architecture, security/release and test-matrix documents contain no ADR/CDR identifiers.
+- CDR-001–008 remain distinct and UNMAPPED. No historical ADR number has been inferred or allocated.
+- ADR-181 is an unresolved identifier inventory discrepancy: the global ID inventory mentions it, while the ADR registry range table ends at ADR-180 and no individual ADR-181 record was recovered.
+- AUD-005 remains PARTIALLY_RESOLVED, not closed. This repository evidence review does not establish original approval evidence, project-wide supersession approval, implementation, tests or release readiness.
+
+The pinned snapshot is an immutable input reference for this index revision. The commit that records this index update is a later repository state.
