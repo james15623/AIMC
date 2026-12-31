@@ -297,3 +297,17 @@ Before declaring AUD-004 closed:
 This specification is a DRAFT design artifact only. It does not approve proposed namespace formats, reserve identifiers, authorize migration, establish global uniqueness or prove runtime behavior.
 
 Existing IDs remain unchanged. The validator is NOT IMPLEMENTED; fixtures are NOT RUN; independent review is NOT COMPLETED. AUD-004 remains PARTIALLY_RESOLVED at documentation/reconciliation level only. Release posture remains NO-GO for provider activation, paid dispatch, Runner, Release Apply, merge and production.
+
+
+## 16. Namespace governance decision dependency
+
+A separate proposal, `docs/registry/namespace-governance-decision.md` v0.1, records recommended options for namespace ownership and lifecycle decisions. It is DRAFT and all decision items NG-01–NG-10 remain PENDING.
+
+The validator specification must not be treated as a final policy until the project owner explicitly accepts, rejects or amends the governance decisions and an approved, versioned namespace-policy manifest is published. In particular:
+- `RLS-NNN` is only a proposed candidate for release records; it is not approved or allocated.
+- `REL-001–020` remain legacy test IDs and are unchanged.
+- `API-001–014` remain legacy test IDs and are unchanged.
+- `API-<DOMAIN>-NNN` and `TEST-<DOMAIN>-NNN` remain proposed patterns.
+- AUD/SCA remain separate audit-owned families; E2E/WF remain plan-local; CDR remains distinct from ADR pending evidence.
+
+The older examples in this document, including illustrative alias YAML, are not an alias registry and do not authorize any mapping. The approved manifest, not a draft table or example, is the future validator's policy source.
