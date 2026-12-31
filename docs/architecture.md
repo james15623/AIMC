@@ -1,6 +1,6 @@
 # AIMC Architecture Specification
 
-> Version: 1.2.1 — DESIGN REVISION APPROVED / NOT IMPLEMENTED / TESTS NOT EXECUTED / NO-GO
+> Version: 1.2.2 — MODEL ROLE SYNCHRONIZATION APPROVED / NOT IMPLEMENTED / TESTS NOT EXECUTED / NO-GO
 > Release decision: NO-GO for paid API dispatch, Runner, Release Apply,
 > merge, or production release.
 
@@ -61,14 +61,31 @@ separation cannot be verified.
 
 ## 4. Provider roles and states
 
-| Provider | Intended role | Initial status |
+| Provider | Canonical role | Initial provider status |
 |---|---|---|
-| OpenAI / GPT | Planner and orchestrator | Disabled |
+| OpenAI / GPT | Planner | Disabled |
+| Google / Gemini | Researcher | Disabled |
 | Anthropic / Claude | Builder | Disabled |
-| Google / Gemini | Reserved provider; manual review may occur externally | Disabled |
+| xAI / Grok | Reviewer | Disabled |
 | DeepSeek | Verifier | Disabled pending availability/access verification |
-| xAI / Grok | Independent reviewer | Disabled |
-| Muse | Candidate verifier only | Not accepted as official API provider |
+| Muse | On-demand External Strategy Advisor | Not activated; separate candidate verification |
+
+The five fixed roles define the AIMC collaboration design, not provider
+availability and not a requirement to invoke every model for every task.
+The required roles for an individual task are defined exclusively by
+`task.required_roles`, which is the single runtime source of truth.
+
+A missing task-required role must block full completion or leave the task
+partial/unverified. No required role may be silently skipped, downgraded,
+or substituted. Provider-level configuration flags do not override
+`task.required_roles`.
+
+Muse is outside the fixed five-model execution team. It may be consulted
+only when the task plan explicitly requests advisory input. Muse cannot
+satisfy a Verifier requirement and is not a DeepSeek fallback.
+
+A model's collaboration role does not grant system permissions, approve
+operations, or replace user authorization.
 
 Provider configuration and runtime verification are separate.
 
@@ -77,7 +94,7 @@ Static configuration:
 - enabled;
 - model ID;
 - role;
-- required/optional status.
+- provider operational status; task-required roles are stored per task in `task.required_roles`.
 
 Runtime evidence:
 - credentials_available;
