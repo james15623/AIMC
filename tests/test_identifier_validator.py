@@ -1,0 +1,146 @@
+"""Unit tests for the AIMC fail-closed identifier validator."""
+from __future__ import annotations
+
+import copy
+import tempfile
+import unittest
+from pathlib import Path
+
+import yaml
+
+from tools.identifier_validator import validate
+
+
+ROOT = Path(__file__).resolve().parents[1]
+POLICY = yaml.safe_load((ROOT / "docs/registry/namespace-policy.yaml").read_text(encoding="utf-8"))
+
+
+class IdentifierValidatorTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        (self.root / "docs").mkdir()
+        (self.root / "docs" / "source.md").write_text("test source\n", encoding="utf-8")
+        (self.root / "docs" / "test-matrix.md").write_text("legacy test source\n", encoding="utf-8")
+        self.policy = copy.deepcopy(POLICY)
+        self.registry = {
+            "source_commit": "a" * 40,
+            "inventory_complete": True,
+            "approved_domains": [],
+            "records": [{
+                "id": "MOD-999",
+                "kind": "canonical",
+                "namespace": "MOD",
+                "entity_type": "MOD",
+                "owner_registry": "Future Module Registry",
+                "record_key": "fixture:module-999",
+                "status": "PROPOSED",
+                "source_path": "docs/source.md",
+            }],
+            "references": [],
+            "local_keys": [],
+            "unclassified_occurrences": [],
+        }
+
+    def tearDown(self) -> None:
+        self.temp.cleanup()
+
+    def run_validation(self):
+        return validate(self.policy, self.registry, self.root)
+
+    def test_complete_valid_registry_passes(self):
+        result = self.run_validation()
+        self.assertEqual(result["status"], "PASS")
+
+    def test_duplicate_global_identifier_fails(self):
+        duplicate = copy.deepcopy(self.registry["records"][0])
+        duplicate["record_key"] = "fixture:second-record"
+        self.registry["records"].append(duplicate)
+        result = self.run_validation()
+        self.assertEqual(result["status"], "FAIL")
+        self.assertIn("DUPLICATE_GLOBAL_ID", {x["code"] for x in result["errors"]})
+
+    def test_unresolved_reference_fails(self):
+        self.registry["references"].append({
+            "id": "MOD-998",
+            "expected_entity_type": "MOD",
+            "source_path": "docs/source.md",
+        })
+        result = self.run_validation()
+        self.assertEqual(result["status"], "FAIL")
+        self.assertIn("UNRESOLVED_REFERENCE", {x["code"] for x in result["errors"]})
+
+    def test_reference_type_mismatch_fails(self):
+        self.registry["references"].append({
+            "id": "MOD-999",
+            "expected_entity_type": "ADR",
+            "source_path": "docs/source.md",
+        })
+        result = self.run_validation()
+        self.assertIn("REFERENCE_TYPE_MISMATCH", {x["code"] for x in result["errors"]})
+
+    def test_incomplete_inventory_is_blocked(self):
+        self.registry["inventory_complete"] = False
+        result = self.run_validation()
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIn("INVENTORY_INCOMPLETE", {x["code"] for x in result["blockers"]})
+
+    def test_unapproved_policy_decision_is_blocked(self):
+        self.policy["policy"]["decisions"]["NG-03"]["status"] = "PENDING"
+        result = self.run_validation()
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIn("POLICY_DECISION_UNAPPROVED", {x["code"] for x in result["blockers"]})
+
+    def test_unapproved_domain_is_blocked(self):
+        record = self.registry["records"][0]
+        record.update({
+            "id": "API-GOV-001",
+            "namespace": "API",
+            "entity_type": "API_ENDPOINT",
+            "owner_registry": "Future Interface / API Registry",
+        })
+        result = self.run_validation()
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIn("DOMAIN_NOT_APPROVED", {x["code"] for x in result["blockers"]})
+
+    def test_local_keys_are_unique_per_scope(self):
+        self.registry["local_keys"] = [
+            {"id": "E2E-S01", "owner_scope": "plan-a", "source_path": "docs/source.md"},
+            {"id": "E2E-S01", "owner_scope": "plan-b", "source_path": "docs/source.md"},
+        ]
+        self.assertEqual(self.run_validation()["status"], "PASS")
+        self.registry["local_keys"].append({
+            "id": "E2E-S01", "owner_scope": "plan-a", "source_path": "docs/source.md"
+        })
+        result = self.run_validation()
+        self.assertEqual(result["status"], "FAIL")
+        self.assertIn("DUPLICATE_LOCAL_KEY", {x["code"] for x in result["errors"]})
+
+    def test_legacy_test_identifier_requires_legacy_type_and_source(self):
+        self.registry["records"] = [{
+            "id": "API-001",
+            "kind": "legacy_test",
+            "entity_type": "LEGACY_TEST",
+            "owner_registry": "Legacy Test Matrix",
+            "record_key": "docs/test-matrix.md#API-001",
+            "status": "HISTORICAL",
+            "source_path": "docs/test-matrix.md",
+        }]
+        result = self.run_validation()
+        self.assertEqual(result["status"], "PASS")
+
+    def test_source_path_escape_fails(self):
+        self.registry["records"][0]["source_path"] = "../outside.md"
+        result = self.run_validation()
+        self.assertEqual(result["status"], "FAIL")
+        self.assertIn("INVALID_SOURCE_PATH", {x["code"] for x in result["errors"]})
+
+    def test_unclassified_occurrences_block_global_pass(self):
+        self.registry["unclassified_occurrences"] = [{"token": "ADR-001", "source_path": "docs/source.md"}]
+        result = self.run_validation()
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIn("UNCLASSIFIED_OCCURRENCES", {x["code"] for x in result["blockers"]})
+
+
+if __name__ == "__main__":
+    unittest.main()
