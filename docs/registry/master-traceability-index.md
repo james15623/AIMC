@@ -101,7 +101,7 @@ If two documents conflict, use the owning authority and approved change-control 
 | `docs/registry/master-specification-registry.md` | Master module inventory, ownership, model-role baseline, status dimensions and intended registry map | DRAFT; some target registry paths listed there are not present in this baseline |
 | `docs/registry/adr-registry.md` | ADR lifecycle, decision status and architecture decision index | DRAFT; ADR acceptance must be assessed per record |
 | `docs/registry/specification-conflict-audit.md` | Known and plausible specification conflicts | PRELIMINARY; repository-wide verification not completed |
-| `docs/registry/global-id-legacy-mapping-registry.md` | Identifier namespaces, legacy mapping and collision policy | PARTIAL inventory; global uniqueness and collision-free status not established |
+| `docs/registry/global-id-legacy-mapping-registry.md` | Identifier namespaces, legacy mapping and collision policy | v0.3 semantic classification recorded; global uniqueness and collision-free status not established |
 | `docs/registry/security-control-traceability-matrix.md` | Security controls mapped to owners, enforcement boundaries and test references | DRAFT; not implemented, tested or independently reviewed |
 | `docs/registry/end-to-end-security-verification-plan.md` | End-to-end negative, integration, recovery and controlled-operation test scenarios | DRAFT; scenarios are local plan references, not formally reserved Test IDs; tests NOT RUN |
 | `docs/registry/requirements-traceability-architecture.md` | Requirement records, typed links, coverage, gap analysis and change-impact design | DRAFT; data/API proposals not approved or implemented |
