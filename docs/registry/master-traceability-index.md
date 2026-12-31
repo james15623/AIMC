@@ -1,11 +1,11 @@
-# AIMC Master Traceability Index v0.6
+# AIMC Master Traceability Index v0.7
 
 > Status: DRAFT — CURRENT BRANCH SNAPSHOT / TRACEABILITY RECONCILIATION  
-> Index revision: v0.6  
+> Index revision: v0.7  
 > Repository: `james15623/AIMC`  
 > Branch: `docs/aimc-v1.2.2-role-sync`  
-> Inventory baseline commit: `b5fb0792092618bfec7b29c2d4a87b337c867fc8`  
-> Scope: All 19 tracked repository files inspected at the pinned feature-branch HEAD; see §14 and §17 for current reconciliation and limitations  
+> Inventory baseline commit: `b2fdf7a4e969d727288db4282e03e2c3d6a596bd`  
+> Scope: All 20 tracked repository files inspected at the pinned feature-branch HEAD; see §14, §17 and §18 for current reconciliation and limitations  
 > Implementation: NOT VERIFIED  
 > Tests: NOT EXECUTED  
 > Independent review: NOT COMPLETED  
@@ -107,7 +107,8 @@ If two documents conflict, use the owning authority and approved change-control 
 | `docs/registry/requirements-traceability-architecture.md` | Requirement records, typed links, coverage, gap analysis and change-impact design | DRAFT; data/API proposals not approved or implemented |
 | `docs/registry/specification-consistency-audit-v1.0.md` | Cross-document consistency findings AUD-001–AUD-007 and remediation status | DRAFT; documentation review only; findings remain open or partially resolved; no runtime verification |
 | `docs/registry/version-supersession-map.md` | Version and change-impact map for the v1.2.1 baseline and later scoped decisions | DRAFT; no project-wide supersession approval; original ADR mapping and requirement-level coverage remain incomplete |
-| `docs/registry/identifier-validation-specification.md` | Deterministic identifier validation contract, ownership, references, ranges, aliases and fixtures | v0.1 DRAFT; namespace policy not approved; validator NOT IMPLEMENTED; fixtures NOT EXECUTED |
+| `docs/registry/identifier-validation-specification.md` | Deterministic identifier validation contract, ownership, references, ranges, aliases and fixtures | v0.1 DRAFT; depends on explicit namespace governance approval; validator NOT IMPLEMENTED; fixtures NOT EXECUTED |
+| `docs/registry/namespace-governance-decision.md` | Proposed namespace ownership, canonical forms, legacy compatibility, lifecycle and approval decisions NG-01–NG-10 | v0.1 DRAFT; all decisions PENDING; no namespace policy approved or migration authorized |
 
 ### 4.4 Configuration baselines
 
@@ -276,7 +277,7 @@ The index is ready for formal review when:
 ## 13. Status
 
 - Index content: DRAFT
-- Repository inventory: VERIFIED for all 19 tracked files at pinned HEAD `b5fb0792092618bfec7b29c2d4a87b337c867fc8`
+- Repository inventory: VERIFIED for all 20 tracked files at pinned HEAD `b2fdf7a4e969d727288db4282e03e2c3d6a596bd`
 - Full historical branch inventory: NOT COMPLETED
 - Global identifier uniqueness: NOT ESTABLISHED
 - Cross-document consistency: NOT COMPLETED
@@ -290,13 +291,13 @@ The index is ready for formal review when:
 
 ### 14.1 Pinned snapshot and self-inclusion
 
-This reconciliation was performed against feature-branch HEAD:
+This reconciliation was refreshed against feature-branch HEAD:
 
-`b5fb0792092618bfec7b29c2d4a87b337c867fc8`
+`b2fdf7a4e969d727288db4282e03e2c3d6a596bd`
 
-The inventory contains 19 tracked files: `README.md`, four files under `config/`, three files directly under `docs/`, and eleven files under `docs/registry/`. This index, the Specification Consistency Audit, the Version Supersession Map and the Identifier Validation Specification are included in that count.
+The inventory contains 20 tracked files: `README.md`, four files under `config/`, three files directly under `docs/`, and twelve files under `docs/registry/`. This index, the Specification Consistency Audit, the Version Supersession Map, the Identifier Validation Specification and the Namespace Governance Decision Proposal are included in that count.
 
-The pinned commit above is the input snapshot used for this revision. The commit that records this v0.6 index update is a subsequent repository state and must not be confused with the immutable input snapshot. On every later material repository change, the index must be refreshed against the new exact HEAD.
+The pinned commit above is the input snapshot used for this v0.7 revision. The commit that records this v0.7 index update is a subsequent repository state and must not be confused with the immutable input snapshot. On every later material repository change, the index must be refreshed against the new exact HEAD.
 
 ### 14.2 Current document and configuration version ledger
 
@@ -319,7 +320,7 @@ The following versions and statuses were read from the files at the pinned snaps
 | `docs/registry/requirements-traceability-architecture.md` | v0.1 | DRAFT; NOT IMPLEMENTED; tests NOT EXECUTED; independent review NOT COMPLETED | Proposed traceability architecture, not an operational registry |
 | `docs/registry/specification-conflict-audit.md` | v0.1 | PRELIMINARY DESIGN AUDIT; implementation/tests NOT EXECUTED; independent review NOT COMPLETED | Preliminary issue register, not closure evidence |
 | `docs/registry/specification-consistency-audit-v1.0.md` | v1.0 | DRAFT repository-backed document review; code execution/local tests NOT PERFORMED; implementation NOT VERIFIED | AUD-001/002/006 partially resolved; other findings remain open |
-| `docs/registry/master-traceability-index.md` | v0.5 at input snapshot | DRAFT; this repository snapshot and version ledger are navigation metadata only | This v0.6 revision updates the index; does not certify global traceability |
+| `docs/registry/master-traceability-index.md` | v0.6 at input snapshot | DRAFT; this repository snapshot and version ledger are navigation metadata only | This v0.7 revision updates the index; does not certify global traceability |
 | `docs/registry/version-supersession-map.md` | v0.1 | DRAFT; scoped change relationships recorded; complete supersession coverage and formal approval NOT ESTABLISHED | Does not itself amend or supersede normative requirements |
 
 ### 14.3 Authority and version interpretation
@@ -339,7 +340,7 @@ The following versions and statuses were read from the files at the pinned snaps
 | AUD-001 — model-role configuration drift | PARTIALLY_RESOLVED | Runtime schema compatibility and proof that runtime consumers use the canonical role mapping |
 | AUD-002 — workflow completion integrity | PARTIALLY_RESOLVED | Runtime completion enforcement, persistence/event ordering tests and independent review |
 | AUD-003 — stale/self-excluding Master Traceability Index | DOCUMENTATION UPDATE RECORDED IN THIS REVISION; NOT INDEPENDENTLY ACCEPTED | Recheck after commit; independent review and future automated tree/index consistency check |
-| AUD-004 — global identifier uniqueness | PARTIALLY_RESOLVED — semantic classification and collision dispositions documented; uniqueness not established | Approve namespace ownership/migration, recover source records, implement validator, execute tests and independent review |
+| AUD-004 — global identifier uniqueness | PARTIALLY_RESOLVED — semantic classification, validation contract and namespace governance proposal documented; all NG-01–NG-10 remain PENDING | Explicitly approve/amend governance decisions, publish policy manifest, recover source records, implement validator, execute tests and independent review |
 | AUD-005 — approved v1.2.1 baseline and later decisions lack supersession map | PARTIALLY_RESOLVED — draft map recorded | Original ADR sources were not recovered from available refs; keep CDR-001–008 unmapped, decide whether to ratify selected CDRs as new records, complete requirement-level diff, obtain required independent review and explicit approval of normative supersession |
 | AUD-006 — task required-role semantics | PARTIALLY_RESOLVED | Runtime consumer verification and tests proving legacy provider flags cannot weaken task requirements |
 | AUD-007 — security and verification plans are not execution evidence | OPEN | Actual controlled test execution, immutable evidence and independent security review |
@@ -348,7 +349,7 @@ The index update itself does not close any runtime, security, identifier, approv
 
 ### 14.5 Current readiness boundary
 
-- Repository file inventory: VERIFIED for the 18 tracked files at the pinned input snapshot.
+- Repository file inventory: VERIFIED for the 20 tracked files at the pinned input snapshot.
 - Index self-inclusion: RECORDED.
 - Version Supersession Map: RECORDED as DRAFT; no project-wide supersession approval.
 - Current document/configuration version ledger: RECORDED from file headers at the pinned input snapshot.
@@ -403,3 +404,18 @@ Pinned input snapshot for this index revision: `b5fb0792092618bfec7b29c2d4a87b33
 - Six positive and fifteen negative fixture expectations are specified, but none are executable test evidence; all remain NOT RUN.
 - Existing IDs remain unchanged. Validator NOT IMPLEMENTED; global uniqueness NOT ESTABLISHED; independent review NOT COMPLETED.
 - AUD-004 remains PARTIALLY_RESOLVED at documentation/reconciliation level only. Release posture remains NO-GO.
+
+
+## 18. AUD-004 namespace governance decision snapshot
+
+Pinned input snapshot for this v0.7 index revision: `b2fdf7a4e969d727288db4282e03e2c3d6a596bd`.
+
+- The recursive Git tree was complete (`truncated: false`) and contained 20 tracked files: README (1), config (4), docs direct (3), docs/registry (12).
+- `docs/registry/namespace-governance-decision.md` v0.1 was added in commit `89189d99fc26db9cb744a0a8b10e1fa835f5ca62`.
+- `docs/registry/identifier-validation-specification.md` was updated to depend explicitly on namespace governance approval in commit `56a7403b883a7bda98f78d2de84821a791c5bfc7`.
+- `docs/registry/global-id-legacy-mapping-registry.md` was updated to v0.5 and clarified that prior namespace/alias examples are draft only in commit `b9fb1c5a04570a5a40f715c37dbe53b039b20638`.
+- `docs/registry/specification-consistency-audit-v1.0.md` records this follow-up in commit `b2fdf7a4e969d727288db4282e03e2c3d6a596bd`.
+- The proposal recommends domain-qualified API and TEST identifiers, preserving legacy API/REL test IDs, considering RLS-NNN for future release records, keeping AUD/SCA separate, E2E/WF plan-local and CDR distinct from ADR pending evidence.
+- All decision items NG-01–NG-10 remain PENDING. The proposal does not approve a namespace policy, create an active policy manifest, allocate identifiers or authorize migration.
+- Existing identifiers remain unchanged. Validator NOT IMPLEMENTED; tests NOT EXECUTED; global uniqueness NOT ESTABLISHED; independent review NOT COMPLETED.
+- AUD-004 remains PARTIALLY_RESOLVED at documentation/reconciliation level only; release posture remains NO-GO.
