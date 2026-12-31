@@ -35,7 +35,7 @@ No finding proves that an unsafe runtime path exists; implementation is not veri
 ### AUD-001 — Model-role configuration drift
 
 **Severity: HIGH**  
-**Status: OPEN**  
+**Status at audit baseline: OPEN; follow-up: PARTIALLY_RESOLVED**  
 **Evidence:**
 - `docs/registry/master-specification-registry.md` and `docs/registry/adr-registry.md` record the fixed roles: GPT Planner, Gemini Researcher, Claude Builder, Grok Reviewer, DeepSeek Verifier; Muse is an on-demand External Strategy Advisor and not part of the fixed five-model team.
 - `config/models.yaml` assigns Google the `reserved_provider` role, places Muse under `candidates` as `verifier_candidate`, and includes Muse in `candidate_fallbacks` for the verifier role.
@@ -88,7 +88,7 @@ No finding proves that an unsafe runtime path exists; implementation is not veri
 ### AUD-006 — Role requirement semantics need separation between fixed team and per-task required roles
 
 **Severity: MEDIUM**  
-**Status: OPEN**  
+**Status at audit baseline: OPEN; follow-up: PARTIALLY_RESOLVED**  
 **Evidence:** `config/models.yaml` uses provider-level `required_for_real_execution` and role-level `required`, while the later decision records `task.required_roles` as the single runtime source of truth.
 
 **Risk:** A global provider flag may be misinterpreted as overriding task-level requirements, or optional-provider availability may be confused with whether a particular task requires a role.
@@ -155,3 +155,40 @@ The following rules are mutually reinforcing and should remain invariant:
 | Paid dispatch / Runner / Release Apply / production | NO-GO |
 
 This audit is a review artifact, not an approval to implement, activate, merge or release.
+
+
+## 8. Follow-up change record — model role synchronization
+
+This addendum records changes made after the original audit baseline. It does not rewrite the historical evidence or claim that runtime compatibility has been established.
+
+### Repository changes
+
+- `config/models.yaml` updated in commit `b5e3187c4c72cfeb1b91d809ad0e33933b6eb316`, then version metadata and legacy-flag semantics updated in commit `4b969e9a3ce94cc9f9c444e9db6a3ce6a0bf7aaf`.
+- `docs/architecture.md` updated in commits `b89349780045dd9c581ccd5bb66f7b99d05a0352` and `a214f00301ced4ee3ac56f101e7d9c2c9279feb3`.
+
+### Changes made
+
+1. Provider role mapping now records OpenAI=Planner, Google=Researcher, Anthropic=Builder, xAI=Reviewer, DeepSeek=Verifier.
+2. Muse is moved out of verifier-candidate/fallback configuration into a separate `advisors.muse` namespace with `external_strategy_advisor`, `on_demand`, disabled status and no role substitution.
+3. Canonical `roles` entries no longer contain global `required` booleans or verifier fallback configuration.
+4. `task.required_roles` is explicitly identified as the only runtime source of per-task role requirements.
+5. Existing `required_for_real_execution` fields remain for compatibility but are explicitly marked deprecated, non-authoritative metadata.
+6. `config/models.yaml` schema version is now 1.2.2; baseline version remains 1.2.1.
+7. Architecture documentation is updated to version 1.2.2 for the approved role synchronization design.
+
+### Remaining verification
+
+- The repository snapshot contains no tracked application source code or dedicated YAML schema/parser for `config/models.yaml`; only configuration and documentation files are present.
+- Compatibility of the new `advisors` namespace with any external/local loader is therefore **NOT VERIFIED**.
+- No YAML parser/schema validation, unit test, integration test, provider connection test or runtime execution was performed.
+- All providers remain disabled; credentials, network requests, paid dispatch, Runner and Release Apply remain outside scope.
+- Legacy `required_for_real_execution` fields must be removed only after the actual consumer/schema migration is known and separately tested.
+
+### Updated finding disposition
+
+| Finding | Updated status | Closure condition |
+|---|---|---|
+| AUD-001 | PARTIALLY_RESOLVED | Confirm config schema/consumer compatibility and complete required tests |
+| AUD-006 | PARTIALLY_RESOLVED | Prove all runtime consumers use `task.required_roles` only and ignore deprecated provider flags |
+
+The role mapping conflict in the tracked configuration and architecture document has been corrected. The finding is not fully closed because runtime/schema compatibility and tests remain unverified.
