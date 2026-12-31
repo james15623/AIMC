@@ -171,10 +171,10 @@ compatibility:
   allocation_authorized_by_this_manifest: false
 
 enforcement:
-  validator_implementation: "NOT_IMPLEMENTED"
+  validator_implementation: "IMPLEMENTED_IN_FEATURE_BRANCH_NOT_EXECUTED"
   validator_may_infer_policy_from_drafts: false
   missing_or_invalid_manifest_result: "BLOCKED"
   repository_wide_uniqueness: "NOT_ESTABLISHED"
-  tests: "NOT_EXECUTED"
+  tests: "WRITTEN_NOT_EXECUTED"
   independent_review: "NOT_COMPLETED"
   enforcement_activation: "REQUIRES_SEPARATE_IMPLEMENTATION_AND_TEST_EVIDENCE"
