@@ -1,11 +1,11 @@
-# AIMC Master Traceability Index v0.9
+# AIMC Master Traceability Index v1.0
 
 > Status: DRAFT — CURRENT BRANCH SNAPSHOT / TRACEABILITY RECONCILIATION  
-> Index revision: v0.9  
+> Index revision: v1.0  
 > Repository: `james15623/AIMC`  
 > Branch: `docs/aimc-v1.2.2-role-sync`  
-> Inventory baseline commit: `77df65ae29634c91e46f6b6da30c6cc98cb20177`  
-> Scope: All 29 tracked repository files inspected at the pinned feature-branch HEAD; see §14, §17–§20 for current reconciliation and limitations  
+> Inventory baseline commit: `f788e3483edf76dc6675746560e8c8259eee1d3b`  
+> Scope: All 29 tracked repository files inspected at the pinned feature-branch HEAD; see §14, §17–§21 for current reconciliation and limitations  
 > Validator implementation: COMMITTED IN FEATURE BRANCH / NOT EXECUTED; Runtime integration: NOT IMPLEMENTED  
 > Tests: WRITTEN / NOT EXECUTED  
 > Independent review: NOT COMPLETED  
@@ -497,7 +497,7 @@ The recursive Git tree at the pinned snapshot is complete (`truncated: false`) a
 - Domain-qualified canonical IDs remain blocked until a policy-owned domain catalogue is approved. The registry cannot self-approve domain tokens.
 - Alias resolution remains blocked; E2E/WF plan-local keys cannot be promoted to canonical records by inference.
 
-### 20.3 Current evidence status
+### 20.3 Historical evidence status at the §20 snapshot
 
 | Item | Status |
 |---|---|
@@ -512,3 +512,34 @@ The recursive Git tree at the pinned snapshot is complete (`truncated: false`) a
 | PR / merge / release | NOT AUTHORIZED |
 
 AUD-004 remains PARTIALLY_RESOLVED. The new source files are not test evidence or proof of repository-wide uniqueness. This section supersedes prior implementation-status summaries for the current snapshot; earlier sections remain historical records.
+
+
+## 21. AUD-004 validator hardening snapshot
+
+Pinned input snapshot for this v1.0 index revision: `f788e3483edf76dc6675746560e8c8259eee1d3b`.
+
+The 29-file repository tree remains complete (`truncated: false`) at the pinned snapshot. Since the earlier §20 snapshot, the validator has been hardened with occurrence-level classification and provenance checks.
+
+### 21.1 Current implementation
+
+- `tools/identifier_inventory_scanner.py`: Git-tracked text scanner; records each ID-shaped match and location; every match is UNCLASSIFIED.
+- `tools/identifier_validator.py`: validates the approved policy and reviewed structured registry; checks global duplicate strings, entity type, namespace syntax, owner, lifecycle, canonical approval evidence, legacy test ranges, source path boundaries, reference resolution, local-key uniqueness, occurrence classification and source-commit binding.
+- The occurrence ledger must account for every scanner match exactly once. Definitions, references and plan-local keys must link to their declared records. Examples, ranges, historical mentions and external references require reasons.
+- Aliases remain blocked. Domain-qualified IDs require an APPROVED policy-owned domain catalogue; a registry cannot self-authorize domain tokens.
+- `tests/test_identifier_validator.py`: 19 test methods by source inspection.
+- `tests/test_identifier_inventory_scanner.py`: 4 test methods by source inspection.
+
+### 21.2 Current evidence boundary
+
+| Item | Status |
+|---|---|
+| Source code | COMMITTED IN FEATURE BRANCH |
+| Unit tests | 23 test methods by source inspection; NOT EXECUTED |
+| Structured identifier registry | TEMPLATE ONLY; NOT POPULATED |
+| Full repository occurrence classification | NOT COMPLETE |
+| Global uniqueness | NOT ESTABLISHED |
+| CI / runtime integration | NOT IMPLEMENTED |
+| Independent review | NOT COMPLETED |
+| PR / merge / release | NOT AUTHORIZED |
+
+The 23 figure counts test methods only; it is not a test pass count. No local test command has been executed in this session. No global PASS has been generated. AUD-004 remains PARTIALLY_RESOLVED. This section is the current implementation status; §20 is retained as the prior snapshot.
