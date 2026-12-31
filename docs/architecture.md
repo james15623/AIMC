@@ -94,7 +94,8 @@ Static configuration:
 - enabled;
 - model ID;
 - role;
-- provider operational status; task-required roles are stored per task in `task.required_roles`.
+- provider operational status;
+- task-required roles, defined only by `task.required_roles`.
 
 Runtime evidence:
 - credentials_available;
