@@ -187,6 +187,24 @@ class IdentifierValidatorTests(unittest.TestCase):
         self.assertIn("INVALID_SOURCE_PATH", {x["code"] for x in result["errors"]})
 
 
+
+    def test_policy_owned_approved_domain_is_accepted(self):
+        self.policy["domain_catalogue"] = {
+            "status": "APPROVED",
+            "allowed_domains": ["GOV"],
+        }
+        self.registry["records"][0].update({
+            "id": "API-GOV-001",
+            "namespace": "API",
+            "entity_type": "API_ENDPOINT",
+            "owner_registry": "Future Interface / API Registry",
+        })
+        self.registry["occurrence_ledger"][0].update({
+            "token": "API-GOV-001", "target_id": "API-GOV-001"
+        })
+        result = self.run_validation()
+        self.assertEqual(result["status"], "PASS")
+
     def test_registry_cannot_self_approve_domain(self):
         self.registry["approved_domains"] = ["GOV"]
         self.registry["records"][0].update({
