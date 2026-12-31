@@ -70,6 +70,12 @@ class IdentifierValidatorTests(unittest.TestCase):
         self.assertEqual(result["status"], "PASS")
 
 
+
+    def test_approved_historical_canonical_record_remains_valid(self):
+        self.registry["records"][0]["status"] = "DEPRECATED"
+        result = self.run_validation()
+        self.assertEqual(result["status"], "PASS")
+
     def test_canonical_allocation_without_approval_is_blocked(self):
         self.registry["records"][0].pop("approval")
         result = self.run_validation()
