@@ -456,3 +456,16 @@ This review is source inspection only. It is not Python syntax validation, unit-
 | Duplicate IDs / references / local scopes | Validation code and test cases present |
 
 Remaining work is unchanged: execute tests in a controlled checkout, run the scanner against the exact pinned repository commit, manually classify all occurrences, populate and independently review the authoritative registry, resolve historical source gaps, and obtain independent review. No global PASS has been generated. AUD-004 remains PARTIALLY_RESOLVED; release posture remains NO-GO.
+
+
+## 19. AUD-004 follow-up — canonical lifecycle compatibility
+
+> Validator source: `tools/identifier_validator.py`
+> Specification: `docs/registry/identifier-validation-specification.md` v0.4
+> Implementation guide: `docs/registry/identifier-validator-implementation.md`
+
+A source-level edge case was corrected: approved canonical identifiers may legitimately transition from ACCEPTED to DEPRECATED, RETIRED or HISTORICAL. The validator now permits these lifecycle states only when original APPROVED allocation evidence, approval reference and scope remain present. DRAFT, PROPOSED and UNRESOLVED canonical entries remain blocked from being treated as allocated IDs.
+
+A regression test was added for an approved deprecated canonical record. Current test-method count by source inspection is 20 validator tests and 4 scanner tests (24 total); none has been executed.
+
+This is a source/specification refinement only. No local test execution, registry population, global uniqueness proof, independent review, CI/runtime integration, ID allocation or migration occurred. AUD-004 remains PARTIALLY_RESOLVED.
