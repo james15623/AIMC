@@ -1,0 +1,26 @@
+# AIMC canonical identifier registry template.
+# Copy to identifier-records.yaml only after a complete repository inventory
+# and manual occurrence classification have been reviewed.
+schema_version: 1
+source_commit: ""
+inventory_complete: false
+tracked_file_count: 0
+scanned_file_count: 0
+classification_review: NOT_STARTED
+approved_domains: []
+
+# Each canonical or legacy record must have:
+# id, kind (canonical|legacy_test), entity_type, owner_registry,
+# record_key, status, source_path.
+records: []
+
+# Each reference must have:
+# id, expected_entity_type, source_path.
+references: []
+
+# Plan-local keys are scoped and are not global canonical IDs.
+# Each item must have: id, owner_scope, source_path.
+local_keys: []
+
+# Any unresolved occurrence blocks global PASS.
+unclassified_occurrences: []
