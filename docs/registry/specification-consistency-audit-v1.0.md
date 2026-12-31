@@ -279,7 +279,7 @@ Implementation: NOT IMPLEMENTED. Tests: NOT EXECUTED. Independent review: NOT CO
 
 ## 12. AUD-004 follow-up — semantic identifier classification
 
-> Input snapshot: `87dbf7ac6cf827437f`  
+> Input snapshot: `87dbf7ac6cf82731444343769c977cf278371407`  
 > Global ID Registry follow-up commit: `667b78a3f24d0e183cbca28e8cbf7c4b3983dffd`  
 > Result: DOCUMENTATION-LEVEL SEMANTIC CLASSIFICATION RECORDED; GLOBAL UNIQUENESS NOT ESTABLISHED.
 
