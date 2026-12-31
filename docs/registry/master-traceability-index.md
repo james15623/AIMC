@@ -247,7 +247,7 @@ This index should be updated in the same governed change set as material registr
 | Test matrix | Present; tests not executed |
 | Master/ADR registries | Present as drafts |
 | Specification conflict audit | Present; preliminary only |
-| Global ID registry | Present; v0.2 lexical inventory baseline recorded, semantic uniqueness not established |
+| Global ID registry | Present; v0.3 semantic classification baseline recorded; global uniqueness not established |
 | Version supersession map | Present as v0.1 draft; no project-wide supersession approval |
 | Security traceability | Present as draft |
 | End-to-end security test plan | Present as draft; scenarios not executed |
@@ -295,7 +295,7 @@ This reconciliation was performed against feature-branch HEAD:
 
 The inventory contains 18 tracked files: `README.md`, four files under `config/`, three files directly under `docs/`, and ten files under `docs/registry/`. This index, the Specification Consistency Audit and the new Version Supersession Map are included in that count.
 
-The pinned commit above is the input snapshot used for this revision. The commit that records this v0.3 index update is a subsequent repository state and must not be confused with the immutable input snapshot. On every later material repository change, the index must be refreshed against the new exact HEAD.
+The pinned commit above is the input snapshot used for this revision. The commit that records this v0.5 index update is a subsequent repository state and must not be confused with the immutable input snapshot. On every later material repository change, the index must be refreshed against the new exact HEAD.
 
 ### 14.2 Current document and configuration version ledger
 
@@ -312,7 +312,7 @@ The following versions and statuses were read from the files at the pinned snaps
 | `config/env.example` | 1.2.1 | Design example; NOT IMPLEMENTED; TESTS NOT EXECUTED | Example environment template only |
 | `docs/registry/master-specification-registry.md` | v0.1 | DRAFT; implementation NOT IMPLEMENTED; tests NOT EXECUTED; review not independent | Registry status does not approve every listed specification |
 | `docs/registry/adr-registry.md` | v0.3 | DRAFT; record recovery and status reconciliation remain | ADR ranges and individual decision authority require record-level evidence |
-| `docs/registry/global-id-legacy-mapping-registry.md` | v0.3 | DRAFT; inventory baseline recorded; collision-free status NOT ESTABLISHED; validator/tests NOT IMPLEMENTED/NOT EXECUTED | Lexical inventory is not semantic uniqueness proof |
+| `docs/registry/global-id-legacy-mapping-registry.md` | v0.3 | DRAFT; semantic classification recorded; collision-free status NOT ESTABLISHED; validator/tests NOT IMPLEMENTED/NOT EXECUTED | Classification is not a uniqueness proof |
 | `docs/registry/security-control-traceability-matrix.md` | v0.1 | DRAFT; NOT IMPLEMENTED / NOT VERIFIED; tests NOT EXECUTED; independent security review NOT COMPLETED | Matrix is a mapping/design artifact |
 | `docs/registry/end-to-end-security-verification-plan.md` | v0.1 | DRAFT; implementation NOT VERIFIED; independent security review NOT COMPLETED | Scenarios are a plan, not executed tests |
 | `docs/registry/requirements-traceability-architecture.md` | v0.1 | DRAFT; NOT IMPLEMENTED; tests NOT EXECUTED; independent review NOT COMPLETED | Proposed traceability architecture, not an operational registry |
