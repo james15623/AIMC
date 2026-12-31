@@ -106,8 +106,15 @@ def validate(policy: Any, registry: Any, root: Path) -> dict[str, Any]:
     inventory_complete = registry.get("inventory_complete") is True
     if not inventory_complete:
         issue(blockers, "INVENTORY_INCOMPLETE", "Registry does not attest a complete, classified inventory.")
-    if not registry.get("source_commit"):
-        issue(blockers, "SOURCE_COMMIT_MISSING", "Registry must pin the repository source commit.")
+    source_commit = registry.get("source_commit")
+    if not isinstance(source_commit, str) or not re.fullmatch(r"[0-9a-f]{40,64}", source_commit):
+        issue(blockers, "SOURCE_COMMIT_INVALID", "Registry must pin a full lowercase Git commit SHA.")
+    tracked_count = registry.get("tracked_file_count")
+    scanned_count = registry.get("scanned_file_count")
+    if not isinstance(tracked_count, int) or not isinstance(scanned_count, int) or tracked_count != scanned_count:
+        issue(blockers, "FILE_COVERAGE_INCOMPLETE", "tracked_file_count and scanned_file_count must be integers with equal values.")
+    if registry.get("classification_review") != "COMPLETE":
+        issue(blockers, "CLASSIFICATION_REVIEW_INCOMPLETE", "classification_review must be COMPLETE before a global PASS.")
 
     records = registry.get("records")
     references = registry.get("references", [])
@@ -201,6 +208,9 @@ def validate(policy: Any, registry: Any, root: Path) -> dict[str, Any]:
         if namespace not in catalogue:
             issue(errors, "UNKNOWN_NAMESPACE", f"{identifier!r} uses unknown namespace {namespace!r}.")
             continue
+        if namespace in {"E2E", "WF-COMP"}:
+            issue(errors, "PLAN_LOCAL_NAMESPACE_AS_CANONICAL", f"{identifier!r} must be declared under local_keys, not canonical records.")
+            continue
         spec = catalogue[namespace]
         if not isinstance(spec, dict) or not isinstance(spec.get("pattern"), str):
             issue(blockers, "NAMESPACE_SPEC_INVALID", f"Namespace {namespace!r} has no usable pattern.")
@@ -219,6 +229,8 @@ def validate(policy: Any, registry: Any, root: Path) -> dict[str, Any]:
         approval = record.get("approval")
         if status == "ACCEPTED" and not isinstance(approval, dict):
             issue(blockers, "APPROVAL_EVIDENCE_MISSING", f"Accepted record {identifier!r} has no approval evidence.")
+        if status == "ACCEPTED" and isinstance(approval, dict) and approval.get("state") != "APPROVED":
+            issue(blockers, "APPROVAL_NOT_APPROVED", f"Accepted record {identifier!r} must carry APPROVED approval state.")
         decisions_map = p.get("decisions") if isinstance(p.get("decisions"), dict) else {}
         ng08 = decisions_map.get("NG-08") if isinstance(decisions_map.get("NG-08"), dict) else {}
         allowed_approval_states = set(ng08.get("approval_state", []))
