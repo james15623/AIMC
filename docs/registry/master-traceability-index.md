@@ -1,11 +1,11 @@
-# AIMC Master Traceability Index v0.2
+# AIMC Master Traceability Index v0.3
 
 > Status: DRAFT — CURRENT BRANCH SNAPSHOT / TRACEABILITY RECONCILIATION  
-> Index revision: v0.2  
+> Index revision: v0.3  
 > Repository: `james15623/AIMC`  
 > Branch: `docs/aimc-v1.2.2-role-sync`  
-> Inventory baseline commit: `09a623783c6779f440c3cfa99b01bb44db7fd909`  
-> Scope: All 17 tracked repository files inspected at the pinned feature-branch HEAD; see §14 for current reconciliation and limitations  
+> Inventory baseline commit: `be445f4273b19da75ff2c3acceb51e5ec718ee50`  
+> Scope: All 18 tracked repository files inspected at the pinned feature-branch HEAD; see §14 for current reconciliation and limitations  
 > Implementation: NOT VERIFIED  
 > Tests: NOT EXECUTED  
 > Independent review: NOT COMPLETED  
@@ -32,9 +32,9 @@ This index is a directory and cross-reference map. It is not a replacement for a
 
 The inventory was rechecked against the repository root, `docs/`, `docs/registry/` and `config/` at the pinned feature-branch HEAD:
 
-`632fe441a4dcdd3f34fa611172db7eec930638d5`
+`be445f4273b19da75ff2c3acceb51e5ec718ee50`
 
-The verified repository structure at that baseline is:
+The verified repository structure at the pinned input snapshot is:
 
 ```text
 AIMC/
@@ -57,7 +57,8 @@ AIMC/
         ├── requirements-traceability-architecture.md
         ├── security-control-traceability-matrix.md
         ├── specification-conflict-audit.md
-        └── specification-consistency-audit-v1.0.md
+        ├── specification-consistency-audit-v1.0.md
+        └── version-supersession-map.md
 ```
 
 This is the verified inventory for the inspected directories, not a claim that every possible Git object, historical branch, external design note or untracked local file has been inventoried.
@@ -105,6 +106,7 @@ If two documents conflict, use the owning authority and approved change-control 
 | `docs/registry/end-to-end-security-verification-plan.md` | End-to-end negative, integration, recovery and controlled-operation test scenarios | DRAFT; scenarios are local plan references, not formally reserved Test IDs; tests NOT RUN |
 | `docs/registry/requirements-traceability-architecture.md` | Requirement records, typed links, coverage, gap analysis and change-impact design | DRAFT; data/API proposals not approved or implemented |
 | `docs/registry/specification-consistency-audit-v1.0.md` | Cross-document consistency findings AUD-001–AUD-007 and remediation status | DRAFT; documentation review only; findings remain open or partially resolved; no runtime verification |
+| `docs/registry/version-supersession-map.md` | Version and change-impact map for the v1.2.1 baseline and later scoped decisions | DRAFT; no project-wide supersession approval; original ADR mapping and requirement-level coverage remain incomplete |
 
 ### 4.4 Configuration baselines
 
@@ -157,7 +159,7 @@ A missing link must be reported as a traceability gap. Do not fill it with an as
 
 ## 7. Documents and registries not yet present in this repository baseline
 
-The current Master Specification Registry lists or anticipates several registry targets that were not found in the verified `docs/registry/` directory at baseline commit `632fe441a4dcdd3f34fa611172db7eec930638d5`.
+The current Master Specification Registry lists or anticipates several registry targets that were not found in the verified `docs/registry/` directory at baseline commit `be445f4273b19da75ff2c3acceb51e5ec718ee50`.
 
 | Proposed document / capability | Repository state at baseline | Required next action |
 |---|---|---|
@@ -246,6 +248,7 @@ This index should be updated in the same governed change set as material registr
 | Master/ADR registries | Present as drafts |
 | Specification conflict audit | Present; preliminary only |
 | Global ID registry | Present; v0.2 lexical inventory baseline recorded, semantic uniqueness not established |
+| Version supersession map | Present as v0.1 draft; no project-wide supersession approval |
 | Security traceability | Present as draft |
 | End-to-end security test plan | Present as draft; scenarios not executed |
 | Requirements traceability architecture | Present as draft; not implemented |
@@ -272,7 +275,7 @@ The index is ready for formal review when:
 ## 13. Status
 
 - Index content: DRAFT
-- Repository inventory: VERIFIED for all 17 tracked files at pinned HEAD `09a623783c6779f440c3cfa99b01bb44db7fd909`
+- Repository inventory: VERIFIED for all 18 tracked files at pinned HEAD `be445f4273b19da75ff2c3acceb51e5ec718ee50`
 - Full historical branch inventory: NOT COMPLETED
 - Global identifier uniqueness: NOT ESTABLISHED
 - Cross-document consistency: NOT COMPLETED
@@ -288,11 +291,11 @@ The index is ready for formal review when:
 
 This reconciliation was performed against feature-branch HEAD:
 
-`09a623783c6779f440c3cfa99b01bb44db7fd909`
+`be445f4273b19da75ff2c3acceb51e5ec718ee50`
 
-The inventory contains 17 tracked files: `README.md`, four files under `config/`, three files directly under `docs/`, and nine files under `docs/registry/`. This index is included in that count. The Specification Consistency Audit is also included; it was absent from the older v0.1 inventory baseline.
+The inventory contains 18 tracked files: `README.md`, four files under `config/`, three files directly under `docs/`, and ten files under `docs/registry/`. This index, the Specification Consistency Audit and the new Version Supersession Map are included in that count.
 
-The pinned commit above is the input snapshot used for this revision. The commit that records this v0.2 index update is a subsequent repository state and must not be confused with the immutable input snapshot. On every later material repository change, the index must be refreshed against the new exact HEAD.
+The pinned commit above is the input snapshot used for this revision. The commit that records this v0.3 index update is a subsequent repository state and must not be confused with the immutable input snapshot. On every later material repository change, the index must be refreshed against the new exact HEAD.
 
 ### 14.2 Current document and configuration version ledger
 
@@ -315,7 +318,8 @@ The following versions and statuses were read from the files at the pinned snaps
 | `docs/registry/requirements-traceability-architecture.md` | v0.1 | DRAFT; NOT IMPLEMENTED; tests NOT EXECUTED; independent review NOT COMPLETED | Proposed traceability architecture, not an operational registry |
 | `docs/registry/specification-conflict-audit.md` | v0.1 | PRELIMINARY DESIGN AUDIT; implementation/tests NOT EXECUTED; independent review NOT COMPLETED | Preliminary issue register, not closure evidence |
 | `docs/registry/specification-consistency-audit-v1.0.md` | v1.0 | DRAFT repository-backed document review; code execution/local tests NOT PERFORMED; implementation NOT VERIFIED | AUD-001/002/006 partially resolved; other findings remain open |
-| `docs/registry/master-traceability-index.md` | v0.2 | DRAFT; this repository snapshot and version ledger are navigation metadata only | Self-included; does not certify global traceability |
+| `docs/registry/master-traceability-index.md` | v0.3 | DRAFT; this repository snapshot and version ledger are navigation metadata only | Self-included; does not certify global traceability |
+| `docs/registry/version-supersession-map.md` | v0.1 | DRAFT; scoped change relationships recorded; complete supersession coverage and formal approval NOT ESTABLISHED | Does not itself amend or supersede normative requirements |
 
 ### 14.3 Authority and version interpretation
 
@@ -335,7 +339,7 @@ The following versions and statuses were read from the files at the pinned snaps
 | AUD-002 — workflow completion integrity | PARTIALLY_RESOLVED | Runtime completion enforcement, persistence/event ordering tests and independent review |
 | AUD-003 — stale/self-excluding Master Traceability Index | DOCUMENTATION UPDATE RECORDED IN THIS REVISION; NOT INDEPENDENTLY ACCEPTED | Recheck after commit; independent review and future automated tree/index consistency check |
 | AUD-004 — global identifier uniqueness | OPEN; lexical inventory baseline recorded | Semantic record-level classification, source recovery, approved namespace policy and validator/tests |
-| AUD-005 — approved v1.2.1 baseline and later decisions lack supersession map | OPEN | Approved supersession/amendment map with decision authority and source evidence |
+| AUD-005 — approved v1.2.1 baseline and later decisions lack supersession map | PARTIALLY_RESOLVED — draft map recorded | Recover original ADRs, complete requirement-level diff, obtain required independent review and explicit approval of normative supersession |
 | AUD-006 — task required-role semantics | PARTIALLY_RESOLVED | Runtime consumer verification and tests proving legacy provider flags cannot weaken task requirements |
 | AUD-007 — security and verification plans are not execution evidence | OPEN | Actual controlled test execution, immutable evidence and independent security review |
 
@@ -343,8 +347,9 @@ The index update itself does not close any runtime, security, identifier, approv
 
 ### 14.5 Current readiness boundary
 
-- Repository file inventory: VERIFIED for the 17 tracked files at the pinned input snapshot.
+- Repository file inventory: VERIFIED for the 18 tracked files at the pinned input snapshot.
 - Index self-inclusion: RECORDED.
+- Version Supersession Map: RECORDED as DRAFT; no project-wide supersession approval.
 - Current document/configuration version ledger: RECORDED from file headers at the pinned input snapshot.
 - Cross-document semantic consistency: NOT ESTABLISHED.
 - Global identifier uniqueness: NOT ESTABLISHED.
