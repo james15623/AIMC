@@ -1,4 +1,4 @@
-# AIMC Master Traceability Index v0.1
+# AIMC Master Traceability Index v0.2
 
 > Status: DRAFT — REPOSITORY INVENTORY SNAPSHOT  
 > Repository: `james15623/AIMC`  
@@ -276,3 +276,77 @@ The index is ready for formal review when:
 - Runtime implementation: NOT VERIFIED
 - Tests: NOT EXECUTED
 - Production readiness: NO-GO
+
+
+## 14. Current branch reconciliation (AUD-003 follow-up)
+
+### 14.1 Pinned snapshot and self-inclusion
+
+This reconciliation was performed against feature-branch HEAD:
+
+`09a623783c6779f440c3cfa99b01bb44db7fd909`
+
+The inventory contains 17 tracked files: `README.md`, four files under `config/`, three files directly under `docs/`, and nine files under `docs/registry/`. This index is included in that count. The Specification Consistency Audit is also included; it was absent from the older v0.1 inventory baseline.
+
+The pinned commit above is the input snapshot used for this revision. The commit that records this v0.2 index update is a subsequent repository state and must not be confused with the immutable input snapshot. On every later material repository change, the index must be refreshed against the new exact HEAD.
+
+### 14.2 Current document and configuration version ledger
+
+The following versions and statuses were read from the files at the pinned snapshot. A version number is local to its document or configuration schema; it is not a single project-wide release version.
+
+| Path | Observed version | Current recorded status | Evidence boundary |
+|---|---|---|---|
+| `docs/architecture.md` | 1.2.3 | Workflow completion integrity design revision; NOT IMPLEMENTED; TESTS NOT EXECUTED; NO-GO | Design requirements only |
+| `docs/security-and-release.md` | 1.2.1 | Design revision approved; NOT IMPLEMENTED; TESTS NOT EXECUTED; NO-GO | Security/release requirements only |
+| `docs/test-matrix.md` | 1.2.3 | Tests NOT EXECUTED; NO-GO | Test definitions and scenarios, not execution evidence |
+| `config/models.yaml` | 1.2.2 | Model role synchronization design approved; config schema compatibility NOT VERIFIED; NOT IMPLEMENTED; TESTS NOT EXECUTED | Providers remain disabled / not activated |
+| `config/policy.yaml` | 1.2.1 | Design revision approved; NOT IMPLEMENTED; TESTS NOT EXECUTED | Policy text is not runtime enforcement evidence |
+| `config/budgets.yaml` | 1.2.1 | Design revision approved; NOT IMPLEMENTED; TESTS NOT EXECUTED | Budget controls are not runtime enforcement evidence |
+| `config/env.example` | 1.2.1 | Design example; NOT IMPLEMENTED; TESTS NOT EXECUTED | Example environment template only |
+| `docs/registry/master-specification-registry.md` | v0.1 | DRAFT; implementation NOT IMPLEMENTED; tests NOT EXECUTED; review not independent | Registry status does not approve every listed specification |
+| `docs/registry/adr-registry.md` | v0.2 | DRAFT; record recovery and status reconciliation remain | ADR ranges and individual decision authority require record-level evidence |
+| `docs/registry/global-id-legacy-mapping-registry.md` | v0.2 | DRAFT; inventory baseline recorded; collision-free status NOT ESTABLISHED; validator/tests NOT IMPLEMENTED/NOT EXECUTED | Lexical inventory is not semantic uniqueness proof |
+| `docs/registry/security-control-traceability-matrix.md` | v0.1 | DRAFT; NOT IMPLEMENTED / NOT VERIFIED; tests NOT EXECUTED; independent security review NOT COMPLETED | Matrix is a mapping/design artifact |
+| `docs/registry/end-to-end-security-verification-plan.md` | v0.1 | DRAFT; implementation NOT VERIFIED; independent security review NOT COMPLETED | Scenarios are a plan, not executed tests |
+| `docs/registry/requirements-traceability-architecture.md` | v0.1 | DRAFT; NOT IMPLEMENTED; tests NOT EXECUTED; independent review NOT COMPLETED | Proposed traceability architecture, not an operational registry |
+| `docs/registry/specification-conflict-audit.md` | v0.1 | PRELIMINARY DESIGN AUDIT; implementation/tests NOT EXECUTED; independent review NOT COMPLETED | Preliminary issue register, not closure evidence |
+| `docs/registry/specification-consistency-audit-v1.0.md` | v1.0 | DRAFT repository-backed document review; code execution/local tests NOT PERFORMED; implementation NOT VERIFIED | AUD-001/002/006 partially resolved; other findings remain open |
+| `docs/registry/master-traceability-index.md` | v0.2 | DRAFT; this repository snapshot and version ledger are navigation metadata only | Self-included; does not certify global traceability |
+
+### 14.3 Authority and version interpretation
+
+1. `config/policy.yaml` remains the canonical security, authorization and dispatch policy authority. Supporting matrices, architecture text and audit documents cannot override it.
+2. `config/budgets.yaml` remains the canonical budget configuration source.
+3. `config/models.yaml` remains the provider/model configuration source. Its 1.2.2 role synchronization update does not imply provider activation or runtime compatibility.
+4. `docs/architecture.md` is at 1.2.3 while `docs/security-and-release.md`, `config/policy.yaml`, `config/budgets.yaml` and `config/env.example` remain at 1.2.1. These version differences are recorded facts, not an assertion that all files form one synchronized release.
+5. `docs/test-matrix.md` is at 1.2.3 and contains test definitions, including workflow completion scenarios; no execution result is established by that file's presence.
+6. Each registry's own baseline commit records the source snapshot used when it was drafted or updated. Those historical baseline SHAs must not be silently rewritten to the latest HEAD. The current index snapshot and each source document's historical authoring baseline are separate metadata.
+7. The Specification Consistency Audit is the current cross-document finding register. Its finding status is distinct from implementation, test, approval and release status.
+
+### 14.4 Audit reconciliation
+
+| Finding | Latest recorded disposition | Remaining evidence required |
+|---|---|---|
+| AUD-001 — model-role configuration drift | PARTIALLY_RESOLVED | Runtime schema compatibility and proof that runtime consumers use the canonical role mapping |
+| AUD-002 — workflow completion integrity | PARTIALLY_RESOLVED | Runtime completion enforcement, persistence/event ordering tests and independent review |
+| AUD-003 — stale/self-excluding Master Traceability Index | DOCUMENTATION UPDATE RECORDED IN THIS REVISION; NOT INDEPENDENTLY ACCEPTED | Recheck after commit; independent review and future automated tree/index consistency check |
+| AUD-004 — global identifier uniqueness | OPEN; lexical inventory baseline recorded | Semantic record-level classification, source recovery, approved namespace policy and validator/tests |
+| AUD-005 — approved v1.2.1 baseline and later decisions lack supersession map | OPEN | Approved supersession/amendment map with decision authority and source evidence |
+| AUD-006 — task required-role semantics | PARTIALLY_RESOLVED | Runtime consumer verification and tests proving legacy provider flags cannot weaken task requirements |
+| AUD-007 — security and verification plans are not execution evidence | OPEN | Actual controlled test execution, immutable evidence and independent security review |
+
+The index update itself does not close any runtime, security, identifier, approval or release finding.
+
+### 14.5 Current readiness boundary
+
+- Repository file inventory: VERIFIED for the 17 tracked files at the pinned input snapshot.
+- Index self-inclusion: RECORDED.
+- Current document/configuration version ledger: RECORDED from file headers at the pinned input snapshot.
+- Cross-document semantic consistency: NOT ESTABLISHED.
+- Global identifier uniqueness: NOT ESTABLISHED.
+- Runtime implementation: NOT VERIFIED.
+- Local or CI test execution: NOT ESTABLISHED by this review.
+- Independent technical/security review: NOT COMPLETED.
+- Provider activation, paid dispatch, Runner, Release Apply, merge and production: NO-GO.
+
+This section supersedes earlier inventory counts, stale-version descriptions and self-exclusion statements in this index wherever they conflict. It does not rewrite the historical baselines inside the individual source documents.
