@@ -164,11 +164,20 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
     ids: dict[str, dict[str, Any]] = {}
     record_keys: dict[tuple[str, str], str] = {}
     source_rows = 0
-    # Domain tokens must be approved by a future versioned policy catalogue.
-    # A data registry cannot grant itself namespace approval.
+    # Domain tokens must come from the normative policy, never from the data registry.
+    domain_policy = policy.get("domain_catalogue")
     approved_domains: list[str] = []
+    if isinstance(domain_policy, dict) and domain_policy.get("status") == "APPROVED":
+        candidate_domains = domain_policy.get("allowed_domains", [])
+        if isinstance(candidate_domains, list) and all(
+            isinstance(item, str) and re.fullmatch(r"[A-Z][A-Z0-9]*", item)
+            for item in candidate_domains
+        ):
+            approved_domains = candidate_domains
+        else:
+            issue(blockers, "DOMAIN_POLICY_INVALID", "Approved domain_catalogue.allowed_domains must contain uppercase domain tokens.")
     if registry.get("approved_domains"):
-        issue(blockers, "DOMAIN_CATALOGUE_UNTRUSTED", "approved_domains cannot be self-declared by the record registry; add an approved policy catalogue first.")
+        issue(blockers, "DOMAIN_CATALOGUE_UNTRUSTED", "approved_domains cannot be self-declared by the record registry; use the policy-owned domain catalogue.")
 
     for index, record in enumerate(records):
         label = f"records[{index}]"
