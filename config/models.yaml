@@ -40,7 +40,7 @@ provider_slots:
     enabled: false
     model: null
     role: builder
-    required_for_real_execution: true
+    required_for_real_execution: true # DEPRECATED metadata; not a task requirement
     billing_status: unverified
     status: not_activated
 
@@ -58,7 +58,7 @@ provider_slots:
     enabled: false
     model: null
     role: verifier
-    required_for_real_execution: false
+    required_for_real_execution: false # DEPRECATED metadata; not a task requirement
     billing_status: unverified
     status: not_activated
 
@@ -67,7 +67,7 @@ provider_slots:
     enabled: false
     model: null
     role: reviewer
-    required_for_real_execution: false
+    required_for_real_execution: false # DEPRECATED metadata; not a task requirement
     billing_status: unverified
     status: not_activated
 
