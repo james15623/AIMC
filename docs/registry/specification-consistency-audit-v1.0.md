@@ -407,3 +407,28 @@ Evidence boundary:
 - No global PASS has been produced; repository-wide uniqueness remains NOT ESTABLISHED.
 - No CI workflow, runtime AIMC integration, provider activation, paid dispatch, Runner, PR, merge, release or production action has occurred.
 - AUD-004 remains PARTIALLY_RESOLVED and release posture remains NO-GO.
+
+
+## 17. AUD-004 follow-up — validator hardening and occurrence-level coverage
+
+> Validator hardening snapshot: `a229dd38c8203f88493d7bc88b204fd0cbf97fd2`
+> Policy source: `docs/registry/namespace-policy.yaml` v1.0.0
+
+The first implementation was hardened before any execution claim:
+- The validator now requires an occurrence ledger whose row count exactly matches the scanner occurrence count.
+- Every occurrence must have a source path, positive line/column, explicit classification and valid target linkage where applicable.
+- Canonical definitions must point to the authoritative source path; references must have matching reference records; plan-local occurrences must resolve to their declared scope.
+- Range, example, historical and external classifications require a reason. Unclassified and alias-definition occurrences block global PASS.
+- Canonical allocations require ACCEPTED lifecycle plus APPROVED state, approval reference and scope.
+- Legacy test IDs are constrained to the audited prefix ranges and the Legacy Test Matrix owner.
+- The registry source commit must match the checked-out Git HEAD when the CLI is run.
+- Domain tokens can be accepted only from an APPROVED policy-owned `domain_catalogue`; the structured registry cannot self-authorize domains.
+- Additional tests cover policy-owned domains, self-declared domains, aliases, canonical allocation approval, commit binding, occurrence coverage and plan-local misuse.
+
+The test suite currently contains 19 validator unit tests and 4 scanner unit tests by source inspection. This is a count of test methods, not a result. None has been executed in this session.
+
+| Finding | Current disposition | Remaining closure work |
+|---|---|---|
+| AUD-004 | PARTIALLY_RESOLVED — policy approved; scanner and fail-closed validator implemented and hardened in feature branch; unit tests written | Execute tests; scan pinned complete tree; manually review every occurrence; populate authoritative registry; independent review; prove global uniqueness; close unresolved historical source gaps |
+
+No global PASS has been generated. No local test execution, CI integration, runtime integration, ID allocation, migration, PR, merge, release or production action has occurred. AUD-004 remains PARTIALLY_RESOLVED and release posture remains NO-GO.
