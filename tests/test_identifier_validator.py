@@ -123,6 +123,12 @@ class IdentifierValidatorTests(unittest.TestCase):
         self.assertEqual(result["status"], "BLOCKED")
         self.assertIn("INVENTORY_INCOMPLETE", {x["code"] for x in result["blockers"]})
 
+
+    def test_registry_commit_must_match_checked_out_head(self):
+        result = validate(self.policy, self.registry, self.root, expected_commit="b" * 40)
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIn("SOURCE_COMMIT_MISMATCH", {x["code"] for x in result["blockers"]})
+
     def test_unapproved_policy_decision_is_blocked(self):
         self.policy["policy"]["decisions"]["NG-03"]["status"] = "PENDING"
         result = self.run_validation()
