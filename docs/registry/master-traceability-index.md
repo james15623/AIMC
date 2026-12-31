@@ -1,11 +1,11 @@
-# AIMC Master Traceability Index v1.1
+# AIMC Master Traceability Index v1.2
 
 > Status: DRAFT — CURRENT BRANCH SNAPSHOT / TRACEABILITY RECONCILIATION  
-> Index revision: v1.1  
+> Index revision: v1.2  
 > Repository: `james15623/AIMC`  
 > Branch: `docs/aimc-v1.2.2-role-sync`  
-> Inventory baseline commit: `37133b5f1a87f0ac066c11dd32523724a22bb38c`  
-> Scope: All 29 tracked repository files inspected at the pinned feature-branch HEAD; see §14, §17–§22 for current reconciliation and limitations  
+> Inventory baseline commit: `3fa8d01842ecb7f0cf7a343ae99b40ac18106e68`  
+> Scope: All 29 tracked repository files inspected at the pinned feature-branch HEAD; see §14, §17–§23 for current reconciliation and limitations  
 > Validator implementation: COMMITTED IN FEATURE BRANCH / NOT EXECUTED; Runtime integration: NOT IMPLEMENTED  
 > Tests: WRITTEN / NOT EXECUTED  
 > Independent review: NOT COMPLETED  
@@ -577,3 +577,12 @@ The complete recursive tree remains at 29 tracked files (`truncated: false`). Th
 | PR / merge / release | NOT AUTHORIZED |
 
 The test-method count is not a test result. The source-level review is not independent review. No global PASS has been generated. AUD-004 remains PARTIALLY_RESOLVED; no ID allocation or migration occurred.
+
+
+## 23. AUD-004 canonical lifecycle refinement snapshot
+
+Pinned input snapshot for this v1.2 index revision: `3fa8d01842ecb7f0cf7a343ae99b40ac18106e68`.
+
+The validator now recognizes approved canonical records across their legitimate lifecycle transitions. ACCEPTED, DEPRECATED, RETIRED and HISTORICAL records are accepted only when original APPROVED allocation evidence, approval reference and scope remain present. DRAFT, PROPOSED and UNRESOLVED entries cannot be treated as allocated canonical IDs.
+
+Current test-method count by source inspection: 20 validator tests and 4 scanner tests (24 total). These tests are WRITTEN / NOT EXECUTED. The structured registry remains a template; complete semantic inventory and global uniqueness are NOT ESTABLISHED. No global PASS, CI/runtime integration, independent review, PR, merge or release has occurred. AUD-004 remains PARTIALLY_RESOLVED.
