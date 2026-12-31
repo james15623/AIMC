@@ -351,3 +351,33 @@ The Global ID Registry was clarified to state that its earlier REL-NNN release e
 | AUD-004 | PARTIALLY_RESOLVED — semantic inventory, collision dispositions, validation contract and governance proposal documented | Obtain explicit decisions on NG-01–NG-10; publish approved policy manifest; recover unresolved source records; implement validator; execute fixtures against complete tree; independent review |
 
 All NG-01–NG-10 items remain PENDING. No IDs were changed, allocated, reserved, deprecated or migrated. Namespace policy remains NOT APPROVED; validator NOT IMPLEMENTED; tests NOT EXECUTED; global uniqueness NOT ESTABLISHED; independent review NOT COMPLETED. AUD-004 remains OPEN for implementation/validation purposes.
+
+
+## 15. AUD-004 follow-up — namespace governance approved
+
+> Approval date: 2027-01-01  
+> Approved decision record: `docs/registry/namespace-governance-decision.md` v1.0  
+> Normative policy manifest: `docs/registry/namespace-policy.yaml` v1.0.0  
+> Approval scope: NG-01–NG-10 only
+
+The project owner approved all ten namespace governance recommendations as proposed. The approved policy manifest is now the normative source for namespace syntax, ownership, legacy compatibility, local-scope treatment, uniqueness policy and lifecycle/approval/migration state separation.
+
+The approved decisions establish:
+- `API-<DOMAIN>-NNN` for future API endpoints; API-001–014 remain legacy test IDs.
+- `TEST-<DOMAIN>-NNN` for future canonical tests; legacy test IDs remain unchanged pending separate migration approval.
+- `RLS-NNN` for future release records; REL-001–020 remain legacy test IDs.
+- AUD and SCA as distinct owner-scoped finding families.
+- E2E-SNN and WF-COMP-SNN as plan-local scenario keys.
+- CDR as distinct from ADR; CDR-001–008 remain unmapped absent source evidence.
+- One authoritative owner per canonical record; derived views link to source.
+- Separate record lifecycle, approval and migration state dimensions.
+- Global uniqueness for canonical identifier strings, with plan-local keys scoped to their declared owner.
+- No allocation, reservation, renumbering, retirement or migration of existing identifiers under this approval.
+
+| Finding | Current disposition | Remaining closure work |
+|---|---|---|
+| AUD-004 | PARTIALLY_RESOLVED — semantic classification, validation contract and namespace policy approved and published | Recover unresolved source records; implement validator against approved manifest; execute positive/negative fixtures against complete tree; verify global uniqueness; independent review |
+
+The approval closes the policy-decision gate only. It does not establish repository-wide uniqueness or prove that the current identifier inventory is complete. Validator NOT IMPLEMENTED; fixtures/tests NOT EXECUTED; independent review NOT COMPLETED. No identifier migration occurred. Runtime enforcement, PR, merge, release, provider activation, paid dispatch, Runner and production remain outside this approval scope.
+
+This section supersedes the pending-policy statements in earlier AUD-004 follow-up sections as the current disposition. Those sections remain historical records of the state at the time they were written.
