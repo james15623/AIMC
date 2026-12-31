@@ -220,7 +220,8 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
 
         if kind == "legacy_test":
             legacy_prefix = identifier.split("-", 1)[0]
-            allowed = set(policy.get("compatibility", {}).get("legacy_test_families", []))
+            compatibility = policy.get("compatibility")
+            allowed = set(compatibility.get("legacy_test_families", [])) if isinstance(compatibility, dict) else set()
             bounds = LEGACY_TEST_RANGES.get(legacy_prefix)
             match = re.fullmatch(r"([A-Z]+)-([0-9]{3})", identifier)
             number = int(match.group(2)) if match else None
@@ -265,7 +266,7 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
         if "<DOMAIN>" in spec["pattern"]:
             domain_match = re.search(r"^[A-Z]+-([A-Z][A-Z0-9]*)-[0-9]{3}$", identifier)
             if not domain_match or domain_match.group(1) not in approved_domains:
-                issue(blockers, "DOMAIN_NOT_APPROVED", f"{identifier!r} has no approved domain token in registry.approved_domains.")
+                issue(blockers, "DOMAIN_NOT_APPROVED", f"{identifier!r} has no approved domain token in policy.domain_catalogue.")
         approval = record.get("approval")
         if status != "ACCEPTED":
             issue(blockers, "CANONICAL_ALLOCATION_NOT_ACCEPTED", f"Canonical ID {identifier!r} is not an accepted allocation.")
@@ -419,7 +420,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         expected_commit = head_result.stdout.strip()
         result = validate(policy, registry, root, expected_commit=expected_commit)
-    except InputError as exc:
+    except (InputError, OSError, subprocess.CalledProcessError) as exc:
         result = {
             "status": "BLOCKED",
             "summary": {"errors": 0, "blockers": 1},
