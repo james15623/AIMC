@@ -268,8 +268,8 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
             if not domain_match or domain_match.group(1) not in approved_domains:
                 issue(blockers, "DOMAIN_NOT_APPROVED", f"{identifier!r} has no approved domain token in policy.domain_catalogue.")
         approval = record.get("approval")
-        if status != "ACCEPTED":
-            issue(blockers, "CANONICAL_ALLOCATION_NOT_ACCEPTED", f"Canonical ID {identifier!r} is not an accepted allocation.")
+        if status not in {"ACCEPTED", "DEPRECATED", "RETIRED", "HISTORICAL"}:
+            issue(blockers, "CANONICAL_ALLOCATION_NOT_ACCEPTED", f"Canonical ID {identifier!r} has no accepted or historically accepted lifecycle state.")
         if not isinstance(approval, dict):
             issue(blockers, "APPROVAL_EVIDENCE_MISSING", f"Canonical ID {identifier!r} has no approval evidence.")
         elif approval.get("state") != "APPROVED":
