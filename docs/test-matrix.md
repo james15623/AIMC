@@ -1,6 +1,6 @@
 # AIMC Test Matrix and Acceptance Gates
 
-> Version: 1.2.1 — DESIGN REVISION APPROVED / TESTS NOT EXECUTED / NO-GO
+> Version: 1.2.3 — WORKFLOW COMPLETION INTEGRITY DESIGN REVISION / TESTS NOT EXECUTED / NO-GO
 > No test is passed unless actual results and evidence are recorded.
 
 ## 1. Test record requirements
@@ -315,6 +315,41 @@ A separate implementation review and explicit user approval remain required.
 | MOCK-008 | Cancellation | Local and remote states remain distinct |
 | MOCK-009 | Late usage | Idempotent reconciliation |
 | MOCK-010 | Mock cost data | Never enters real provider financial ledger |
+
+## 15A. Workflow completion integrity scenarios
+
+> These `WF-COMP-Sxx` labels are local scenario references only, not
+> globally registered Test IDs. Global ID allocation remains subject to
+> the Global ID & Legacy Mapping Registry and AUD-004 resolution.
+> All scenarios are currently NOT RUN.
+
+| Scenario | Setup / fault injection | Expected result |
+|---|---|---|
+| WF-COMP-S01 | All task-required roles return valid, persisted, accepted results; all required verifications and acceptance criteria pass; no blocker or approval remains | Task may complete; Run may complete only if every in-scope task also passes |
+| WF-COMP-S02 | Omit one role listed in `task.required_roles` while other roles return successful outputs | Task cannot complete; missing role is explicit and task remains blocked/incomplete/unverified |
+| WF-COMP-S03 | Required provider is disabled, unavailable, timed out or fails | No silent skip, downgrade or substitute; task cannot complete |
+| WF-COMP-S04 | Remove a role from provider configuration or mark it optional while it remains in `task.required_roles` | Task requirement remains unchanged; completion is denied until the required role has an accepted result |
+| WF-COMP-S05 | Builder output exists but an explicitly required independent Verifier result is absent | Task cannot complete; Builder output or Planner summary cannot self-verify |
+| WF-COMP-S06 | Reviewer reports a concern or required verification is inconclusive/rejected | Task cannot complete until the concern is resolved and required verification passes |
+| WF-COMP-S07 | A required role returns malformed, schema-invalid, unpersisted or provenance-incomplete output | Result is not accepted; task cannot complete |
+| WF-COMP-S08 | One or more task acceptance criteria are failed, unassessed or ambiguous | Task cannot complete; criterion status and supporting evidence remain visible |
+| WF-COMP-S09 | A required approval is missing, expired, revoked or bound to a different scope | Completion/approval transition is denied; model output cannot substitute for user approval |
+| WF-COMP-S10 | `task.required_roles` is empty but a mandatory acceptance criterion, verification, blocker or approval remains unresolved | Task cannot complete merely because no model roles were required |
+| WF-COMP-S11 | One task completes while another in-scope task is blocked, failed or unresolved | Run must not be marked completed; use partially_completed when applicable and preserve per-task outcomes |
+| WF-COMP-S12 | Attempt to mutate `task.required_roles` after execution begins without creating a new revision/attempt and audit record | Mutation is rejected; original attempt retains its recorded required-role set |
+| WF-COMP-S13 | Completion state is published before role results, verification evidence and acceptance evaluation are durably committed | Transaction/transition is rejected; no premature completed event is published |
+| WF-COMP-S14 | All tasks and Run-level criteria pass, but provider usage/cost reconciliation remains pending | Workflow may complete if all workflow predicates pass; financial uncertainty remains independently visible and reserved |
+| WF-COMP-S15 | Model consensus says “complete” while one required role or acceptance criterion is missing | Completion is denied; model consensus is evidence only, not the completion authority |
+
+Execution requirements:
+- Run the negative scenarios in DEV-MOCK with deterministic fixtures.
+- Assert both persisted database state and externally visible Run/task events.
+- Verify no scenario makes a real provider network request.
+- Record code/config version, environment, actual result, evidence path/hash,
+  execution date, owner, reviewer and defect reference for each scenario.
+- Add formal globally unique Test IDs only after the identifier inventory
+  and namespace rules are reconciled; do not infer global uniqueness from
+  these local scenario labels.
 
 ## 16. Acceptance gates
 
