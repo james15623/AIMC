@@ -55,6 +55,8 @@ The validator checks that the registry source commit matches the current Git HEA
 ## 4. Registry requirements
 
 The structured registry must provide:
+- `scanner_occurrence_count` equal to the number of entries in `occurrence_ledger`;
+- `occurrence_ledger`: every scanner match exactly once, with token, source path, line, column and explicit classification;
 - `source_commit`: full lowercase Git commit SHA matching the checked-out HEAD;
 - `tracked_file_count` and `scanned_file_count`: equal integer counts;
 - `inventory_complete: true`;
@@ -63,6 +65,7 @@ The structured registry must provide:
 - `references`: explicit target ID, expected entity type and source path;
 - `local_keys`: local key, owner scope and source path;
 - `unclassified_occurrences`: empty list for global PASS;
+- `occurrence_ledger`: every canonical definition must point to its authoritative record and source; every reference must have a matching reference record; every plan-local scenario must resolve to its declared owner scope; examples, ranges, historical and external mentions require a reason; aliases remain blocked;
 - `approved_domains`: must remain empty until a versioned policy-owned domain catalogue is approved. The validator rejects self-declared domain approvals in the data registry.
 
 Accepted canonical records require explicit APPROVED state, approval reference and scope. Legacy test records must remain typed as LEGACY_TEST and sourced from `docs/test-matrix.md`.
@@ -88,10 +91,11 @@ The tool does not create IDs, reserve IDs, migrate IDs, modify source records, m
 1. The scanner detects identifier-shaped text only in its configured text extensions. It does not inspect binary files.
 2. The scanner cannot distinguish a definition from a citation, code example, range endpoint or historical mention. All hits remain UNCLASSIFIED.
 3. The structured registry is not populated yet. The current repository therefore cannot receive a global PASS.
-4. Domain-qualified canonical IDs remain blocked until an approved domain catalogue is added to the normative policy.
-5. Alias resolution and migration are not implemented.
-6. No CI workflow or runtime AIMC integration is added.
-7. No local test execution has been performed in this session; test files are committed as test specifications/code, not test evidence.
+4. Domain-qualified canonical IDs remain blocked until an approved domain catalogue is added to the normative policy; the data registry cannot approve its own domain tokens.
+5. The occurrence ledger is manually reviewed. The validator checks its internal consistency and completeness count but does not independently prove that a reviewer classified each source occurrence correctly.
+6. Alias resolution and migration are not implemented.
+7. No CI workflow or runtime AIMC integration is added.
+8. No local test execution has been performed in this session; test files are committed as test code, not test evidence.
 
 ## 7. Test plan
 
