@@ -124,6 +124,8 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
     local_keys = registry.get("local_keys", [])
     unclassified = registry.get("unclassified_occurrences", [])
     aliases = registry.get("aliases", [])
+    occurrence_ledger = registry.get("occurrence_ledger")
+    scanner_occurrence_count = registry.get("scanner_occurrence_count")
 
     if not isinstance(records, list):
         issue(blockers, "RECORDS_MISSING", "Registry records must be a list.")
@@ -144,6 +146,11 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
         aliases = []
     if aliases:
         issue(blockers, "ALIASES_NOT_ENABLED", "Alias resolution is disabled until a separately approved migration policy and evidence exist.")
+    if not isinstance(occurrence_ledger, list):
+        issue(blockers, "OCCURRENCE_LEDGER_MISSING", "occurrence_ledger must enumerate every scanner match.")
+        occurrence_ledger = []
+    if not isinstance(scanner_occurrence_count, int) or scanner_occurrence_count != len(occurrence_ledger):
+        issue(blockers, "OCCURRENCE_COVERAGE_MISMATCH", "scanner_occurrence_count must equal the reviewed occurrence_ledger length.")
 
     ids: dict[str, dict[str, Any]] = {}
     record_keys: dict[tuple[str, str], str] = {}
@@ -289,6 +296,50 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
             issue(errors, "UNRESOLVED_REFERENCE", f"{label} references unknown canonical ID {target!r}.")
         elif target_record.get("entity_type") != expected_type:
             issue(errors, "REFERENCE_TYPE_MISMATCH", f"{label} expects {expected_type!r} but {target!r} is {target_record.get('entity_type')!r}.")
+
+    allowed_classifications = {
+        "CANONICAL_DEFINITION", "REFERENCE", "ALIAS_DEFINITION",
+        "RANGE_DECLARATION", "EXAMPLE_OR_PLACEHOLDER", "HISTORICAL_MENTION",
+        "PLAN_LOCAL_SCENARIO", "EXTERNAL_REFERENCE", "UNCLASSIFIED",
+    }
+    for index, occurrence in enumerate(occurrence_ledger):
+        label = f"occurrence_ledger[{index}]"
+        if not isinstance(occurrence, dict):
+            issue(blockers, "OCCURRENCE_SCHEMA", f"{label} must be a mapping.")
+            continue
+        token = occurrence.get("token")
+        source_path = occurrence.get("source_path")
+        line = occurrence.get("line")
+        column = occurrence.get("column")
+        classification = occurrence.get("classification")
+        if not isinstance(token, str) or not isinstance(source_path, str) or not isinstance(line, int) or not isinstance(column, int):
+            issue(blockers, "OCCURRENCE_FIELDS_MISSING", f"{label} requires token, source_path, line and column.")
+            continue
+        if classification not in allowed_classifications:
+            issue(blockers, "OCCURRENCE_CLASSIFICATION_INVALID", f"{label} has unsupported classification {classification!r}.")
+            continue
+        if not _safe_source(root, source_path):
+            issue(errors, "OCCURRENCE_SOURCE_INVALID", f"{label} source path is missing or outside repository root.")
+        if classification == "UNCLASSIFIED":
+            issue(blockers, "UNCLASSIFIED_OCCURRENCE", f"{token!r} at {source_path}:{line}:{column} is unclassified.")
+        elif classification == "ALIAS_DEFINITION":
+            issue(blockers, "ALIAS_DEFINITION_BLOCKED", f"{token!r} is an alias definition but alias resolution is not enabled.")
+        elif classification in {"CANONICAL_DEFINITION", "REFERENCE"}:
+            target_id = occurrence.get("target_id")
+            if target_id != token or target_id not in ids:
+                issue(errors, "OCCURRENCE_TARGET_INVALID", f"{label} must point to an existing canonical/legacy record with the same ID.")
+            elif classification == "CANONICAL_DEFINITION":
+                if ids[target_id].get("source_path") != source_path:
+                    issue(errors, "CANONICAL_SOURCE_MISMATCH", f"{label} is not at the authoritative source path for {target_id!r}.")
+            elif not any(ref.get("id") == target_id and ref.get("source_path") == source_path for ref in references if isinstance(ref, dict)):
+                issue(errors, "REFERENCE_OCCURRENCE_NOT_REGISTERED", f"{label} has no matching explicit reference record.")
+        elif classification == "PLAN_LOCAL_SCENARIO":
+            scope = occurrence.get("owner_scope")
+            if not any(item.get("id") == token and item.get("owner_scope") == scope and item.get("source_path") == source_path for item in local_keys if isinstance(item, dict)):
+                issue(errors, "LOCAL_OCCURRENCE_NOT_REGISTERED", f"{label} has no matching plan-local key.")
+        elif classification in {"RANGE_DECLARATION", "EXAMPLE_OR_PLACEHOLDER", "HISTORICAL_MENTION", "EXTERNAL_REFERENCE"}:
+            if not isinstance(occurrence.get("reason"), str) or not occurrence["reason"].strip():
+                issue(blockers, "OCCURRENCE_REASON_MISSING", f"{label} requires a reason for its non-record classification.")
 
     if errors:
         status = "FAIL"
