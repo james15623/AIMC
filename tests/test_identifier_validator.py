@@ -20,7 +20,7 @@ class IdentifierValidatorTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         (self.root / "docs").mkdir()
-        (self.root / "docs" / "source.md").write_text("test source\n", encoding="utf-8")
+        (self.root / "docs" / "source.md").write_text("MOD-999 test source\n", encoding="utf-8")
         (self.root / "docs" / "test-matrix.md").write_text("legacy test source\n", encoding="utf-8")
         self.policy = copy.deepcopy(POLICY)
         self.registry = {
@@ -43,6 +43,15 @@ class IdentifierValidatorTests(unittest.TestCase):
             "references": [],
             "local_keys": [],
             "unclassified_occurrences": [],
+            "scanner_occurrence_count": 1,
+            "occurrence_ledger": [{
+                "token": "MOD-999",
+                "source_path": "docs/source.md",
+                "line": 1,
+                "column": 1,
+                "classification": "CANONICAL_DEFINITION",
+                "target_id": "MOD-999",
+            }],
         }
 
     def tearDown(self) -> None:
@@ -102,6 +111,9 @@ class IdentifierValidatorTests(unittest.TestCase):
             "entity_type": "API_ENDPOINT",
             "owner_registry": "Future Interface / API Registry",
         })
+        self.registry["occurrence_ledger"][0].update({
+            "token": "API-GOV-001", "target_id": "API-GOV-001"
+        })
         result = self.run_validation()
         self.assertEqual(result["status"], "BLOCKED")
         self.assertIn("DOMAIN_NOT_APPROVED", {x["code"] for x in result["blockers"]})
@@ -129,6 +141,10 @@ class IdentifierValidatorTests(unittest.TestCase):
             "status": "HISTORICAL",
             "source_path": "docs/test-matrix.md",
         }]
+        self.registry["occurrence_ledger"][0].update({
+            "token": "API-001", "target_id": "API-001",
+            "source_path": "docs/test-matrix.md",
+        })
         result = self.run_validation()
         self.assertEqual(result["status"], "PASS")
 
