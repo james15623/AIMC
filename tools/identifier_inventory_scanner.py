@@ -12,7 +12,6 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Iterable
 
 
 SCANNER_VERSION = "0.1.0"
@@ -21,7 +20,7 @@ ID_PATTERN = re.compile(
     r"(?:WF-COMP-S[0-9]{2}|E2E-S[0-9]{2}|[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[0-9]{3})"
     r"(?![A-Za-z0-9])"
 )
-TEXT_SUFFIXES = {".md", ".yaml", ".yml", ".py", ".toml", ".json", ".txt", ".ini", ".cfg"}
+TEXT_SUFFIXES = {".md", ".yaml", ".yml", ".py", ".toml", ".json", ".txt", ".ini", ".cfg", ".example", ".sh", ".ps1", ".sql", ".xml"}
 
 
 def scan_text(path: str, content: str) -> list[dict[str, object]]:
