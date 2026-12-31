@@ -324,3 +324,30 @@ The specification includes six positive and fifteen negative fixture expectation
 | AUD-004 | PARTIALLY_RESOLVED — semantic classification, collision dispositions and draft validation contract recorded | Obtain explicit namespace/owner/status policy approval; recover unresolved sources; implement validator; execute positive/negative tests against complete tree; independent review |
 
 AUD-004 remains OPEN for implementation and validation purposes. Validator implementation is NOT IMPLEMENTED; fixtures/tests are NOT EXECUTED; global uniqueness is NOT ESTABLISHED; independent review is NOT COMPLETED. Release posture remains NO-GO.
+
+
+## 14. AUD-004 follow-up — namespace governance decision proposal
+
+> Proposal: `docs/registry/namespace-governance-decision.md` v0.1  
+> Proposal commit: `89189d99fc26db9cb744a0a8b10e1fa835f5ca62`  
+> Validator specification dependency update: `56a7403b883a7bda98f78d2de84821a791c5bfc7`  
+> Global ID Registry clarification: `b9fb1c5a04570a5a40f715c37dbe53b039b20638`
+
+A namespace governance decision proposal has been added. It recommends a canonical namespace catalogue, owner registry model, separate lifecycle/approval/migration states, legacy test compatibility boundaries and explicit decision gates NG-01–NG-10.
+
+Key recommendations (all pending approval):
+- API endpoints use domain-qualified API IDs; current API-001–014 remain legacy test IDs.
+- TEST-DOMAIN-NNN is the proposed future canonical test form; no legacy migration is authorized.
+- REL-001–020 remain legacy tests; RLS-NNN is the preferred candidate release-record form, not approved or allocated.
+- AUD and SCA remain separate audit-owned families.
+- E2E and WF-COMP remain plan-local scenario keys.
+- CDR remains distinct from ADR pending source/approval evidence.
+- Every canonical record has one authoritative owner; derived views link to source records.
+
+The Global ID Registry was clarified to state that its earlier REL-NNN release example and alias examples are draft/illustrative, not approved policy or active mappings. The Identifier Validation Specification now explicitly depends on project-owner approval and a versioned policy manifest.
+
+| Finding | Current disposition | Remaining closure work |
+|---|---|---|
+| AUD-004 | PARTIALLY_RESOLVED — semantic inventory, collision dispositions, validation contract and governance proposal documented | Obtain explicit decisions on NG-01–NG-10; publish approved policy manifest; recover unresolved source records; implement validator; execute fixtures against complete tree; independent review |
+
+All NG-01–NG-10 items remain PENDING. No IDs were changed, allocated, reserved, deprecated or migrated. Namespace policy remains NOT APPROVED; validator NOT IMPLEMENTED; tests NOT EXECUTED; global uniqueness NOT ESTABLISHED; independent review NOT COMPLETED. AUD-004 remains OPEN for implementation/validation purposes.
