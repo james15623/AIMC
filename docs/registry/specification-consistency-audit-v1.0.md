@@ -1,0 +1,157 @@
+# AIMC Specification Consistency Audit v1.0
+
+> Status: DRAFT — repository-backed document review  
+> Repository: `james15623/AIMC`  
+> Branch: `docs/aimc-v1.2.2-role-sync`  
+> Audit baseline HEAD: `84588adc9807400ece3b5120ba20bbc99ab959ed`  
+> Scope: current `docs/`, `docs/registry/` and `config/` files read at the baseline HEAD  
+> Code execution / local tests: NOT PERFORMED  
+> Independent model reviews: NOT PERFORMED  
+> Implementation: NOT VERIFIED  
+> Release: NO-GO remains unchanged
+
+## 1. Purpose and limits
+
+This audit identifies cross-document inconsistencies, stale references, authority ambiguity and missing acceptance conditions in the repository snapshot. It is a documentation review, not a runtime security assessment, schema validation, local test run or independent multi-model review.
+
+The audit does not modify policy, budget, provider configuration, source code, test source, branch protection, PR state or release state. Findings are recommendations until accepted through the owning change process.
+
+## 2. Executive result
+
+**Disposition: CONDITIONAL — corrective documentation/configuration decisions are required before treating the current repository as a coherent implementation baseline.**
+
+The most material findings are:
+
+1. The committed model-role configuration conflicts with the later fixed five-model role decision: Gemini remains a reserved provider, while Muse is still described as a verifier candidate.
+2. The Run state machine does not explicitly state that completion requires every task's `task.required_roles`, required verification and acceptance conditions to be satisfied.
+3. The Master Traceability Index points to an older baseline commit and its inventory omits the index file itself because it was created after that baseline.
+4. The identifier inventory is explicitly partial; legacy API/test namespaces and local scenario labels must not be treated as globally unique IDs.
+5. Registry drafts and the v1.2.1 approved design baseline coexist, but the repository lacks a single explicit change-control statement explaining how later architecture decisions supersede or amend that baseline.
+
+No finding proves that an unsafe runtime path exists; implementation is not verified. These are specification-level risks that should be resolved before implementation claims.
+
+## 3. Findings
+
+### AUD-001 — Model-role configuration drift
+
+**Severity: HIGH**  
+**Status: OPEN**  
+**Evidence:**
+- `docs/registry/master-specification-registry.md` and `docs/registry/adr-registry.md` record the fixed roles: GPT Planner, Gemini Researcher, Claude Builder, Grok Reviewer, DeepSeek Verifier; Muse is an on-demand External Strategy Advisor and not part of the fixed five-model team.
+- `config/models.yaml` assigns Google the `reserved_provider` role, places Muse under `candidates` as `verifier_candidate`, and includes Muse in `candidate_fallbacks` for the verifier role.
+- `docs/architecture.md` also describes Google/Gemini as reserved and Muse as a candidate verifier.
+
+**Risk:** A future implementer may follow the older config/architecture mapping rather than the later recorded role decision. Keeping Muse in a verifier-candidate namespace also blurs the boundary between an advisory model and a required verifier.
+
+**Recommendation:** Treat the fixed five-model role decision and Muse advisor boundary as the intended project decision, subject to its recorded approval basis. Prepare a separate, exact-scope role-synchronization change for `config/models.yaml` and the affected architecture text. Do not edit protected configuration or activate providers as part of this audit. Keep all providers disabled until their separate verification and approval gates pass.
+
+### AUD-002 — Run completion preconditions do not explicitly enforce required-role completeness
+
+**Severity: HIGH**  
+**Status: OPEN**  
+**Evidence:** In `docs/architecture.md` §6.1, the transition `verifying → completed` requires only “No further approval/action is required”. The transition does not explicitly list completion of all task-required roles, required verifications, acceptance criteria and blocker checks. The registry/ADR decisions state that `task.required_roles` is the single runtime source of truth and missing required roles or verification must never be represented as complete.
+
+**Risk:** The state-machine text is underspecified and could be implemented with a completion predicate weaker than the project decision. This is a specification gap, not evidence that an implementation currently bypasses the rule.
+
+**Recommendation:** Amend the owning workflow/architecture specification in a separately reviewed change. Define the completion predicate explicitly: every task-required role has a valid persisted result; every required verification and acceptance criterion is satisfied; no blocking or unknown required outcome remains; and required approvals are valid. Missing required roles/verifications must yield partial, blocked or unverified status, never completed. Preserve the distinction between workflow completion and financial reconciliation.
+
+### AUD-003 — Master Traceability Index baseline is stale and self-excluding
+
+**Severity: MEDIUM**  
+**Status: OPEN**  
+**Evidence:** The current branch HEAD at audit time is `84588adc9807400ece3b5120ba20bbc99ab959ed`. The index records inventory baseline `632fe441a4dcdd3f34fa611172db7eec930638d5`, which predates the index commit. Its inventory lists seven registry documents and does not list `master-traceability-index.md` itself.
+
+**Risk:** Readers may mistake the older snapshot for the current branch inventory or assume the index is absent from the current tree. The snapshot is internally understandable as a historical baseline, but its current navigational status is not explicit enough.
+
+**Recommendation:** Update the index in a separate documentation commit: either pin it to the current post-commit tree and include itself, or explicitly label the existing inventory as a historical snapshot and add a current-tree inventory section. Record the exact commit used for each inventory. Do not claim a live/generated index unless a reproducible checker exists.
+
+### AUD-004 — Global identifier uniqueness and namespace ownership remain unresolved
+
+**Severity: HIGH**  
+**Status: OPEN**  
+**Evidence:** `global-id-legacy-mapping-registry.md` describes a partial inventory and legacy `API-001..014` test identifiers. `docs/test-matrix.md` uses `API-001..` for API/browser security test scenarios. The Master Traceability Index correctly states that global uniqueness is not established and that E2E-Sxx labels are plan-local rather than formal Test IDs.
+
+**Risk:** Reusing the same identifier string for different object classes can cause ambiguous trace links, test evidence attachment and change-impact analysis.
+
+**Recommendation:** Complete a repository-wide inventory before allocating or renaming identifiers. Define separate canonical namespaces for API contracts, tests, security controls, requirements, modules and ADRs. Preserve old IDs as explicit aliases/mappings; do not bulk-renumber existing records until all references and evidence are mapped. Register E2E scenario labels as formal tests only through the Test Registry process.
+
+### AUD-005 — Approved v1.2.1 baseline and later design decisions lack an explicit supersession map
+
+**Severity: MEDIUM**  
+**Status: OPEN**  
+**Evidence:** Core architecture/configuration files identify v1.2.1 as DESIGN REVISION APPROVED. Registry documents were added later and record subsequent decisions, including the fixed model roles and requirements traceability design. The Master Specification Registry identifies a baseline commit from the earlier design stage, but the repository does not yet provide a complete, field-level map showing which later decisions amend, supersede or leave unchanged the v1.2.1 text.
+
+**Risk:** Contributors may treat all text in the approved baseline as equally current, or may incorrectly treat a later draft registry entry as automatically superseding an approved requirement.
+
+**Recommendation:** Create a controlled supersession/change-impact table. For each later decision, record its source, approval basis, affected file/section, whether it amends or supersedes the earlier baseline, and the required follow-up patch. Until then, resolve conflicts through the owning authority and explicit approval; do not infer precedence from commit date alone.
+
+### AUD-006 — Role requirement semantics need separation between fixed team and per-task required roles
+
+**Severity: MEDIUM**  
+**Status: OPEN**  
+**Evidence:** `config/models.yaml` uses provider-level `required_for_real_execution` and role-level `required`, while the later decision records `task.required_roles` as the single runtime source of truth.
+
+**Risk:** A global provider flag may be misinterpreted as overriding task-level requirements, or optional-provider availability may be confused with whether a particular task requires a role.
+
+**Recommendation:** Document that fixed team membership, provider activation eligibility, provider availability and per-task required-role selection are distinct concepts. The runtime completion decision must read `task.required_roles`; provider configuration may describe capability/availability but must not silently rewrite task requirements or substitute another model.
+
+### AUD-007 — Security and verification plans are not execution evidence
+
+**Severity: MEDIUM**  
+**Status: OPEN — status clarification**  
+**Evidence:** Security Control Traceability Matrix and End-to-End Security Verification Plan explicitly mark implementation and tests as not performed. `docs/test-matrix.md` also states tests are NOT RUN absent actual results and evidence.
+
+**Risk:** The presence of detailed controls and scenarios may be mistaken for proof of enforcement or test coverage.
+
+**Recommendation:** Preserve explicit NOT_IMPLEMENTED / NOT_RUN / NOT_REVIEWED labels until backed by immutable implementation and execution evidence. A documentation audit must not close security findings or change GO/NO-GO.
+
+## 4. Consistency rules confirmed by this review
+
+The following rules are mutually reinforcing and should remain invariant:
+
+- `config/policy.yaml` is the single canonical Dispatch Gate and security policy authority.
+- `config/budgets.yaml` owns budget configuration; unknown cost is not zero; paid dispatch requires valid caps and committed reservation.
+- `config/models.yaml` describes provider/model configuration but cannot grant authorization or prove runtime verification.
+- `task.required_roles` is the single runtime source of truth for required roles.
+- GPT recommendation, Grok review, DeepSeek verification and any external model output are evidence inputs, never user approval.
+- Muse is an on-demand External Strategy Advisor, not a fixed-team verifier or automatic substitute.
+- Approval, permit issuance, execution outcome, workflow completion and cost reconciliation are distinct states.
+- Model/tool/external content is untrusted and cannot expand permissions or override policy.
+- Provider dispatch, Runner, Release Apply, commit/push/PR/merge and production release remain separately controlled.
+- No blind retry follows an ambiguous external outcome.
+
+## 5. Recommended remediation order
+
+| Order | Finding | Proposed action | Change class |
+|---|---|---|---|
+| 1 | AUD-001 | Prepare role synchronization patch proposal for config and architecture | Protected config + docs; separate approval |
+| 2 | AUD-002 | Clarify required-role completion predicate in owning workflow spec | Documentation change |
+| 3 | AUD-003 | Refresh Master Traceability Index baseline/inventory | Documentation change |
+| 4 | AUD-004 | Complete global ID inventory and namespace mapping | Registry design, then controlled migration |
+| 5 | AUD-005 | Establish approved-decision supersession/change-impact map | Governance/registry documentation |
+| 6 | AUD-006 | Define provider-vs-task role semantics | Documentation/config schema proposal |
+| 7 | AUD-007 | Maintain evidence status and later execute gated tests | Test/implementation work under separate approval |
+
+## 6. Review limitations
+
+- Files reviewed: core architecture, security/release and test matrix; model, policy, budget and environment example configuration; master specification, ADR, conflict, global ID, security-control, E2E security and requirements traceability registries; master traceability index.
+- The review is limited to the current branch snapshot and does not prove all historical branches, local files, external design notes or runtime behavior were inspected.
+- No YAML schema validation, static analysis, `git apply --check`, unit/integration/security test or Windows filesystem test was run.
+- No independent Claude, Grok, Gemini, DeepSeek or Muse report was received in this audit.
+- No finding is marked closed based solely on this review.
+
+## 7. Final status
+
+| Dimension | Status |
+|---|---|
+| Repository document review | COMPLETED for the stated scope |
+| Cross-document consistency | CONDITIONAL — findings open |
+| Critical/high findings | 0 Critical; 2 High open, plus 1 High identifier-governance finding |
+| Configuration changes | NOT MADE |
+| Code changes | NOT MADE |
+| Tests | NOT EXECUTED |
+| Independent model review | NOT COMPLETED |
+| Implementation | NOT VERIFIED |
+| Paid dispatch / Runner / Release Apply / production | NO-GO |
+
+This audit is a review artifact, not an approval to implement, activate, merge or release.
