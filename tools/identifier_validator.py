@@ -21,6 +21,12 @@ except ImportError:  # pragma: no cover - exercised by CLI environments
 
 
 EXIT_CODES = {"PASS": 0, "FAIL": 1, "BLOCKED": 2, "NOT_RUN": 3}
+EXPECTED_ENTITY_TYPES = {
+    "API": "API_ENDPOINT",
+    "TEST": "TEST_CASE",
+    "RLS": "RELEASE_RECORD",
+    "SEC": "SEC_CONTROL",
+}
 LIFECYCLE_STATES = {
     "DRAFT", "PROPOSED", "ACCEPTED", "DEPRECATED",
     "RETIRED", "HISTORICAL", "UNRESOLVED",
@@ -199,6 +205,9 @@ def validate(policy: Any, registry: Any, root: Path) -> dict[str, Any]:
         if not isinstance(spec, dict) or not isinstance(spec.get("pattern"), str):
             issue(blockers, "NAMESPACE_SPEC_INVALID", f"Namespace {namespace!r} has no usable pattern.")
             continue
+        expected_entity_type = EXPECTED_ENTITY_TYPES.get(namespace, namespace)
+        if entity_type != expected_entity_type:
+            issue(errors, "ENTITY_TYPE_MISMATCH", f"{identifier!r} must use entity_type {expected_entity_type!r}, not {entity_type!r}.")
         if owner != spec.get("owner"):
             issue(errors, "OWNER_MISMATCH", f"{identifier!r} owner {owner!r} does not match policy owner {spec.get('owner')!r}.")
         if not _pattern_from_manifest(spec["pattern"]).fullmatch(identifier):
@@ -210,7 +219,10 @@ def validate(policy: Any, registry: Any, root: Path) -> dict[str, Any]:
         approval = record.get("approval")
         if status == "ACCEPTED" and not isinstance(approval, dict):
             issue(blockers, "APPROVAL_EVIDENCE_MISSING", f"Accepted record {identifier!r} has no approval evidence.")
-        if isinstance(approval, dict) and approval.get("state") not in set(p.get("decisions", {}).get("NG-08", {}).get("approval_state", [])):
+        decisions_map = p.get("decisions") if isinstance(p.get("decisions"), dict) else {}
+        ng08 = decisions_map.get("NG-08") if isinstance(decisions_map.get("NG-08"), dict) else {}
+        allowed_approval_states = set(ng08.get("approval_state", []))
+        if isinstance(approval, dict) and approval.get("state") not in allowed_approval_states:
             issue(errors, "APPROVAL_STATE_INVALID", f"{identifier!r} has an invalid approval state.")
 
     local_seen: set[tuple[str, str]] = set()
