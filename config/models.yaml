@@ -18,13 +18,16 @@ global:
   unknown_pricing_must_block_paid_dispatch: true
   verified_free_dispatch_must_prove_no_automatic_billable_overage: true
   free_quota_exhaustion_must_not_trigger_paid_fallback: true
+  task_required_roles_source_of_truth: task.required_roles
+  provider_role_mapping_does_not_define_task_requirements: true
+  legacy_provider_required_flags_are_non_authoritative: true
 
 provider_slots:
   openai:
     configured: true
     enabled: false
     model: null
-    role: planner_orchestrator
+    role: planner
     required_for_real_execution: true
     billing_status: unverified
     status: not_activated
@@ -42,7 +45,7 @@ provider_slots:
     configured: true
     enabled: false
     model: null
-    role: reserved_provider
+    role: researcher
     required_for_real_execution: false
     billing_status: unverified
     status: not_activated
@@ -60,19 +63,40 @@ provider_slots:
     configured: true
     enabled: false
     model: null
-    role: independent_reviewer
+    role: reviewer
     required_for_real_execution: false
     billing_status: unverified
     status: not_activated
 
-candidates:
+# Canonical collaboration role map. Per-task requirements are defined
+# exclusively by task.required_roles; this map does not mark roles required.
+roles:
+  planner:
+    provider: openai
+
+  researcher:
+    provider: google
+
+  builder:
+    provider: anthropic
+
+  reviewer:
+    provider: xai
+
+  verifier:
+    provider: deepseek
+
+# Muse is an on-demand strategic advisor, not a fixed-team role or verifier fallback.
+advisors:
   muse:
     configured: true
     enabled: false
     model: null
-    role: verifier_candidate
+    role: external_strategy_advisor
+    participation: on_demand
     billing_status: unverified
     status: candidate_not_verified
+    automatic_role_substitution: false
     acceptance_requirements:
       - official_api_availability_verified
       - account_and_region_eligibility_verified
@@ -83,30 +107,6 @@ candidates:
       - capability_test_passed
       - budget_integration_tested
       - explicit_user_approval
-
-roles:
-  planner_orchestrator:
-    provider: openai
-    required: true
-
-  builder:
-    provider: anthropic
-    required: true
-
-  verifier:
-    provider: deepseek
-    required: false
-    candidate_fallbacks:
-      - muse
-    automatic_fallback_activation: false
-
-  independent_reviewer:
-    provider: xai
-    required: false
-
-  reserved_provider:
-    provider: google
-    required: false
 
 provider_state_contract:
   configured:
@@ -163,12 +163,15 @@ activation_rules:
     require_budget_manager_reservation: paid_route_only
     missing_requirement_behavior: deny
 
-  candidate_activation:
+  advisor_activation:
     requires_explicit_user_approval: true
-    automatic_fallback_activation: false
+    automatic_role_substitution: false
     acceptance_requirements_must_all_pass: true
 
   role_resolution:
+    task_required_roles_source: task.required_roles
+    missing_task_required_role: block_or_mark_partial_unverified
+    automatic_role_substitution: false
     mock_mode:
       use_mock_adapter: true
       do_not_require_real_provider_enabled: true
