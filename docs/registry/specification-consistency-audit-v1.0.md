@@ -48,7 +48,7 @@ No finding proves that an unsafe runtime path exists; implementation is not veri
 ### AUD-002 — Run completion preconditions do not explicitly enforce required-role completeness
 
 **Severity: HIGH**  
-**Status: OPEN**  
+**Status at audit baseline: OPEN; follow-up: PARTIALLY_RESOLVED**  
 **Evidence:** In `docs/architecture.md` §6.1, the transition `verifying → completed` requires only “No further approval/action is required”. The transition does not explicitly list completion of all task-required roles, required verifications, acceptance criteria and blocker checks. The registry/ADR decisions state that `task.required_roles` is the single runtime source of truth and missing required roles or verification must never be represented as complete.
 
 **Risk:** The state-machine text is underspecified and could be implemented with a completion predicate weaker than the project decision. This is a specification gap, not evidence that an implementation currently bypasses the rule.
@@ -192,3 +192,41 @@ This addendum records changes made after the original audit baseline. It does no
 | AUD-006 | PARTIALLY_RESOLVED | Prove all runtime consumers use `task.required_roles` only and ignore deprecated provider flags |
 
 The role mapping conflict in the tracked configuration and architecture document has been corrected. The finding is not fully closed because runtime/schema compatibility and tests remain unverified.
+
+
+## 9. Follow-up change record — workflow completion integrity
+
+This addendum records the specification changes made after the original audit baseline. It does not claim that runtime enforcement or tests have been completed.
+
+### Repository changes
+
+- `docs/architecture.md` updated in commit `58766fb40bedb196f0d583b8f4eaa83974a488b3`.
+- `docs/test-matrix.md` updated in commit `9b197da3ec0bb4dd2afc1643a1531f4f3994299b`.
+
+### Changes made
+
+1. Architecture §6.1 now requires the explicit §6.1.1 completion predicate before a Run can transition from `verifying` to `completed`.
+2. Task completion now requires every role in `task.required_roles` to have a valid, persisted and accepted result for the same task/attempt.
+3. Required verification and every acceptance criterion must pass against persisted evidence.
+4. Missing, pending, unavailable, timed-out, failed, malformed, rejected or inconclusive required outcomes prevent completion.
+5. Required approval must be valid, unexpired, unrevoked and bound to the correct scope.
+6. Run completion requires all in-scope tasks and Run-level criteria to pass. Partial task outcomes cannot be promoted to Run completion.
+7. Mutating `task.required_roles` after execution begins requires a new task revision/attempt and audit record.
+8. Workflow completion remains separate from provider charge reconciliation.
+9. The test matrix now includes 15 local workflow completion scenarios, including missing roles, unavailable providers, attempted role substitution, failed verification, incomplete acceptance criteria, invalid approvals, partial Runs and premature terminal events.
+
+### Remaining verification
+
+- No application source/runtime implementation is present in the inspected repository tree to verify that the completion predicate is enforced.
+- The `WF-COMP-Sxx` labels are local scenario references, not globally registered Test IDs; global identifier reconciliation remains open under AUD-004.
+- No unit, integration, database, mock or provider test has been executed.
+- No independent model review has been completed for these changes.
+- No provider was enabled; no network request, paid dispatch, Runner, Release Apply, PR, merge or production release was performed.
+
+### Updated finding disposition
+
+| Finding | Updated status | Closure condition |
+|---|---|---|
+| AUD-002 | PARTIALLY_RESOLVED | Implement the predicate in runtime state transitions, execute all applicable workflow completion scenarios, verify durable persistence/event ordering, and complete independent review |
+
+The documentation ambiguity is corrected. AUD-002 remains open for implementation and evidence; it is not closed by a specification-only change.
