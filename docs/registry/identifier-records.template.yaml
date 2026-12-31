@@ -7,6 +7,7 @@ inventory_complete: false
 tracked_file_count: 0
 scanned_file_count: 0
 classification_review: NOT_STARTED
+scanner_occurrence_count: 0
 approved_domains: []
 
 # Each canonical or legacy record must have:
@@ -24,3 +25,6 @@ local_keys: []
 
 # Any unresolved occurrence blocks global PASS.
 unclassified_occurrences: []
+# Every scanner match must appear here exactly once with token, source_path,
+# line, column and a reviewed classification. See the implementation guide.
+occurrence_ledger: []
