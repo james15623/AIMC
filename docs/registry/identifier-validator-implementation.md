@@ -44,6 +44,12 @@ The scanner output is discovery evidence only. Every match is UNCLASSIFIED and `
 
 Prepare the structured registry by copying `docs/registry/identifier-records.template.yaml` to `docs/registry/identifier-records.yaml`, then populate it only from reviewed evidence. Do not set `inventory_complete: true` until all tracked files are accounted for, the source commit is pinned, and classification review is complete.
 
+Run unit tests in a controlled local checkout:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
 Run validation:
 
 ```powershell
