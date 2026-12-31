@@ -28,6 +28,12 @@ EXPECTED_ENTITY_TYPES = {
     "RLS": "RELEASE_RECORD",
     "SEC": "SEC_CONTROL",
 }
+LEGACY_TEST_RANGES = {
+    "API": (1, 14), "REL": (1, 20), "BUD": (1, 31), "CFG": (1, 14),
+    "DB": (1, 15), "MAP": (1, 16), "WIN": (1, 20), "RUN": (1, 10),
+    "EGR": (1, 7), "GIT": (1, 11), "DOC": (1, 18), "MOCK": (1, 10),
+    "PRV": (1, 22),
+}
 LIFECYCLE_STATES = {
     "DRAFT", "PROPOSED", "ACCEPTED", "DEPRECATED",
     "RETIRED", "HISTORICAL", "UNRESOLVED",
@@ -203,8 +209,11 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
         if kind == "legacy_test":
             legacy_prefix = identifier.split("-", 1)[0]
             allowed = set(policy.get("compatibility", {}).get("legacy_test_families", []))
-            if legacy_prefix not in allowed or not re.fullmatch(r"[A-Z]+-[0-9]{3}", identifier):
-                issue(errors, "INVALID_LEGACY_TEST_ID", f"{identifier!r} is not an allowed legacy test form.")
+            bounds = LEGACY_TEST_RANGES.get(legacy_prefix)
+            match = re.fullmatch(r"([A-Z]+)-([0-9]{3})", identifier)
+            number = int(match.group(2)) if match else None
+            if legacy_prefix not in allowed or bounds is None or number is None or not (bounds[0] <= number <= bounds[1]):
+                issue(errors, "INVALID_LEGACY_TEST_ID", f"{identifier!r} is outside the audited legacy test ranges.")
             if entity_type != "LEGACY_TEST":
                 issue(errors, "LEGACY_TYPE_MISMATCH", f"{identifier!r} must use entity_type LEGACY_TEST.")
             if source_path != "docs/test-matrix.md":
@@ -244,15 +253,17 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
             if not domain_match or domain_match.group(1) not in approved_domains:
                 issue(blockers, "DOMAIN_NOT_APPROVED", f"{identifier!r} has no approved domain token in registry.approved_domains.")
         approval = record.get("approval")
-        if status == "ACCEPTED" and not isinstance(approval, dict):
-            issue(blockers, "APPROVAL_EVIDENCE_MISSING", f"Accepted record {identifier!r} has no approval evidence.")
-        if status == "ACCEPTED" and isinstance(approval, dict) and approval.get("state") != "APPROVED":
-            issue(blockers, "APPROVAL_NOT_APPROVED", f"Accepted record {identifier!r} must carry APPROVED approval state.")
-        if status == "ACCEPTED" and isinstance(approval, dict) and not all(
+        if status != "ACCEPTED":
+            issue(blockers, "CANONICAL_ALLOCATION_NOT_ACCEPTED", f"Canonical ID {identifier!r} is not an accepted allocation.")
+        if not isinstance(approval, dict):
+            issue(blockers, "APPROVAL_EVIDENCE_MISSING", f"Canonical ID {identifier!r} has no approval evidence.")
+        elif approval.get("state") != "APPROVED":
+            issue(blockers, "APPROVAL_NOT_APPROVED", f"Canonical ID {identifier!r} must carry APPROVED approval state.")
+        elif not all(
             isinstance(approval.get(field), str) and approval[field].strip()
             for field in ("approval_reference", "scope")
         ):
-            issue(blockers, "APPROVAL_PROVENANCE_INCOMPLETE", f"Accepted record {identifier!r} requires approval_reference and scope.")
+            issue(blockers, "APPROVAL_PROVENANCE_INCOMPLETE", f"Canonical ID {identifier!r} requires approval_reference and scope.")
         decisions_map = p.get("decisions") if isinstance(p.get("decisions"), dict) else {}
         ng08 = decisions_map.get("NG-08") if isinstance(decisions_map.get("NG-08"), dict) else {}
         allowed_approval_states = set(ng08.get("approval_state", []))
