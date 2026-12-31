@@ -1,6 +1,6 @@
-# AIMC Global ID & Legacy Mapping Registry v0.3
+# AIMC Global ID & Legacy Mapping Registry v0.4
 
-> Status: DRAFT — INVENTORY BASELINE RECORDED  
+> Status: DRAFT — INVENTORY AND VALIDATION DESIGN RECORDED  
 > Repository inspection: ALL 17 TRACKED FILES AT BASELINE COMMIT INSPECTED  
 > Identifier migration: NOT EXECUTED  
 > Collision-free status: NOT ESTABLISHED  
@@ -493,3 +493,28 @@ AUD-004 may not be closed until:
 - an independent review confirms the inventory and migration plan.
 
 Current disposition: AUD-004 is suitable to move from OPEN to PARTIALLY_RESOLVED at the documentation/reconciliation level only. Global uniqueness is NOT ESTABLISHED; validator NOT IMPLEMENTED; tests NOT EXECUTED; migration NOT APPROVED; release posture NO-GO.
+
+
+## 14. Identifier validation specification follow-up
+
+> Specification: `docs/registry/identifier-validation-specification.md` v0.1 (DRAFT)  
+> Source snapshot reviewed: `d1fc3902b09f9ea6daa210235861552ba8fb723d`  
+> Specification commit: `e786665f391f885c52bf245c1db1949297e5bea1`
+
+The new specification defines a proposed deterministic validation contract covering:
+- canonical record identity, owner registry and record key;
+- proposed type-specific syntax, with policy approval explicitly required;
+- definition/reference/alias/range/example/historical/plan-local occurrence classification;
+- duplicate record, alias, ownership and supersession checks;
+- typed reference resolution and explicit unresolved outcomes;
+- range validation without inventing records or treating gaps as reusable;
+- API legacy test IDs versus domain-qualified endpoint IDs;
+- REL legacy test IDs versus a yet-to-be-approved release-record namespace;
+- separate AUD/SCA ownership and plan-local E2E/WF scenario semantics;
+- legacy alias/migration lifecycle;
+- deterministic PASS / FAIL / BLOCKED / NOT_RUN result contract;
+- positive and negative fixture catalogue, all NOT RUN.
+
+This specification is non-normative. It does not approve namespace formats, allocate or reserve IDs, migrate any existing identifiers, or establish global uniqueness. Existing IDs remain unchanged. Validator implementation and fixture execution remain NOT IMPLEMENTED / NOT EXECUTED; independent review remains NOT COMPLETED.
+
+AUD-004 remains PARTIALLY_RESOLVED at documentation/reconciliation level only. The next required governance step is explicit approval of namespace ownership, type catalogue, lifecycle vocabulary and migration boundaries before implementation. No PR, merge, release or production action is implied.
