@@ -21,7 +21,7 @@ class IdentifierValidatorTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         (self.root / "docs").mkdir()
         (self.root / "docs" / "source.md").write_text("MOD-999 test source\n", encoding="utf-8")
-        (self.root / "docs" / "test-matrix.md").write_text("legacy test source\n", encoding="utf-8")
+        (self.root / "docs" / "test-matrix.md").write_text("API-001 legacy test source\n", encoding="utf-8")
         self.policy = copy.deepcopy(POLICY)
         self.registry = {
             "source_commit": "a" * 40,
