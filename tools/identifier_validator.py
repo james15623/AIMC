@@ -123,6 +123,7 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
     references = registry.get("references", [])
     local_keys = registry.get("local_keys", [])
     unclassified = registry.get("unclassified_occurrences", [])
+    aliases = registry.get("aliases", [])
 
     if not isinstance(records, list):
         issue(blockers, "RECORDS_MISSING", "Registry records must be a list.")
@@ -138,6 +139,11 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
         unclassified = []
     if unclassified:
         issue(blockers, "UNCLASSIFIED_OCCURRENCES", f"{len(unclassified)} identifier occurrences remain unclassified.")
+    if not isinstance(aliases, list):
+        issue(blockers, "ALIASES_SCHEMA", "aliases must be a list.")
+        aliases = []
+    if aliases:
+        issue(blockers, "ALIASES_NOT_ENABLED", "Alias resolution is disabled until a separately approved migration policy and evidence exist.")
 
     ids: dict[str, dict[str, Any]] = {}
     record_keys: dict[tuple[str, str], str] = {}
@@ -235,6 +241,11 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
             issue(blockers, "APPROVAL_EVIDENCE_MISSING", f"Accepted record {identifier!r} has no approval evidence.")
         if status == "ACCEPTED" and isinstance(approval, dict) and approval.get("state") != "APPROVED":
             issue(blockers, "APPROVAL_NOT_APPROVED", f"Accepted record {identifier!r} must carry APPROVED approval state.")
+        if status == "ACCEPTED" and isinstance(approval, dict) and not all(
+            isinstance(approval.get(field), str) and approval[field].strip()
+            for field in ("approval_reference", "scope")
+        ):
+            issue(blockers, "APPROVAL_PROVENANCE_INCOMPLETE", f"Accepted record {identifier!r} requires approval_reference and scope.")
         decisions_map = p.get("decisions") if isinstance(p.get("decisions"), dict) else {}
         ng08 = decisions_map.get("NG-08") if isinstance(decisions_map.get("NG-08"), dict) else {}
         allowed_approval_states = set(ng08.get("approval_state", []))
