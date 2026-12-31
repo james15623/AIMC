@@ -300,3 +300,27 @@ The 318-token figure is a lexical count of identifier-shaped strings, including 
 | AUD-004 | PARTIALLY_RESOLVED — repository-wide semantic classification and collision dispositions documented | Approve namespace ownership and migration policy; recover unresolved source records; implement deterministic validator; run positive/negative tests; independent review |
 
 AUD-004 remains OPEN for implementation/validation purposes and is not closed. No IDs were renamed, allocated, retired or migrated. Tests remain NOT EXECUTED. Independent review remains NOT COMPLETED. Release posture remains NO-GO.
+
+
+## 13. AUD-004 follow-up — identifier validation specification
+
+> Source snapshot reviewed: `d1fc3902b09f9ea6daa210235861552ba8fb723d`  
+> Validation specification commit: `e786665f391f885c52bf245c1db1949297e5bea1`  
+> Global ID Registry follow-up commit: `1b1d1f28c826b09fddb9ab4b886a689747622c4d`
+
+A draft `docs/registry/identifier-validation-specification.md` v0.1 has been added. It specifies a proposed deterministic, fail-closed validation contract, including canonical record metadata, occurrence classification, syntax by approved type, duplicate and owner checks, typed reference resolution, range semantics, legacy alias/migration lifecycle, collision/scope rules and machine-readable PASS / FAIL / BLOCKED / NOT_RUN outcomes.
+
+The specification explicitly addresses:
+- API-001–014 as legacy test identifiers, not API endpoint identifiers;
+- REL-001–020 as legacy test identifiers, with release-record namespace still undecided;
+- AUD and SCA as distinct finding families with ownership/lifecycle decisions pending;
+- E2E and WF-COMP labels as plan-local scenarios, not automatically canonical TEST records;
+- CDR-001–008 remaining distinct from numbered ADRs absent source and approval evidence.
+
+The specification includes six positive and fifteen negative fixture expectations. They are design fixtures only; none were executed. It does not approve any namespace policy, allocate or reserve IDs, authorize migration, or establish global uniqueness. Existing identifiers remain unchanged.
+
+| Finding | Updated documentation disposition | Remaining closure work |
+|---|---|---|
+| AUD-004 | PARTIALLY_RESOLVED — semantic classification, collision dispositions and draft validation contract recorded | Obtain explicit namespace/owner/status policy approval; recover unresolved sources; implement validator; execute positive/negative tests against complete tree; independent review |
+
+AUD-004 remains OPEN for implementation and validation purposes. Validator implementation is NOT IMPLEMENTED; fixtures/tests are NOT EXECUTED; global uniqueness is NOT ESTABLISHED; independent review is NOT COMPLETED. Release posture remains NO-GO.
