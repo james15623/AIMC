@@ -1,6 +1,6 @@
 # AIMC Architecture Specification
 
-> Version: 1.2.2 — MODEL ROLE SYNCHRONIZATION APPROVED / NOT IMPLEMENTED / TESTS NOT EXECUTED / NO-GO
+> Version: 1.2.3 — WORKFLOW COMPLETION INTEGRITY DESIGN REVISION / NOT IMPLEMENTED / TESTS NOT EXECUTED / NO-GO
 > Release decision: NO-GO for paid API dispatch, Runner, Release Apply,
 > merge, or production release.
 
@@ -171,7 +171,8 @@ Illegal transitions must be rejected.
 | executing | collecting | At least one request has a persisted outcome | Preserve uncertain requests |
 | collecting | verifying | Required outputs are persisted | Missing outputs remain explicit |
 | verifying | awaiting_approval | Review complete; user decision required | Do not infer approval from model output |
-| verifying | completed | No further approval/action is required | Persist terminal result |
+| verifying | completed | Completion predicate in §6.1.1 passes for every in-scope task; no further approval/action is required | Reject transition and preserve blockers/evidence |
+| verifying | partially_completed | At least one task is complete and at least one other task is failed, blocked, incomplete or unresolved | Preserve per-task and per-role outcomes |
 | awaiting_approval | completed | Required user approval recorded | Reject stale or mismatched approval |
 | any nonterminal | failed | Unrecoverable validated failure | Preserve reservations and audit trail |
 | any nonterminal | cancelled | Cancellation accepted | Remote completion may remain unknown |
@@ -179,6 +180,76 @@ Illegal transitions must be rejected.
 
 A terminal Run state does not imply that every provider charge
 has been reconciled.
+
+### 6.1.1 Task and Run completion predicate
+
+Task completion and Run completion are separate decisions. A Run may be
+marked `completed` only when every in-scope task satisfies the task
+completion predicate below. A task may be marked `completed` only when
+all applicable conditions are true:
+
+1. **Required-role set is authoritative.** The exact role set is read
+   from that task's `task.required_roles`. Provider configuration flags,
+   provider availability, model agreement, or a planner's preference
+   must not add, remove, downgrade or substitute a required role.
+2. **Every required role has a result.** For every role in
+   `task.required_roles`, a result for the same task and execution
+   attempt exists, is schema-valid, is durably persisted, and has
+   evidence/provenance sufficient to identify the role, provider/model,
+   attempt, output and validation status.
+3. **Required results are accepted.** Every required role result has
+   an accepted terminal outcome. Missing, pending, unavailable,
+   timed-out, failed, malformed, rejected or inconclusive required
+   results do not satisfy completion.
+4. **Required verification passes.** Every verification explicitly
+   required by the task's acceptance criteria has a persisted passing
+   result. A Builder output is not self-verification. A Planner summary,
+   model consensus, or Reviewer opinion cannot replace an independently
+   required Verifier result.
+5. **Acceptance criteria pass.** Every task acceptance criterion is
+   evaluated against persisted evidence and passes. An unassessed,
+   ambiguous or failed criterion is not a pass.
+6. **No unresolved blocker remains.** There is no outstanding required
+   action, unresolved safety/policy block, unknown required execution
+   outcome, unresolved required-role result, or required evidence gap.
+7. **Approval gates are satisfied.** If the task or operation requires
+   user approval, the exact required approval is valid, unexpired,
+   unrevoked and bound to the applicable scope. Model output never
+   constitutes user approval.
+8. **Terminal record is durable.** The task result, role-result
+   references, verification results, acceptance evaluation, blocker
+   disposition and completion decision are committed before the
+   completed state is published.
+
+A task with an empty `task.required_roles` set is not automatically
+accepted. It must still pass its acceptance criteria, mandatory
+verification requirements, blocker checks and approval gates. The
+empty set means only that no model role was required for that task.
+
+If any required role or verification is missing or not accepted, the
+task must remain blocked, incomplete or unverified, or be marked failed
+when a validated unrecoverable failure applies. It must never be marked
+completed merely because the available models returned outputs.
+
+A Run may be marked `completed` only if all in-scope tasks are
+completed and all Run-level acceptance criteria and required approvals
+are satisfied. If some tasks are complete and others are failed,
+blocked, incomplete or unresolved, use `partially_completed` where
+that state is valid. If no task has completed, retain an appropriate
+nonterminal/blocked state or use `failed` only under the validated
+failure rule. Never convert a missing required result into success.
+
+The required-role set must be recorded with the task execution record.
+Any authorized change to that set after execution begins requires a
+new task revision/attempt and an audit record; it must not rewrite the
+requirements of an already-running attempt.
+
+**Financial separation:** Run/task completion does not mean provider
+charges are reconciled. Late usage and cost reconciliation continue
+through the independent cost-reconciliation state machine and must not
+retroactively falsify a correctly recorded task result unless the
+underlying execution evidence itself is invalidated.
+
 
 ### 6.2 Lease state machine
 
