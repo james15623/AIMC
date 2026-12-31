@@ -78,7 +78,7 @@ No finding proves that an unsafe runtime path exists; implementation is not veri
 ### AUD-005 — Approved v1.2.1 baseline and later design decisions lack an explicit supersession map
 
 **Severity: MEDIUM**  
-**Status: OPEN**  
+**Status at audit baseline: OPEN; documentation follow-up: PARTIALLY_RESOLVED**  
 **Evidence:** Core architecture/configuration files identify v1.2.1 as DESIGN REVISION APPROVED. Registry documents were added later and record subsequent decisions, including the fixed model roles and requirements traceability design. The Master Specification Registry identifies a baseline commit from the earlier design stage, but the repository does not yet provide a complete, field-level map showing which later decisions amend, supersede or leave unchanged the v1.2.1 text.
 
 **Risk:** Contributors may treat all text in the approved baseline as equally current, or may incorrectly treat a later draft registry entry as automatically superseding an approved requirement.
@@ -230,3 +230,28 @@ This addendum records the specification changes made after the original audit ba
 | AUD-002 | PARTIALLY_RESOLVED | Implement the predicate in runtime state transitions, execute all applicable workflow completion scenarios, verify durable persistence/event ordering, and complete independent review |
 
 The documentation ambiguity is corrected. AUD-002 remains open for implementation and evidence; it is not closed by a specification-only change.
+
+
+## 10. AUD-005 follow-up — draft version supersession map
+
+**Follow-up source snapshot:** `f424d5142b90c9359e01de50ec72db588c989746`  
+**New document:** `docs/registry/version-supersession-map.md`  
+**Document status:** DRAFT — DOCUMENTATION RECONCILIATION ONLY  
+**Runtime / tests:** NOT IMPLEMENTED / NOT VERIFIED / NOT EXECUTED  
+**Independent review:** NOT COMPLETED
+
+### Changes recorded
+
+1. Added a version and authority ledger for the v1.2.1 security/release specification, v1.2.3 architecture and test matrix, v1.2.2 model configuration, and the unchanged v1.2.1 policy and budget configurations.
+2. Distinguished scoped user-confirmed decisions CDR-001–006 from draft registries, later documentation revisions and historical task-scoped CDR-007/008.
+3. Recorded which changes are scoped clarifications/amendments and which source authorities remain unchanged; commit chronology is explicitly not treated as supersession authority.
+4. Recorded unresolved original ADR-to-CDR mapping, incomplete requirement-level diff coverage and outstanding approval evidence.
+5. Preserved NO-GO for provider activation, paid dispatch, Runner, Release Apply, merge and production.
+
+### Updated finding disposition
+
+| Finding | Documentation follow-up | Remaining closure condition |
+|---|---|---|
+| AUD-005 | PARTIALLY_RESOLVED — draft supersession/change-impact map created | Recover original ADRs and approval evidence; complete requirement-level source diff; obtain required independent review and explicit approval of any normative supersession; update owning specifications/registries as approved |
+
+The new map is a draft traceability artifact. It does not itself approve project-wide supersession, amend canonical policy or budget configuration, establish implementation, or close AUD-005.
