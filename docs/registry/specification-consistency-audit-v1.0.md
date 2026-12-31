@@ -432,3 +432,27 @@ The test suite currently contains 19 validator unit tests and 4 scanner unit tes
 | AUD-004 | PARTIALLY_RESOLVED — policy approved; scanner and fail-closed validator implemented and hardened in feature branch; unit tests written | Execute tests; scan pinned complete tree; manually review every occurrence; populate authoritative registry; independent review; prove global uniqueness; close unresolved historical source gaps |
 
 No global PASS has been generated. No local test execution, CI integration, runtime integration, ID allocation, migration, PR, merge, release or production action has occurred. AUD-004 remains PARTIALLY_RESOLVED and release posture remains NO-GO.
+
+
+## 18. AUD-004 follow-up — pre-execution implementation review
+
+> Current validator source snapshot before this audit entry: `d31b00601470c26b0bd8b9bec6495d524a3d864a`
+> Current test source inspection: 19 validator test methods and 4 scanner test methods
+
+A further source-level review hardened malformed-input handling, requires the validator registry's source commit to match Git HEAD, prevents the record registry from self-approving domain tokens, checks the audited legacy test ranges and owner, blocks alias declarations, and requires an occurrence ledger matching the scanner's occurrence count.
+
+This review is source inspection only. It is not Python syntax validation, unit-test execution, runtime integration, independent code review or proof of correctness.
+
+| Control | Source-level state |
+|---|---|
+| Missing or malformed input | BLOCKED path implemented |
+| Git HEAD mismatch | BLOCKED path implemented |
+| Incomplete inventory / coverage | BLOCKED path implemented |
+| Unclassified occurrences | BLOCKED path implemented |
+| Canonical ID approval evidence | BLOCKED path implemented |
+| Domain approval | Requires policy-owned APPROVED catalogue |
+| Alias resolution | Disabled / BLOCKED |
+| Legacy ranges and owner | Checked against current audited matrix ranges |
+| Duplicate IDs / references / local scopes | Validation code and test cases present |
+
+Remaining work is unchanged: execute tests in a controlled checkout, run the scanner against the exact pinned repository commit, manually classify all occurrences, populate and independently review the authoritative registry, resolve historical source gaps, and obtain independent review. No global PASS has been generated. AUD-004 remains PARTIALLY_RESOLVED; release posture remains NO-GO.
