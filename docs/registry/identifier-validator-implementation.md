@@ -74,7 +74,7 @@ The structured registry must provide:
 - `occurrence_ledger`: every canonical definition must point to its authoritative record and source; every reference must have a matching reference record; every plan-local scenario must resolve to its declared owner scope; examples, ranges, historical and external mentions require a reason; aliases remain blocked;
 - `approved_domains`: must remain empty until a versioned policy-owned domain catalogue is approved. The validator rejects self-declared domain approvals in the data registry.
 
-Accepted canonical records require explicit APPROVED state, approval reference and scope. Legacy test records must remain typed as LEGACY_TEST and sourced from `docs/test-matrix.md`.
+Canonical records require an accepted allocation history: ACCEPTED, DEPRECATED, RETIRED or HISTORICAL lifecycle state, plus explicit APPROVED allocation evidence, approval reference and scope. Legacy test records must remain typed as LEGACY_TEST and sourced from `docs/test-matrix.md`.
 
 ## 5. Fail-closed behavior
 
