@@ -1,11 +1,11 @@
-# AIMC Master Traceability Index v1.2
+# AIMC Master Traceability Index v1.3
 
 > Status: DRAFT — CURRENT BRANCH SNAPSHOT / TRACEABILITY RECONCILIATION  
-> Index revision: v1.2  
+> Index revision: v1.3  
 > Repository: `james15623/AIMC`  
 > Branch: `docs/aimc-v1.2.2-role-sync`  
-> Inventory baseline commit: `3fa8d01842ecb7f0cf7a343ae99b40ac18106e68`  
-> Scope: All 29 tracked repository files inspected at the pinned feature-branch HEAD; see §14, §17–§23 for current reconciliation and limitations  
+> Inventory baseline commit: `58cab63b57d9734fe39c7d332a06590c28848c00`  
+> Scope: All 29 tracked repository files inspected at the pinned feature-branch HEAD; see §14, §17–§24 for current reconciliation and limitations  
 > Validator implementation: COMMITTED IN FEATURE BRANCH / NOT EXECUTED; Runtime integration: NOT IMPLEMENTED  
 > Tests: WRITTEN / NOT EXECUTED  
 > Independent review: NOT COMPLETED  
@@ -586,3 +586,35 @@ Pinned input snapshot for this v1.2 index revision: `3fa8d01842ecb7f0cf7a343ae99
 The validator now recognizes approved canonical records across their legitimate lifecycle transitions. ACCEPTED, DEPRECATED, RETIRED and HISTORICAL records are accepted only when original APPROVED allocation evidence, approval reference and scope remain present. DRAFT, PROPOSED and UNRESOLVED entries cannot be treated as allocated canonical IDs.
 
 Current test-method count by source inspection: 20 validator tests and 4 scanner tests (24 total). These tests are WRITTEN / NOT EXECUTED. The structured registry remains a template; complete semantic inventory and global uniqueness are NOT ESTABLISHED. No global PASS, CI/runtime integration, independent review, PR, merge or release has occurred. AUD-004 remains PARTIALLY_RESOLVED.
+
+
+## 24. AUD-004 exact occurrence coverage snapshot
+
+Pinned input snapshot for this v1.3 index revision: `58cab63b57d9734fe39c7d332a06590c28848c00`.
+
+The recursive Git tree at the pinned snapshot is complete (`truncated: false`) and contains 29 tracked files.
+
+### 24.1 Source-level refinements
+
+- Canonical namespace lookup uses the namespace catalogue key, with entity type validated separately.
+- The validator checks each occurrence's source path, line and column against the actual source content.
+- The CLI performs a fresh scan at the checked-out HEAD and compares the complete occurrence-key multiset against the reviewed ledger. Missing, extra, duplicated or changed occurrences cannot be hidden by a matching total count.
+- The CLI blocks a dirty tracked working tree before scanning, preserving the relationship between checked-out content and the pinned commit.
+- Defensive checks reject malformed namespace patterns, approval-state policy and legacy-family policy inputs.
+
+### 24.2 Test and evidence status
+
+| Item | Status |
+|---|---|
+| Validator test methods | 23 written; NOT EXECUTED |
+| Scanner test methods | 4 written; NOT EXECUTED |
+| Exact occurrence ledger comparison | Implemented in source; NOT EXECUTED |
+| Namespace/entity-type regression | Test written; NOT EXECUTED |
+| Clean tracked-tree gate | Implemented in source; NOT EXECUTED |
+| Authoritative identifier registry | NOT POPULATED |
+| Full semantic classification | NOT COMPLETE |
+| Global uniqueness | NOT ESTABLISHED |
+| Independent review | NOT COMPLETED |
+| CI / runtime integration | NOT IMPLEMENTED |
+
+The test-method count is source inspection only. No local test command or CI run has been performed. No global PASS has been generated. AUD-004 remains PARTIALLY_RESOLVED; no identifier allocation, migration, PR, merge or release occurred.
