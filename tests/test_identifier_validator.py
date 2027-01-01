@@ -209,7 +209,7 @@ class IdentifierValidatorTests(unittest.TestCase):
         self.assertIn("DUPLICATE_LOCAL_KEY", {x["code"] for x in result["errors"]})
 
     def test_legacy_test_identifier_requires_legacy_type_and_source(self):
-        (self.root / "docs" / "test-matrix.md").write_text("API-001 legacy test source\\n", encoding="utf-8")
+        (self.root / "docs" / "test-matrix.md").write_text("legacy test source\\n", encoding="utf-8")
         self.registry["records"] = [{
             "id": "API-001",
             "kind": "legacy_test",
