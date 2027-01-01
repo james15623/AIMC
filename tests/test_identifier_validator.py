@@ -309,6 +309,52 @@ class IdentifierValidatorTests(unittest.TestCase):
         self.assertEqual(result["status"], "BLOCKED")
         self.assertIn("UNCLASSIFIED_OCCURRENCES", {x["code"] for x in result["blockers"]})
 
+    def test_scanner_read_error_blocks_global_pass(self):
+        actual_occurrences = scan_text("docs/source.md", "MOD-999 test source\n")
+        self.registry["tracked_file_count"] = 3
+        self.registry["scanned_file_count"] = 2
+        actual_scan = {
+            "status": "DISCOVERY_ONLY_NOT_VALIDATED",
+            "source_commit": self.registry["source_commit"],
+            "tracked_file_count": 3,
+            "scanned_file_count": 2,
+            "excluded_file_count": 0,
+            "excluded_paths": [],
+            "scan_errors": [{"path": "docs/bad.md", "reason": "cannot read tracked text file: UnicodeDecodeError"}],
+            "coverage_complete": False,
+        }
+        result = validate(
+            self.policy, self.registry, self.root,
+            actual_occurrences=actual_occurrences,
+            actual_scan=actual_scan,
+        )
+        self.assertEqual(result["status"], "BLOCKED")
+        codes = {x["code"] for x in result["blockers"]}
+        self.assertIn("SCANNER_READ_ERRORS", codes)
+        self.assertIn("SCANNER_COVERAGE_INCOMPLETE", codes)
+
+    def test_registry_file_counts_must_match_scanner_metadata(self):
+        actual_occurrences = scan_text("docs/source.md", "MOD-999 test source\n")
+        self.registry["tracked_file_count"] = 99
+        self.registry["scanned_file_count"] = 99
+        actual_scan = {
+            "status": "DISCOVERY_ONLY_NOT_VALIDATED",
+            "source_commit": self.registry["source_commit"],
+            "tracked_file_count": 2,
+            "scanned_file_count": 2,
+            "excluded_file_count": 0,
+            "excluded_paths": [],
+            "scan_errors": [],
+            "coverage_complete": True,
+        }
+        result = validate(
+            self.policy, self.registry, self.root,
+            actual_occurrences=actual_occurrences,
+            actual_scan=actual_scan,
+        )
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIn("REGISTRY_SCANNER_COUNTS_MISMATCH", {x["code"] for x in result["blockers"]})
+
 
 if __name__ == "__main__":
     unittest.main()
