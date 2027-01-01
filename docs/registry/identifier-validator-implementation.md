@@ -6,6 +6,8 @@
 > Discovery scanner: `tools/identifier_inventory_scanner.py`
 > Unit tests: `tests/test_identifier_validator.py` and `tests/test_identifier_inventory_scanner.py`
 > Runtime dependency: `requirements-validator.txt`
+> Scanner version: `0.2.0` — explicit exclusions / read-error accounting and coverage metadata
+> Current unit-test inventory: 26 validator methods + 5 scanner methods = 31; WRITTEN / NOT EXECUTED
 > Merge / CI / release: NOT AUTHORIZED
 
 ## 1. Purpose
@@ -124,7 +126,7 @@ Execution must be performed in a controlled local checkout using the pinned bran
 - Validator core: IMPLEMENTED IN FEATURE BRANCH.
 - Discovery scanner: IMPLEMENTED IN FEATURE BRANCH.
 - Structured registry: TEMPLATE ONLY; NOT POPULATED.
-- Automated tests: WRITTEN; NOT EXECUTED.
+- Automated tests: 31 methods by source inspection (26 validator + 5 scanner); WRITTEN / NOT EXECUTED.
 - Repository-wide semantic classification: NOT COMPLETE.
 - Global uniqueness: NOT ESTABLISHED.
 - CI / Runtime integration: NOT IMPLEMENTED.
