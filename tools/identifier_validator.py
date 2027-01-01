@@ -221,7 +221,11 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
         if kind == "legacy_test":
             legacy_prefix = identifier.split("-", 1)[0]
             compatibility = policy.get("compatibility")
-            allowed = set(compatibility.get("legacy_test_families", [])) if isinstance(compatibility, dict) else set()
+            legacy_families = compatibility.get("legacy_test_families") if isinstance(compatibility, dict) else None
+            if not isinstance(legacy_families, list) or any(not isinstance(item, str) for item in legacy_families):
+                issue(blockers, "LEGACY_FAMILY_POLICY_INVALID", "compatibility.legacy_test_families must be a list of strings.")
+                legacy_families = []
+            allowed = set(legacy_families)
             bounds = LEGACY_TEST_RANGES.get(legacy_prefix)
             match = re.fullmatch(r"([A-Z]+)-([0-9]{3})", identifier)
             number = int(match.group(2)) if match else None
@@ -243,7 +247,7 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
             continue
 
         namespace = record.get("namespace")
-        if not isinstance(catalogue, dict) or not isinstance(namespace, str) or namespace not in catalogue:
+        if not isinstance(namespace, str) or not isinstance(catalogue, dict) or namespace not in catalogue:
             issue(errors, "UNKNOWN_NAMESPACE", f"{identifier!r} uses unknown or unregistered namespace {namespace!r}.")
             continue
         if namespace in {"E2E", "WF-COMP"}:
@@ -253,12 +257,17 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
         if not isinstance(spec, dict) or not isinstance(spec.get("pattern"), str):
             issue(blockers, "NAMESPACE_SPEC_INVALID", f"Namespace {namespace!r} has no usable pattern.")
             continue
+        try:
+            identifier_pattern = _pattern_from_manifest(spec["pattern"])
+        except re.error as exc:
+            issue(blockers, "NAMESPACE_PATTERN_INVALID", f"Namespace {namespace!r} has an invalid pattern: {exc}.")
+            continue
         expected_entity_type = EXPECTED_ENTITY_TYPES.get(namespace, namespace)
         if entity_type != expected_entity_type:
             issue(errors, "ENTITY_TYPE_MISMATCH", f"{identifier!r} must use entity_type {expected_entity_type!r}, not {entity_type!r}.")
         if owner != spec.get("owner"):
             issue(errors, "OWNER_MISMATCH", f"{identifier!r} owner {owner!r} does not match policy owner {spec.get('owner')!r}.")
-        if not _pattern_from_manifest(spec["pattern"]).fullmatch(identifier):
+        if not identifier_pattern.fullmatch(identifier):
             issue(errors, "IDENTIFIER_SYNTAX", f"{identifier!r} does not match {namespace} pattern {spec['pattern']!r}.")
         if "<DOMAIN>" in spec["pattern"]:
             domain_match = re.search(r"^[A-Z]+-([A-Z][A-Z0-9]*)-[0-9]{3}$", identifier)
@@ -278,7 +287,11 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
             issue(blockers, "APPROVAL_PROVENANCE_INCOMPLETE", f"Canonical ID {identifier!r} requires approval_reference and scope.")
         decisions_map = p.get("decisions") if isinstance(p.get("decisions"), dict) else {}
         ng08 = decisions_map.get("NG-08") if isinstance(decisions_map.get("NG-08"), dict) else {}
-        allowed_approval_states = set(ng08.get("approval_state", []))
+        approval_states = ng08.get("approval_state")
+        if not isinstance(approval_states, list) or any(not isinstance(item, str) for item in approval_states):
+            issue(blockers, "APPROVAL_STATE_POLICY_INVALID", "NG-08 approval_state must be a list of strings.")
+            approval_states = []
+        allowed_approval_states = set(approval_states)
         if isinstance(approval, dict) and approval.get("state") not in allowed_approval_states:
             issue(errors, "APPROVAL_STATE_INVALID", f"{identifier!r} has an invalid approval state.")
 
