@@ -53,7 +53,7 @@ All browser page content, model output, and task payload text must be treated as
 
 ### 2.3 Product identity
 
-Grok Bot is distinct from ordinary Grok chat. The exact target origin, Bot identity, and conversation identity are **OPEN** until freshly verified in the user's Chrome session.
+The user has explicitly selected the existing conversation **“AIMC Desktop Bridge Phase 1 Mock 審查”** as the intended AIMC review target. This closes the user-intent question about which thread to use. The actual account, origin, and selected thread must still be freshly bound at runtime before any send; do not infer those values from a stale tab snapshot.
 
 Do not assume that `grok.com`, an X Chat surface, a page title, a sidebar label, or a prior tab snapshot uniquely identifies the intended Bot. The target registry must be configured only after a read-only identity confirmation.
 
@@ -331,7 +331,7 @@ All tests above are **NOT RUN**. They are proposed test cases, not evidence of i
 These items must be closed before an implementation proposal can be approved:
 
 1. **GPT-to-Windows transport:** use [the transport options decision record](gpt-windows-transport-options.md) as the current comparison. First perform a read-only capability discovery in the ChatGPT desktop app, if available; do not assume local Computer Use is enabled. Cloud Browser is a separate cloud computer and is not a local Chrome/localhost bridge. If no supported local-control path is exposed, retain manual handoff or propose a separately reviewed AIMC relay.
-2. **Exact Grok Bot surface:** confirm the actual origin, account context, Bot identity, and conversation model from fresh user-visible evidence.
+2. **Exact Grok target binding:** user intent is confirmed as the existing “AIMC Desktop Bridge Phase 1 Mock 審查” conversation. Before any live operation, verify the actual origin, account context, and selected thread from fresh user-visible evidence.
 3. **Extension publisher and update trust:** define source ownership, signing/publishing, version pinning, update review, and rollback.
 4. **Native host authentication:** define how the host rejects non-extension local callers; `allowed_origins` alone is insufficient.
 5. **Task authentication:** settle issuer, audience, signature algorithm, key custody, expiry, revocation, canonicalization, and replay transaction.
@@ -350,7 +350,7 @@ Any unresolved item that affects the proposed operation remains a blocker; do no
 | Research note | COMPLETE |
 | Interface/security proposal | DOCUMENTED BY THIS FILE; NOT IMPLEMENTED |
 | GPT-to-Windows transport proof | OPEN |
-| Grok Bot identity confirmation | OPEN |
+| Intended AIMC review conversation | USER-CONFIRMED; runtime account/origin/thread binding still required |
 | Independent design review | PENDING |
 | Implementation authorization | NOT GRANTED |
 | Phase 1A acceptance | NOT ACCEPTED |
