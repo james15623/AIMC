@@ -68,7 +68,7 @@ Consequently, none of the following was executed:
 
 No test result, YAML validation result, or global PASS is claimed.
 
-## 6.1 Additional fail-closed coverage finding
+## 6.1 Additional fail-closed coverage finding — remediation committed, not yet executed
 
 Static source tracing identified a validation gap that should be fixed before any global PASS is considered:
 
@@ -86,7 +86,7 @@ Consequently, if a tracked text file with no identifier-shaped tokens is skipped
 4. Add a negative test where a tracked file is skipped but contributes no identifier occurrence; expected result: BLOCKED.
 5. Keep global PASS disabled until the remediation and tests have been executed and independently reviewed.
 
-This is a source-level finding, not a demonstrated exploit or a runtime test result. No code was changed in response during this review.
+This was a source-level finding, not a demonstrated exploit. A remediation has now been committed on this feature branch: scanner v0.2.0 separates intentional extension exclusions from read errors; the validator binds registry counts to scanner counts, requires reconciled coverage, blocks on scan errors, and refuses registry-only validation without fresh scanner evidence. Negative tests were added for unreadable tracked files, count mismatch, missing scanner evidence, and exclusion/error accounting. These changes are committed but remain NOT EXECUTED; they are not yet verified fixes.
 
 ## 7. Required next actions
 
