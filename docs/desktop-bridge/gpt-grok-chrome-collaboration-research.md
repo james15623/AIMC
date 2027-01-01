@@ -194,3 +194,7 @@ This work does not alter the existing Desktop Bridge gates. Phase 1A remains NOT
 ## Companion interface proposal
 
 The detailed interface, capability model, task envelope, Native Messaging protocol, delivery state machine, failure handling, and proposed test catalogue are documented in [GPT–Grok Chrome Adapter — Interface and Security Proposal](gpt-grok-chrome-interface-proposal.md). This companion is design-only and does not authorize implementation or live sending.
+
+## Companion GPT-to-Windows transport decision record
+
+The current transport options, ChatGPT desktop capability-discovery gate, Cloud Browser limitation, fresh read-only Grok target observation, and manual-handoff fallback are documented in [GPT-to-Windows Task Transport — Options and Decision Record](gpt-windows-transport-options.md). Desktop local Computer Use remains unverified on this account and was not exercised in this work session.
