@@ -74,7 +74,14 @@ def _safe_source(root: Path, relative: str) -> Path | None:
     return candidate if candidate.is_file() else None
 
 
-def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None = None, actual_occurrences: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+def validate(
+    policy: Any,
+    registry: Any,
+    root: Path,
+    expected_commit: str | None = None,
+    actual_occurrences: list[dict[str, Any]] | None = None,
+    actual_scan: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Validate a structured registry against the approved policy manifest."""
     errors: list[dict[str, str]] = []
     blockers: list[dict[str, str]] = []
@@ -127,6 +134,44 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
         issue(blockers, "CLASSIFICATION_REVIEW_INCOMPLETE", "classification_review must be COMPLETE before a global PASS.")
     if expected_commit and source_commit != expected_commit:
         issue(blockers, "SOURCE_COMMIT_MISMATCH", "Registry source_commit does not match the checked-out Git HEAD.")
+
+    if actual_scan is not None:
+        if not isinstance(actual_scan, dict):
+            issue(blockers, "SCANNER_METADATA_INVALID", "Scanner metadata must be a mapping.")
+        else:
+            scan_status = actual_scan.get("status")
+            if scan_status != "DISCOVERY_ONLY_NOT_VALIDATED":
+                issue(blockers, "SCANNER_STATUS_INVALID", "Scanner status is missing or unexpected.")
+            scan_commit = actual_scan.get("source_commit")
+            if not isinstance(scan_commit, str) or scan_commit != source_commit:
+                issue(blockers, "SCANNER_SOURCE_COMMIT_MISMATCH", "Scanner source commit does not match the registry source commit.")
+            scan_tracked = actual_scan.get("tracked_file_count")
+            scan_scanned = actual_scan.get("scanned_file_count")
+            scan_excluded = actual_scan.get("excluded_file_count")
+            excluded_paths = actual_scan.get("excluded_paths")
+            scan_errors = actual_scan.get("scan_errors")
+            if (
+                not isinstance(scan_tracked, int) or isinstance(scan_tracked, bool)
+                or not isinstance(scan_scanned, int) or isinstance(scan_scanned, bool)
+                or not isinstance(scan_excluded, int) or isinstance(scan_excluded, bool)
+                or not isinstance(excluded_paths, list)
+                or not isinstance(scan_errors, list)
+                or scan_excluded != len(excluded_paths)
+                or scan_tracked != scan_scanned + scan_excluded
+            ):
+                issue(blockers, "SCANNER_COVERAGE_METADATA_INVALID", "Scanner tracked/scanned/excluded counts do not reconcile with the exclusion ledger.")
+            if scan_errors:
+                issue(blockers, "SCANNER_READ_ERRORS", f"{len(scan_errors)} tracked paths could not be safely scanned.")
+            if actual_scan.get("coverage_complete") is not True or scan_errors:
+                issue(blockers, "SCANNER_COVERAGE_INCOMPLETE", "Scanner did not establish complete coverage of tracked paths.")
+            if (
+                isinstance(tracked_count, int) and not isinstance(tracked_count, bool)
+                and isinstance(scanned_count, int) and not isinstance(scanned_count, bool)
+                and isinstance(scan_tracked, int) and not isinstance(scan_tracked, bool)
+                and isinstance(scan_scanned, int) and not isinstance(scan_scanned, bool)
+                and (tracked_count != scan_tracked or scanned_count != scan_scanned)
+            ):
+                issue(blockers, "REGISTRY_SCANNER_COUNTS_MISMATCH", "Registry file counts do not match the actual scanner metadata.")
 
     records = registry.get("records")
     references = registry.get("references", [])
@@ -477,6 +522,7 @@ def main(argv: list[str] | None = None) -> int:
             policy, registry, root,
             expected_commit=expected_commit,
             actual_occurrences=scan_result.get("unclassified_occurrences", []),
+            actual_scan=scan_result,
         )
     except (InputError, OSError, subprocess.CalledProcessError) as exc:
         result = {
