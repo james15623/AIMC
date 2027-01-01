@@ -13,7 +13,7 @@ A controlled GPT-to-Grok collaboration path is technically plausible, but the cu
 
 The recommended future design is a **narrow Chrome extension + Windows Native Messaging host + local policy-enforcing Bridge**, with an explicit task transport from the GPT/AIMC side. This is a design recommendation, not permission to implement or run it.
 
-A second important distinction: xAI's official help describes Grok Bot as a persistent AI teammate with its own cloud computer, memory, messaging, approvals, connectors, and routines, and explicitly distinguishes it from ordinary Grok chat. The selected conversation and Bot identity must therefore be confirmed before any live send. A visible Grok conversation title alone is not sufficient proof of the intended Bot identity.
+A second important distinction: xAI's official help describes Grok Bot as a persistent AI teammate with its own cloud computer, memory, messaging, approvals, connectors, and routines, and explicitly distinguishes it from ordinary Grok chat. The user has now explicitly confirmed that the intended target is the existing conversation **“AIMC Desktop Bridge Phase 1 Mock 審查”**. This resolves which conversation the user wants; it does not remove the need for fresh account/origin/thread binding before a future send.
 
 ## 2. Product and integration distinction
 
@@ -42,7 +42,8 @@ Observed in the current run:
 - Write composer: not available.
 - Activate Send: not available.
 - Read back a newly sent outgoing message: not available through the current Browser tool set.
-- Native computer-use / Work handoff tool: not exposed in the current tool set.
+- Native computer-use / Work handoff tool: not exposed in the current ChatGPT web session.
+- OpenAI's official Computer Use documentation describes Windows desktop-app support, but local account/app availability has not been verified.
 
 Consequently, the current host can inspect and prepare a handoff, but cannot complete a verified UI send. Installing a skill or reading a browser tab does not grant UI-control permissions.
 
@@ -51,8 +52,8 @@ Consequently, the current host can inspect and prepare a handoff, but cannot com
 The open Chrome page shows the AIMC review conversation and a Grok interface. Its latest visible substantive response is the first-round **CONDITIONAL PASS** plus a second-round Diff checklist. No new message was sent in this work session.
 
 Before a future live send, the operator must freshly verify:
-1. the exact Grok Bot identity, not merely the page title;
-2. the exact conversation/thread selected;
+1. the intended account and Grok origin;
+2. that the selected conversation is the user-confirmed **“AIMC Desktop Bridge Phase 1 Mock 審查”** thread;
 3. the composer is empty or any existing draft is preserved;
 4. the exact message digest and the user's authorization for that message;
 5. the outgoing message appears after Send and the composer state is read back.
