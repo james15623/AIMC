@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 
-SCANNER_VERSION = "0.1.0"
+SCANNER_VERSION = "0.2.0"
 ID_PATTERN = re.compile(
     r"(?<![A-Za-z0-9])"
     r"(?:WF-COMP-S[0-9]{2}|E2E-S[0-9]{2}|[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[0-9]{3})"
@@ -63,7 +63,8 @@ def scan_repository(root: Path) -> dict[str, object]:
     commit = commit_result.stdout.strip()
     paths = tracked_paths(root)
     scanned = 0
-    skipped: list[str] = []
+    excluded: list[dict[str, str]] = []
+    scan_errors: list[dict[str, str]] = []
     occurrences: list[dict[str, object]] = []
 
     for relative in paths:
@@ -71,25 +72,38 @@ def scan_repository(root: Path) -> dict[str, object]:
         try:
             file_path.relative_to(root)
         except ValueError:
-            skipped.append(relative)
+            scan_errors.append({"path": relative, "reason": "resolved path escapes repository root"})
             continue
-        if not file_path.is_file() or file_path.suffix.lower() not in TEXT_SUFFIXES:
-            skipped.append(relative)
+        if not file_path.is_file():
+            scan_errors.append({"path": relative, "reason": "tracked path is missing or is not a regular file"})
+            continue
+        if Path(relative).suffix.lower() not in TEXT_SUFFIXES:
+            excluded.append({"path": relative, "reason": "file extension is outside the scanner text allowlist"})
             continue
         try:
             content = file_path.read_text(encoding="utf-8")
-        except (OSError, UnicodeError):
-            skipped.append(relative)
+        except (OSError, UnicodeError) as exc:
+            scan_errors.append({"path": relative, "reason": f"cannot read tracked text file: {type(exc).__name__}"})
             continue
         scanned += 1
         occurrences.extend(scan_text(relative, content))
 
+    excluded_count = len(excluded)
+    coverage_complete = (
+        not scan_errors
+        and len(paths) == scanned + excluded_count
+    )
     return {
         "scanner_version": SCANNER_VERSION,
         "source_commit": commit,
         "tracked_file_count": len(paths),
         "scanned_file_count": scanned,
-        "skipped_paths": skipped,
+        "excluded_file_count": excluded_count,
+        "excluded_paths": excluded,
+        "scan_errors": scan_errors,
+        "coverage_complete": coverage_complete,
+        # Compatibility field: all non-scanned paths, with reasons in the typed fields above.
+        "skipped_paths": [item["path"] for item in excluded + scan_errors],
         "inventory_complete": False,
         "classification_review": "NOT_STARTED",
         "occurrence_count": len(occurrences),
