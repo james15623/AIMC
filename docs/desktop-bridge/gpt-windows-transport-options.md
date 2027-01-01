@@ -17,7 +17,7 @@ The transport question has two distinct layers:
 
 The current ChatGPT web session does not expose a documented local-computer control or task-submit operation. Its available Browser operations in this run are limited to listing tabs and reading tab context. It cannot write the Grok composer, activate Send, or verify a newly sent message.
 
-OpenAI's current Computer Use documentation explicitly describes graphical control of apps on supported Windows and macOS desktop-app installations. On Windows, the target app must remain visible on the active desktop and Computer Use operates in the foreground. The user must inspect Settings → Computer use to determine whether `Any App` or a narrower Chrome control is available, and grant app access explicitly. Availability depends on supported region, app version, account/workspace policy, and actual settings. This does not establish that Computer Use is enabled on the user's current Free account. Cloud Browser remains a separate cloud computer and is not a local Chrome bridge.
+OpenAI's current Computer Use documentation explicitly describes graphical control of apps on supported Windows and macOS desktop-app installations. On Windows, the target app must remain visible on the active desktop and Computer Use operates in the foreground. The user must inspect Settings → Computer use to determine whether `Any App` or a narrower Chrome control is available, and grant app access explicitly. Availability depends on supported region, app version, account/workspace policy, and actual settings. This does not establish that Computer Use is enabled on the user's current Free account. On Windows, the target app must remain visible on the active desktop and Computer Use takes over foreground interaction. Computer Use cannot automate ChatGPT itself, so it must not be treated as a way to control ChatGPT's own UI. Cloud Browser remains a separate cloud computer and is not a local Chrome bridge.
 
 **Recommendation:** first perform a read-only capability check in the new ChatGPT desktop app, if the user chooses to open it. Do not install or implement a Chrome adapter until the actual desktop tool set and permissions are verified. If no supported local computer-use path is exposed, retain manual handoff as the interim route. A separate relay is a later architecture decision, not a shortcut around existing phase gates.
 
@@ -89,7 +89,7 @@ Only if the user opens or already has the new ChatGPT desktop app:
 1. Confirm the app identity and signed-in account without exposing credentials.
 2. Inspect whether ChatGPT desktop exposes Work and/or Computer Use on this account.
 3. Inspect the current tool descriptions and permission prompts.
-4. Determine whether it can identify the intended Chrome window/tab, read the page, read the composer, prepare text, activate Send, and read back the outgoing message.
+4. Determine whether it can identify the intended Chrome window/tab, read the page, read the composer, prepare text, activate Send, and read back the outgoing message. These must be separate observed capabilities; do not infer Send/readback from basic screen access.
 5. Record each capability as AVAILABLE / NOT AVAILABLE / UNKNOWN with evidence.
 6. Do not click Send, change the Grok page, install extensions, or enable broad permissions during this discovery.
 
