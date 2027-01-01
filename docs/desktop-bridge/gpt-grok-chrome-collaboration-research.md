@@ -191,3 +191,6 @@ This work does not alter the existing Desktop Bridge gates. Phase 1A remains NOT
 - Chrome for Developers, “Native Messaging” — https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging
 - Chrome for Developers, “Message passing” — https://developer.chrome.com/docs/extensions/develop/concepts/messaging
 - Chrome for Developers, “Stay secure” — https://developer.chrome.com/docs/extensions/develop/security-privacy/stay-secure
+## Companion interface proposal
+
+The detailed interface, capability model, task envelope, Native Messaging protocol, delivery state machine, failure handling, and proposed test catalogue are documented in [GPT–Grok Chrome Adapter — Interface and Security Proposal](gpt-grok-chrome-interface-proposal.md). This companion is design-only and does not authorize implementation or live sending.
