@@ -74,7 +74,7 @@ def _safe_source(root: Path, relative: str) -> Path | None:
     return candidate if candidate.is_file() else None
 
 
-def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None = None) -> dict[str, Any]:
+def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None = None, actual_occurrences: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     """Validate a structured registry against the approved policy manifest."""
     errors: list[dict[str, str]] = []
     blockers: list[dict[str, str]] = []
@@ -158,8 +158,21 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
     if not isinstance(occurrence_ledger, list):
         issue(blockers, "OCCURRENCE_LEDGER_MISSING", "occurrence_ledger must enumerate every scanner match.")
         occurrence_ledger = []
-    if not isinstance(scanner_occurrence_count, int) or scanner_occurrence_count != len(occurrence_ledger):
+    if not isinstance(scanner_occurrence_count, int) or isinstance(scanner_occurrence_count, bool) or scanner_occurrence_count != len(occurrence_ledger):
         issue(blockers, "OCCURRENCE_COVERAGE_MISMATCH", "scanner_occurrence_count must equal the reviewed occurrence_ledger length.")
+
+    if actual_occurrences is not None:
+        def occurrence_key(item: dict[str, Any]) -> tuple[Any, Any, Any, Any]:
+            return (item.get("token"), item.get("source_path"), item.get("line"), item.get("column"))
+
+        expected_keys = sorted(occurrence_key(item) for item in actual_occurrences if isinstance(item, dict))
+        ledger_keys = sorted(occurrence_key(item) for item in occurrence_ledger if isinstance(item, dict))
+        if expected_keys != ledger_keys:
+            issue(
+                blockers,
+                "OCCURRENCE_LEDGER_SOURCE_MISMATCH",
+                "The reviewed occurrence ledger does not exactly match the scanner output for the pinned repository tree.",
+            )
 
     ids: dict[str, dict[str, Any]] = {}
     record_keys: dict[tuple[str, str], str] = {}
@@ -449,7 +462,15 @@ def main(argv: list[str] | None = None) -> int:
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
         )
         expected_commit = head_result.stdout.strip()
-        result = validate(policy, registry, root, expected_commit=expected_commit)
+        from tools.identifier_inventory_scanner import scan_repository
+        scan_result = scan_repository(root)
+        if scan_result.get("source_commit") != expected_commit:
+            raise InputError("Scanner source commit changed during validation.")
+        result = validate(
+            policy, registry, root,
+            expected_commit=expected_commit,
+            actual_occurrences=scan_result.get("unclassified_occurrences", []),
+        )
     except (InputError, OSError, subprocess.CalledProcessError) as exc:
         result = {
             "status": "BLOCKED",
