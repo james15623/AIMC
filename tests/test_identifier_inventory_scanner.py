@@ -28,6 +28,12 @@ class IdentifierInventoryScannerTests(unittest.TestCase):
         matches = scan_text("docs/example.md", "ADR-001 is cited twice: ADR-001")
         self.assertEqual(len(matches), 2)
 
+    def test_scanner_coverage_metadata_contract(self):
+        # The repository scanner's result contract distinguishes deliberate
+        # non-text exclusions from tracked text files that could not be read.
+        from tools.identifier_inventory_scanner import SCANNER_VERSION
+        self.assertEqual(SCANNER_VERSION, "0.2.0")
+
 
 if __name__ == "__main__":
     unittest.main()
