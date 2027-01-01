@@ -618,3 +618,44 @@ The recursive Git tree at the pinned snapshot is complete (`truncated: false`) a
 | CI / runtime integration | NOT IMPLEMENTED |
 
 The test-method count is source inspection only. No local test command or CI run has been performed. No global PASS has been generated. AUD-004 remains PARTIALLY_RESOLVED; no identifier allocation, migration, PR, merge or release occurred.
+
+
+## 25. AUD-004 scanner completeness enforcement update
+
+Source snapshot: current feature branch `docs/aimc-project-status-2027-01-02`; this section records the later implementation state and does not rewrite the historical snapshots in §§20–24.
+
+### 25.1 Source changes
+
+- Scanner version `0.2.0` now separates intentionally excluded file extensions from tracked paths that fail safe reading.
+- Scanner output includes `excluded_file_count`, `excluded_paths`, `scan_errors`, and `coverage_complete`.
+- Tracked paths that escape the repository root, are missing/non-regular, or cannot be read as UTF-8 are reported as scan errors rather than silently treated as ordinary exclusions.
+- Validator CLI passes the complete scanner evidence object into `validate()`.
+- Validator requires fresh scanner evidence; registry-only calls are BLOCKED.
+- Registry tracked/scanned counts are compared with actual scanner counts. Scanner coverage must reconcile as tracked = scanned + explicitly excluded, and any scan error blocks validation.
+- The previous unconditional tracked = scanned registry-only check has been replaced by scanner-bound count validation, because intentional non-text exclusions are recorded separately.
+
+### 25.2 Added negative-test coverage
+
+| Test module | Current methods by source inspection |
+|---|---:|
+| `tests/test_identifier_validator.py` | 26 |
+| `tests/test_identifier_inventory_scanner.py` | 5 |
+| **Total** | **31** |
+
+New cases cover missing scanner evidence, tracked text read errors, registry/scanner count mismatch, and explicit exclusion versus read-error accounting.
+
+### 25.3 Evidence boundary
+
+| Item | Status |
+|---|---|
+| Scanner/validator source changes | COMMITTED TO FEATURE BRANCH |
+| Negative tests | WRITTEN; NOT EXECUTED |
+| Python syntax / unit test execution | NOT VERIFIED |
+| YAML validation | NOT EXECUTED |
+| Structured authoritative registry | TEMPLATE ONLY; NOT POPULATED |
+| Global uniqueness | NOT ESTABLISHED |
+| Independent review | NOT COMPLETED |
+| CI / runtime integration | NOT IMPLEMENTED |
+| AUD-004 | PARTIALLY_RESOLVED |
+
+This update is a code change plus source-level test inventory, not test evidence. Do not mark the validator PASS, close AUD-004, enable runtime enforcement, create a PR, merge, or release on the basis of this section.
