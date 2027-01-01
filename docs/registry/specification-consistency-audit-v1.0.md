@@ -469,3 +469,22 @@ A source-level edge case was corrected: approved canonical identifiers may legit
 A regression test was added for an approved deprecated canonical record. Current test-method count by source inspection is 20 validator tests and 4 scanner tests (24 total); none has been executed.
 
 This is a source/specification refinement only. No local test execution, registry population, global uniqueness proof, independent review, CI/runtime integration, ID allocation or migration occurred. AUD-004 remains PARTIALLY_RESOLVED.
+
+
+## 20. AUD-004 follow-up — namespace lookup and occurrence integrity hardening
+
+> Validator source: `tools/identifier_validator.py`
+> Scanner source: `tools/identifier_inventory_scanner.py`
+> Implementation guide: `docs/registry/identifier-validator-implementation.md`
+
+Source review identified and corrected a namespace/entity-type lookup mismatch. Canonical namespace lookup now uses the namespace catalogue key (e.g. `API`), while entity type is checked separately (e.g. `API_ENDPOINT`). Regression coverage was added.
+
+The validator now also:
+- verifies each occurrence ledger coordinate against the actual source content;
+- performs a fresh repository scan in the CLI and compares the complete occurrence-key multiset with the reviewed ledger, rather than trusting counts alone;
+- blocks validation when tracked working-tree changes exist, so scan contents cannot silently diverge from the pinned Git HEAD;
+- adds regression coverage for API namespace/entity-type mapping, incorrect source coordinates and occurrence-ledger mismatch.
+
+Current unit-test method count by source inspection: 23 validator tests and 4 scanner tests (27 total). These are written tests, not executed results.
+
+No local test command has been executed. The authoritative registry is not populated, full semantic classification is not complete, and global uniqueness is not established. AUD-004 remains PARTIALLY_RESOLVED.
