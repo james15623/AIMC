@@ -244,7 +244,7 @@ Alternative terminal/blocked states:
 - `TARGET_UNVERIFIED`
 - `UNKNOWN_OUTCOME`
 - `MANUAL_RECONCILIATION_REQUIRED`
-- `CANCELLED_BEFORE_SEND)
+- `CANCELLED_BEFORE_SEND`
 
 Rules:
 - Reserve the task, target, and digest atomically before Send.
