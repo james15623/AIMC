@@ -71,6 +71,33 @@ class IdentifierValidatorTests(unittest.TestCase):
 
 
 
+
+    def test_api_namespace_uses_namespace_key_not_entity_type(self):
+        self.policy["domain_catalogue"] = {
+            "status": "APPROVED",
+            "allowed_domains": ["GOV"],
+        }
+        (self.root / "docs" / "source.md").write_text("API-GOV-001 test source\\n", encoding="utf-8")
+        self.registry["records"][0].update({
+            "id": "API-GOV-001",
+            "namespace": "API",
+            "entity_type": "API_ENDPOINT",
+            "owner_registry": "Future Interface / API Registry",
+            "record_key": "fixture:api-gov-001",
+        })
+        self.registry["occurrence_ledger"][0].update({
+            "token": "API-GOV-001",
+            "target_id": "API-GOV-001",
+        })
+        result = self.run_validation()
+        self.assertEqual(result["status"], "PASS")
+
+    def test_occurrence_coordinates_must_match_source_content(self):
+        self.registry["occurrence_ledger"][0]["column"] = 2
+        result = self.run_validation()
+        self.assertEqual(result["status"], "FAIL")
+        self.assertIn("OCCURRENCE_LOCATION_MISMATCH", {x["code"] for x in result["errors"]})
+
     def test_approved_historical_canonical_record_remains_valid(self):
         self.registry["records"][0]["status"] = "DEPRECATED"
         result = self.run_validation()
