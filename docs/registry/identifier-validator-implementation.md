@@ -40,7 +40,7 @@ Run discovery-only scanning:
 python tools/identifier_inventory_scanner.py --root . --output artifacts/identifier-occurrences.json
 ```
 
-The scanner output is discovery evidence only. Every match is UNCLASSIFIED and `inventory_complete` is always false. A human reviewer must classify each occurrence as a canonical definition, reference, legacy record, plan-local key, example, range, historical mention, external reference or other explicitly supported class. Unresolved occurrences block global PASS.
+The scanner output is discovery evidence only. Every match is UNCLASSIFIED and `inventory_complete` is always false. The validator refuses to assess a dirty tracked working tree, preventing a registry pinned to HEAD from being checked against uncommitted tracked content. A human reviewer must classify each occurrence as a canonical definition, reference, legacy record, plan-local key, example, range, historical mention, external reference or other explicitly supported class. Unresolved occurrences block global PASS.
 
 Prepare the structured registry by copying `docs/registry/identifier-records.template.yaml` to `docs/registry/identifier-records.yaml`, then populate it only from reviewed evidence. Do not set `inventory_complete: true` until all tracked files are accounted for, the source commit is pinned, and classification review is complete.
 
@@ -56,13 +56,13 @@ Run validation:
 python tools/identifier_validator.py --root . --output artifacts/identifier-validation-report.json
 ```
 
-The validator checks that the registry source commit matches the current Git HEAD. It returns exit code 0 for PASS, 1 for FAIL, and 2 for BLOCKED. A missing registry is intentionally BLOCKED.
+The validator requires a clean tracked working tree, checks that the registry source commit matches the current Git HEAD, runs the repository scanner, and compares every reviewed occurrence-ledger key against the actual scanner output. A count-only match is insufficient. It returns exit code 0 for PASS, 1 for FAIL, and 2 for BLOCKED. A missing registry is intentionally BLOCKED.
 
 ## 4. Registry requirements
 
 The structured registry must provide:
 - `scanner_occurrence_count` equal to the number of entries in `occurrence_ledger`;
-- `occurrence_ledger`: every scanner match exactly once, with token, source path, line, column and explicit classification;
+- `occurrence_ledger`: every scanner match exactly once, with token, source path, line, column and explicit classification; the validator compares the complete occurrence key multiset against a fresh scan and checks each coordinate against source content;
 - `source_commit`: full lowercase Git commit SHA matching the checked-out HEAD;
 - `tracked_file_count` and `scanned_file_count`: equal integer counts;
 - `inventory_complete: true`;
@@ -98,7 +98,7 @@ The tool does not create IDs, reserve IDs, migrate IDs, modify source records, m
 2. The scanner cannot distinguish a definition from a citation, code example, range endpoint or historical mention. All hits remain UNCLASSIFIED.
 3. The structured registry is not populated yet. The current repository therefore cannot receive a global PASS.
 4. Domain-qualified canonical IDs remain blocked until an approved domain catalogue is added to the normative policy; the data registry cannot approve its own domain tokens.
-5. The occurrence ledger is manually reviewed. The validator checks its internal consistency and completeness count but does not independently prove that a reviewer classified each source occurrence correctly.
+5. The occurrence ledger is manually reviewed. The validator checks exact scanner coverage, source coordinates and internal linkage, but does not independently prove that a reviewer classified each source occurrence semantically correctly.
 6. Alias resolution and migration are not implemented.
 7. No CI workflow or runtime AIMC integration is added.
 8. No local test execution has been performed in this session; test files are committed as test code, not test evidence.
