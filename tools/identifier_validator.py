@@ -242,12 +242,9 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
             issue(errors, "UNKNOWN_RECORD_KIND", f"{label} has unsupported kind {kind!r}.")
             continue
 
-        if not isinstance(catalogue, dict) or entity_type not in catalogue:
-            issue(errors, "UNKNOWN_ENTITY_TYPE", f"{identifier!r} uses unregistered entity_type {entity_type!r}.")
-            continue
         namespace = record.get("namespace")
-        if namespace not in catalogue:
-            issue(errors, "UNKNOWN_NAMESPACE", f"{identifier!r} uses unknown namespace {namespace!r}.")
+        if not isinstance(catalogue, dict) or not isinstance(namespace, str) or namespace not in catalogue:
+            issue(errors, "UNKNOWN_NAMESPACE", f"{identifier!r} uses unknown or unregistered namespace {namespace!r}.")
             continue
         if namespace in {"E2E", "WF-COMP"}:
             issue(errors, "PLAN_LOCAL_NAMESPACE_AS_CANONICAL", f"{identifier!r} must be declared under local_keys, not canonical records.")
