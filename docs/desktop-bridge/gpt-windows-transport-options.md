@@ -17,7 +17,7 @@ The transport question has two distinct layers:
 
 The current ChatGPT web session does not expose a documented local-computer control or task-submit operation. Its available Browser operations in this run are limited to listing tabs and reading tab context. It cannot write the Grok composer, activate Send, or verify a newly sent message.
 
-OpenAI documents a new ChatGPT desktop app for Windows and macOS, with Chat, Work, and Codex experiences. The desktop app is described as available on all plans, including Free; however, access to Work tools, cloud browser, and local computer access is subject to plan, rollout, and workspace permissions. The cloud browser is not included on Free or Go. Therefore, the desktop app is a **candidate to evaluate**, not evidence that this current account/session has usable local computer control.
+OpenAI's current Computer Use documentation explicitly describes graphical control of apps on supported Windows and macOS desktop-app installations. On Windows, the target app must remain visible on the active desktop and Computer Use operates in the foreground. The user must inspect Settings → Computer use to determine whether `Any App` or a narrower Chrome control is available, and grant app access explicitly. Availability depends on supported region, app version, account/workspace policy, and actual settings. This does not establish that Computer Use is enabled on the user's current Free account. Cloud Browser remains a separate cloud computer and is not a local Chrome bridge.
 
 **Recommendation:** first perform a read-only capability check in the new ChatGPT desktop app, if the user chooses to open it. Do not install or implement a Chrome adapter until the actual desktop tool set and permissions are verified. If no supported local computer-use path is exposed, retain manual handoff as the interim route. A separate relay is a later architecture decision, not a shortcut around existing phase gates.
 
@@ -34,8 +34,9 @@ Observed in this run:
 - Browser composer write: not available.
 - Browser Send activation: not available.
 - Fresh outgoing-message readback after a send: not available.
-- Local Windows computer-use tool: not exposed in the current tool set.
-- ChatGPT desktop app local-control capability: not tested in this run.
+- Local Windows computer-use tool: not exposed in this ChatGPT web session.
+- ChatGPT desktop app local-control capability: not tested on the user's Windows machine.
+- Official Computer Use documentation: Windows support is documented; actual account/app availability remains UNKNOWN until checked locally.
 
 The absence of a tool in this run is a host capability limitation, not proof that no other ChatGPT product surface can ever provide it.
 
@@ -45,10 +46,11 @@ A fresh read-only inspection of the open Chrome tab showed:
 
 - The active page is a Grok conversation titled **“AIMC Desktop Bridge Phase 1 Mock 審查”**.
 - The page's navigation includes a separate **Grok Bot** entry, but the inspected conversation itself is displayed under the ordinary Chats area.
-- The current page therefore proves access to a Grok conversation, **not** that the selected target is a specific persistent Grok Bot.
+- The user has explicitly confirmed that **this exact conversation is the intended AIMC review target**. The target-selection ambiguity is therefore closed at the user-intent level.
 - The page includes an existing review history and composer, but no new message was sent.
+- The read-only page inspection displayed the conversation under the ordinary Chats area. This UI observation does not override the user's explicit selection; it only means we should not make unsupported claims about the underlying Bot implementation.
 
-Before any future send, verify the exact Bot identity, target surface, account context, and conversation from fresh UI state. Do not infer Bot identity from a chat title or from the presence of a Grok Bot navigation item.
+Before any future send, verify the current account, exact conversation/thread, and origin from fresh UI state. The conversation title is a useful human-readable label, but delivery verification must bind to the actual selected thread.
 
 ## 3. Transport options
 
@@ -95,11 +97,7 @@ A desktop app menu or product label alone is not proof that a particular operati
 
 ### T1 — Target identity verification
 
-Independently establish whether the user intends:
-- a persistent Grok Bot and its exact Bot identity; or
-- an ordinary Grok chat conversation.
-
-Record the actual web surface, target identity, and conversation using fresh visible evidence. Keep this read-only.
+The user has confirmed the exact intended target conversation: **“AIMC Desktop Bridge Phase 1 Mock 審查”**. Do not ask the user to choose between this thread and another Bot/chat. Before a future send, perform a fresh read-only check of the account, origin, and selected thread so the automation cannot silently switch to a different conversation.
 
 ### T2 — Select transport
 
@@ -145,7 +143,7 @@ Any future design must preserve these invariants:
 
 ## 8. Current decision and status
 
-**Decision:** investigate ChatGPT desktop local Computer Use first, in read-only mode only. Do not assume the feature is enabled simply because the desktop app is available. If the required operations are not exposed, keep the manual handoff fallback and defer a custom relay to a separate review.
+**Decision:** the Grok target is user-confirmed. Investigate ChatGPT desktop Computer Use first, in read-only mode only. On the user's Windows machine, check Settings → Computer use for `Any App` and/or a Chrome-specific control, and verify the app permission state. Do not enable broad permissions or start a live send during discovery. If the control is unavailable, retain manual handoff and defer a custom relay to a separate review.
 
 | Item | Status |
 |---|---|
@@ -154,8 +152,9 @@ Any future design must preserve these invariants:
 | New ChatGPT desktop app | Product documented; not tested on this machine |
 | Desktop local Computer Use on this account | UNKNOWN / NOT VERIFIED |
 | Cloud Browser on current Free plan | NOT AVAILABLE per current Help Center |
-| Exact Grok Bot identity for inspected conversation | NOT VERIFIED |
-| Ordinary Grok conversation visible | VERIFIED |
+| Intended AIMC review conversation | USER-CONFIRMED |
+| Fresh account/origin/thread binding before any send | REQUIRED |
+| Underlying Grok Bot implementation identity | Not required to resolve user intent; do not infer from UI label |
 | GPT-to-Windows transport | OPEN |
 | Chrome extension / Native Messaging implementation | NOT APPROVED / NOT STARTED |
 | Live Grok send | NOT SENT |
@@ -167,9 +166,11 @@ This record is documentation-only. It does not authorize software installation, 
 ## 9. Sources
 
 - OpenAI, “ChatGPT is now a partner for your most ambitious work”: https://openai.com/index/chatgpt-for-your-most-ambitious-work/
+- OpenAI Help Center, “Computer Use”: https://learn.chatgpt.com/docs/computer-use
 - OpenAI Help Center, “Agentic tools in ChatGPT”: https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt
 - OpenAI Help Center, “Using cloud browser in ChatGPT”: https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt
 - OpenAI Help Center, “Using the built-in browser in the ChatGPT desktop app”: https://help.openai.com/en/articles/20001277-using-the-built-in-browser-in-the-chatgpt-desktop-app
+- OpenAI Help Center, “Moving to the new ChatGPT desktop app”: https://help.openai.com/en/articles/20001276-moving-to-the-new-chatgpt-desktop-app
 - Chrome for Developers, “Native messaging”: https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging
 - Chrome for Developers, “Stay secure”: https://developer.chrome.com/docs/extensions/develop/security-privacy/stay-secure
 - Chromium, “Extensions Security FAQ”: https://chromium.googlesource.com/chromium/src/+/HEAD/extensions/docs/security_faq.md
