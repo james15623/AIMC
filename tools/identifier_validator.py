@@ -462,6 +462,13 @@ def main(argv: list[str] | None = None) -> int:
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
         )
         expected_commit = head_result.stdout.strip()
+        status_result = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=no"],
+            cwd=root, check=True, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE, text=True,
+        )
+        if status_result.stdout.strip():
+            raise InputError("Tracked working tree is dirty; commit or discard tracked changes before validation.")
         from tools.identifier_inventory_scanner import scan_repository
         scan_result = scan_repository(root)
         if scan_result.get("source_commit") != expected_commit:
