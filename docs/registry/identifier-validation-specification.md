@@ -1,4 +1,4 @@
-# AIMC Identifier Validation Specification v0.4
+# AIMC Identifier Validation Specification v0.5
 
 > Status: DRAFT — VALIDATION DESIGN; APPROVED NAMESPACE POLICY BINDING  
 > Source snapshot reviewed: `d1fc3902b09f9ea6daa210235861552ba8fb723d`  
@@ -344,3 +344,14 @@ No local test command has been executed in this session. Tests are written but N
 The implementation accepts a canonical record only when its lifecycle state demonstrates an accepted allocation history: `ACCEPTED`, `DEPRECATED`, `RETIRED` or `HISTORICAL`. Each such record must retain original `APPROVED` allocation evidence, including approval reference and scope.
 
 `DRAFT`, `PROPOSED` and `UNRESOLVED` canonical entries do not count as allocated canonical records and block global PASS if presented as canonical definitions. Legacy test records retain their separate compatibility handling. This distinction preserves historical canonical IDs without treating an unapproved proposal as an allocation.
+
+
+## 19. Exact occurrence evidence and clean-tree validation
+
+The validator now requires a clean tracked working tree before CLI validation. It pins the checked-out Git HEAD, runs the discovery scanner against that repository state, and compares the complete multiset of `(token, source_path, line, column)` keys against the reviewed occurrence ledger. Matching only the total occurrence count is insufficient.
+
+Each ledger coordinate is also checked against the source file content. Missing, duplicated, extra, altered or incorrectly positioned occurrence entries block or fail validation. This strengthens evidence that the ledger accounts for the scanner output; it does not replace human semantic review of each classification.
+
+The canonical namespace lookup uses the namespace key (for example, `API`) and validates the corresponding entity type separately (for example, `API_ENDPOINT`). This avoids confusing a namespace with its entity type.
+
+No test execution or global uniqueness proof is implied by this specification update.
