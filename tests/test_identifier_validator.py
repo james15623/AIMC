@@ -9,6 +9,7 @@ from pathlib import Path
 import yaml
 
 from tools.identifier_validator import validate
+from tools.identifier_inventory_scanner import TEXT_SUFFIXES, scan_text
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,8 +27,8 @@ class IdentifierValidatorTests(unittest.TestCase):
         self.registry = {
             "source_commit": "a" * 40,
             "inventory_complete": True,
-            "tracked_file_count": 1,
-            "scanned_file_count": 1,
+            "tracked_file_count": 2,
+            "scanned_file_count": 2,
             "classification_review": "COMPLETE",
             "approved_domains": [],
             "records": [{
@@ -63,7 +64,17 @@ class IdentifierValidatorTests(unittest.TestCase):
         self.temp.cleanup()
 
     def run_validation(self):
-        return validate(self.policy, self.registry, self.root)
+        actual_occurrences = []
+        scanned_files = 0
+        for path in sorted(self.root.rglob("*")):
+            if path.is_file() and path.suffix.lower() in TEXT_SUFFIXES:
+                scanned_files += 1
+                relative = path.relative_to(self.root).as_posix()
+                actual_occurrences.extend(scan_text(relative, path.read_text(encoding="utf-8")))
+        self.registry["tracked_file_count"] = scanned_files
+        self.registry["scanned_file_count"] = scanned_files
+        self.registry["scanner_occurrence_count"] = len(actual_occurrences)
+        return validate(self.policy, self.registry, self.root, actual_occurrences=actual_occurrences)
 
     def test_complete_valid_registry_passes(self):
         result = self.run_validation()
@@ -169,6 +180,7 @@ class IdentifierValidatorTests(unittest.TestCase):
         self.assertIn("POLICY_DECISION_UNAPPROVED", {x["code"] for x in result["blockers"]})
 
     def test_unapproved_domain_is_blocked(self):
+        (self.root / "docs" / "source.md").write_text("API-GOV-001 test source\\n", encoding="utf-8")
         record = self.registry["records"][0]
         record.update({
             "id": "API-GOV-001",
@@ -197,6 +209,7 @@ class IdentifierValidatorTests(unittest.TestCase):
         self.assertIn("DUPLICATE_LOCAL_KEY", {x["code"] for x in result["errors"]})
 
     def test_legacy_test_identifier_requires_legacy_type_and_source(self):
+        (self.root / "docs" / "test-matrix.md").write_text("API-001 legacy test source\\n", encoding="utf-8")
         self.registry["records"] = [{
             "id": "API-001",
             "kind": "legacy_test",
@@ -240,6 +253,7 @@ class IdentifierValidatorTests(unittest.TestCase):
 
     def test_registry_cannot_self_approve_domain(self):
         self.registry["approved_domains"] = ["GOV"]
+        (self.root / "docs" / "source.md").write_text("API-GOV-001 test source\\n", encoding="utf-8")
         self.registry["records"][0].update({
             "id": "API-GOV-001",
             "namespace": "API",
