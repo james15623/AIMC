@@ -67,7 +67,27 @@ Consequently, none of the following was executed:
 
 No test result, YAML validation result, or global PASS is claimed.
 
-## 6. Required next actions
+## 6.1 Additional fail-closed coverage finding
+
+Static source tracing identified a validation gap that should be fixed before any global PASS is considered:
+
+- `scan_repository()` returns `tracked_file_count`, `scanned_file_count`, `skipped_paths`, and `inventory_complete`.
+- The validator CLI passes only `unclassified_occurrences` from that result into `validate()`.
+- The CLI does not reject a non-empty `skipped_paths`, does not compare the scanner's tracked/scanned counts with the structured registry's counts, and does not enforce the scanner's discovery-only completeness flag.
+- `validate()` checks that the registry's own tracked/scanned counts are equal, but those values are not bound to the scanner's actual counts.
+
+Consequently, if a tracked text file with no identifier-shaped tokens is skipped (for example, because it cannot be decoded as UTF-8), the actual occurrence list may still match the reviewed ledger. A registry could independently claim equal tracked/scanned counts, and the CLI does not currently cross-check those claims against the scanner metadata. This is a potential false-completeness path.
+
+**Required remediation before global PASS:**
+1. Pass scanner metadata into validation or perform a strict CLI preflight.
+2. Block when `skipped_paths` is non-empty, unless each exclusion is explicitly governed by an approved, auditable policy.
+3. Compare registry file counts against the scanner's actual counts; do not trust registry-supplied counts alone.
+4. Add a negative test where a tracked file is skipped but contributes no identifier occurrence; expected result: BLOCKED.
+5. Keep global PASS disabled until the remediation and tests have been executed and independently reviewed.
+
+This is a source-level finding, not a demonstrated exploit or a runtime test result. No code was changed in response during this review.
+
+## 7. Required next actions
 
 1. In a local checkout of this exact branch, record the checked-out commit SHA and Python version.
 2. Install the dependency in an isolated environment and record the exact PyYAML version.
@@ -77,7 +97,7 @@ No test result, YAML validation result, or global PASS is claimed.
 6. Reconcile stale test-method counts in the master traceability/registry documents through a scoped registry update.
 7. Obtain independent review before closing AUD-004 or changing any release disposition.
 
-## 7. Final disposition
+## 8. Final disposition
 
 - Source files inspected: YES.
 - Test methods inventoried: 27.
