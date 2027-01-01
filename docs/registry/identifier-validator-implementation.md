@@ -16,7 +16,7 @@ Provide an independently runnable, fail-closed first implementation for AIMC nam
 
 | Component | Responsibility | Current boundary |
 |---|---|---|
-| Identifier Inventory Scanner | Enumerate identifier-shaped occurrences in tracked text files | Emits every match as UNCLASSIFIED; never infers record definitions |
+| Identifier Inventory Scanner | Enumerate identifier-shaped occurrences in tracked text files | Emits every match as UNCLASSIFIED; separates policy-defined non-text exclusions from scan errors; reports coverage metadata |
 | Structured Registry | Holds reviewed canonical records, legacy records, references and plan-local keys | Template only; authoritative complete registry not yet populated |
 | Policy Loader | Loads the approved versioned YAML manifest | Rejects missing, invalid or unapproved policy |
 | Namespace Validator | Checks syntax, entity type, owner, lifecycle and approved domain | Domain-qualified IDs remain blocked until a policy-owned domain catalogue exists |
@@ -56,7 +56,7 @@ Run validation:
 python tools/identifier_validator.py --root . --output artifacts/identifier-validation-report.json
 ```
 
-The validator requires a clean tracked working tree, checks that the registry source commit matches the current Git HEAD, runs the repository scanner, and compares every reviewed occurrence-ledger key against the actual scanner output. A count-only match is insufficient. It returns exit code 0 for PASS, 1 for FAIL, and 2 for BLOCKED. A missing registry is intentionally BLOCKED.
+The validator requires a clean tracked working tree, checks that the registry source commit matches the current Git HEAD, runs the repository scanner, and compares every reviewed occurrence-ledger key against the actual scanner output. It also binds registry file counts to scanner counts, requires tracked = scanned + explicitly excluded, and blocks on any tracked path that could not be safely read. A count-only match is insufficient. It returns exit code 0 for PASS, 1 for FAIL, and 2 for BLOCKED. A missing registry is intentionally BLOCKED.
 
 ## 4. Registry requirements
 
@@ -94,14 +94,14 @@ The tool does not create IDs, reserve IDs, migrate IDs, modify source records, m
 
 ## 6. Known limitations
 
-1. The scanner detects identifier-shaped text only in its configured text extensions. It does not inspect binary files.
+1. The scanner detects identifier-shaped text only in its configured text extensions. Unsupported extensions are explicitly recorded as exclusions; they are not silently treated as scanned. Binary contents are not inspected.
 2. The scanner cannot distinguish a definition from a citation, code example, range endpoint or historical mention. All hits remain UNCLASSIFIED.
 3. The structured registry is not populated yet. The current repository therefore cannot receive a global PASS.
 4. Domain-qualified canonical IDs remain blocked until an approved domain catalogue is added to the normative policy; the data registry cannot approve its own domain tokens.
 5. The occurrence ledger is manually reviewed. The validator checks exact scanner coverage, source coordinates and internal linkage, but does not independently prove that a reviewer classified each source occurrence semantically correctly.
 6. Alias resolution and migration are not implemented.
 7. No CI workflow or runtime AIMC integration is added.
-8. No local test execution has been performed in this session; test files are committed as test code, not test evidence.
+8. Scanner coverage enforcement was strengthened in v0.2.0, but the updated tests have not yet been executed in a controlled local checkout.
 
 ## 7. Test plan
 
