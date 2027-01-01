@@ -65,16 +65,33 @@ class IdentifierValidatorTests(unittest.TestCase):
 
     def run_validation(self):
         actual_occurrences = []
-        scanned_files = 0
-        for path in sorted(self.root.rglob("*")):
-            if path.is_file() and path.suffix.lower() in TEXT_SUFFIXES:
-                scanned_files += 1
-                relative = path.relative_to(self.root).as_posix()
-                actual_occurrences.extend(scan_text(relative, path.read_text(encoding="utf-8")))
-        self.registry["tracked_file_count"] = scanned_files
-        self.registry["scanned_file_count"] = scanned_files
+        tracked_paths = [path for path in sorted(self.root.rglob("*")) if path.is_file()]
+        scanned_paths = [path for path in tracked_paths if path.suffix.lower() in TEXT_SUFFIXES]
+        excluded_paths = [
+            {"path": path.relative_to(self.root).as_posix(), "reason": "outside test scanner allowlist"}
+            for path in tracked_paths if path.suffix.lower() not in TEXT_SUFFIXES
+        ]
+        for path in scanned_paths:
+            relative = path.relative_to(self.root).as_posix()
+            actual_occurrences.extend(scan_text(relative, path.read_text(encoding="utf-8")))
+        self.registry["tracked_file_count"] = len(tracked_paths)
+        self.registry["scanned_file_count"] = len(scanned_paths)
         self.registry["scanner_occurrence_count"] = len(actual_occurrences)
-        return validate(self.policy, self.registry, self.root, actual_occurrences=actual_occurrences)
+        actual_scan = {
+            "status": "DISCOVERY_ONLY_NOT_VALIDATED",
+            "source_commit": self.registry["source_commit"],
+            "tracked_file_count": len(tracked_paths),
+            "scanned_file_count": len(scanned_paths),
+            "excluded_file_count": len(excluded_paths),
+            "excluded_paths": excluded_paths,
+            "scan_errors": [],
+            "coverage_complete": True,
+        }
+        return validate(
+            self.policy, self.registry, self.root,
+            actual_occurrences=actual_occurrences,
+            actual_scan=actual_scan,
+        )
 
     def test_complete_valid_registry_passes(self):
         result = self.run_validation()
@@ -169,7 +186,21 @@ class IdentifierValidatorTests(unittest.TestCase):
 
 
     def test_registry_commit_must_match_checked_out_head(self):
-        result = validate(self.policy, self.registry, self.root, expected_commit="b" * 40)
+        result = validate(
+            self.policy, self.registry, self.root,
+            expected_commit="b" * 40,
+            actual_occurrences=scan_text("docs/source.md", "MOD-999 test source\n"),
+            actual_scan={
+                "status": "DISCOVERY_ONLY_NOT_VALIDATED",
+                "source_commit": self.registry["source_commit"],
+                "tracked_file_count": 2,
+                "scanned_file_count": 2,
+                "excluded_file_count": 0,
+                "excluded_paths": [],
+                "scan_errors": [],
+                "coverage_complete": True,
+            },
+        )
         self.assertEqual(result["status"], "BLOCKED")
         self.assertIn("SOURCE_COMMIT_MISMATCH", {x["code"] for x in result["blockers"]})
 
@@ -308,6 +339,12 @@ class IdentifierValidatorTests(unittest.TestCase):
         result = self.run_validation()
         self.assertEqual(result["status"], "BLOCKED")
         self.assertIn("UNCLASSIFIED_OCCURRENCES", {x["code"] for x in result["blockers"]})
+
+
+    def test_direct_validation_without_fresh_scanner_evidence_is_blocked(self):
+        result = validate(self.policy, self.registry, self.root)
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIn("SCANNER_EVIDENCE_MISSING", {x["code"] for x in result["blockers"]})
 
     def test_scanner_read_error_blocks_global_pass(self):
         actual_occurrences = scan_text("docs/source.md", "MOD-999 test source\n")
