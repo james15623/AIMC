@@ -40,7 +40,7 @@ Run discovery-only scanning:
 python tools/identifier_inventory_scanner.py --root . --output artifacts/identifier-occurrences.json
 ```
 
-The scanner output is discovery evidence only. Every match is UNCLASSIFIED and `inventory_complete` is always false. The validator refuses to assess a dirty tracked working tree, preventing a registry pinned to HEAD from being checked against uncommitted tracked content. A human reviewer must classify each occurrence as a canonical definition, reference, legacy record, plan-local key, example, range, historical mention, external reference or other explicitly supported class. Unresolved occurrences block global PASS.
+The scanner output is discovery evidence only. Every match is UNCLASSIFIED and `inventory_complete` is always false. Unsupported file types are explicitly excluded; tracked text files that cannot be read produce scan errors and block validation. The validator refuses to assess a dirty tracked working tree, preventing a registry pinned to HEAD from being checked against uncommitted tracked content. A human reviewer must classify each occurrence as a canonical definition, reference, legacy record, plan-local key, example, range, historical mention, external reference or other explicitly supported class. Unresolved occurrences block global PASS.
 
 Prepare the structured registry by copying `docs/registry/identifier-records.template.yaml` to `docs/registry/identifier-records.yaml`, then populate it only from reviewed evidence. Do not set `inventory_complete: true` until all tracked files are accounted for, the source commit is pinned, and classification review is complete.
 
@@ -56,7 +56,7 @@ Run validation:
 python tools/identifier_validator.py --root . --output artifacts/identifier-validation-report.json
 ```
 
-The validator requires a clean tracked working tree, checks that the registry source commit matches the current Git HEAD, runs the repository scanner, and compares every reviewed occurrence-ledger key against the actual scanner output. It also binds registry file counts to scanner counts, requires tracked = scanned + explicitly excluded, and blocks on any tracked path that could not be safely read. A count-only match is insufficient. It returns exit code 0 for PASS, 1 for FAIL, and 2 for BLOCKED. A missing registry is intentionally BLOCKED.
+The validator requires a clean tracked working tree and fresh scanner metadata; direct registry-only validation is BLOCKED. It checks that the registry source commit matches the current Git HEAD, runs the repository scanner, and compares every reviewed occurrence-ledger key against the actual scanner output. It also binds registry file counts to scanner counts, requires tracked = scanned + explicitly excluded, and blocks on any tracked path that could not be safely read. A count-only match is insufficient. It returns exit code 0 for PASS, 1 for FAIL, and 2 for BLOCKED. A missing registry is intentionally BLOCKED.
 
 ## 4. Registry requirements
 
@@ -64,7 +64,7 @@ The structured registry must provide:
 - `scanner_occurrence_count` equal to the number of entries in `occurrence_ledger`;
 - `occurrence_ledger`: every scanner match exactly once, with token, source path, line, column and explicit classification; the validator compares the complete occurrence key multiset against a fresh scan and checks each coordinate against source content;
 - `source_commit`: full lowercase Git commit SHA matching the checked-out HEAD;
-- `tracked_file_count` and `scanned_file_count`: equal integer counts;
+- `tracked_file_count` and `scanned_file_count`: exact integer counts matching fresh scanner metadata; tracked count must equal scanned count plus explicitly excluded paths;
 - `inventory_complete: true`;
 - `classification_review: COMPLETE`;
 - `records`: explicit canonical or legacy definitions with owner, record key, lifecycle and source path;
