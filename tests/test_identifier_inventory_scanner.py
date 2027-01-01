@@ -1,7 +1,7 @@
 """Tests for discovery-only identifier occurrence scanning."""
 import unittest
 
-from tools.identifier_inventory_scanner import scan_text
+from tools.identifier_inventory_scanner import scan_text, scan_repository
 
 
 class IdentifierInventoryScannerTests(unittest.TestCase):
@@ -28,11 +28,25 @@ class IdentifierInventoryScannerTests(unittest.TestCase):
         matches = scan_text("docs/example.md", "ADR-001 is cited twice: ADR-001")
         self.assertEqual(len(matches), 2)
 
-    def test_scanner_coverage_metadata_contract(self):
-        # The repository scanner's result contract distinguishes deliberate
-        # non-text exclusions from tracked text files that could not be read.
-        from tools.identifier_inventory_scanner import SCANNER_VERSION
-        self.assertEqual(SCANNER_VERSION, "0.2.0")
+    def test_scanner_coverage_metadata_distinguishes_exclusions_and_errors(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "readable.md").write_text("ADR-001\n", encoding="utf-8")
+            (root / "binary.bin").write_bytes(b"\\x00\\x01")
+            (root / "invalid.md").write_bytes(b"\\xff\\xfe")
+            with patch("tools.identifier_inventory_scanner.tracked_paths", return_value=[
+                "readable.md", "binary.bin", "invalid.md"
+            ]), patch("tools.identifier_inventory_scanner.subprocess.run") as run:
+                run.return_value.stdout = "a" * 40
+                result = scan_repository(root)
+
+        self.assertEqual(result["tracked_file_count"], 3)
+        self.assertEqual(result["scanned_file_count"], 1)
+        self.assertEqual(result["excluded_file_count"], 1)
+        self.assertEqual([item["path"] for item in result["excluded_paths"]], ["binary.bin"])
+        self.assertEqual([item["path"] for item in result["scan_errors"]], ["invalid.md"])
+        self.assertFalse(result["coverage_complete"])
+        self.assertEqual(result["occurrence_count"], 1)
 
 
 if __name__ == "__main__":
