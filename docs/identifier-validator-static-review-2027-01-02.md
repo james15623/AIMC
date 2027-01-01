@@ -80,11 +80,11 @@ Static source tracing identified a validation gap that should be fixed before an
 Consequently, if a tracked text file with no identifier-shaped tokens is skipped (for example, because it cannot be decoded as UTF-8), the actual occurrence list may still match the reviewed ledger. A registry could independently claim equal tracked/scanned counts, and the CLI does not currently cross-check those claims against the scanner metadata. This is a potential false-completeness path.
 
 **Required remediation before global PASS:**
-1. Pass scanner metadata into validation or perform a strict CLI preflight.
-2. Block when `skipped_paths` is non-empty, unless each exclusion is explicitly governed by an approved, auditable policy.
-3. Compare registry file counts against the scanner's actual counts; do not trust registry-supplied counts alone.
-4. Add a negative test where a tracked file is skipped but contributes no identifier occurrence; expected result: BLOCKED.
-5. Keep global PASS disabled until the remediation and tests have been executed and independently reviewed.
+1. Pass scanner metadata into validation or perform a strict CLI preflight. — COMMITTED.
+2. Distinguish intentional extension exclusions from read failures; block on every read failure. — COMMITTED.
+3. Compare registry file counts against actual scanner counts. — COMMITTED.
+4. Add negative tests for unreadable tracked files, registry count mismatch, and missing scanner evidence. — COMMITTED.
+5. Execute the tests and obtain independent review before treating the remediation as verified. — PENDING.
 
 This was a source-level finding, not a demonstrated exploit. A remediation has now been committed on this feature branch: scanner v0.2.0 separates intentional extension exclusions from read errors; the validator binds registry counts to scanner counts, requires reconciled coverage, blocks on scan errors, and refuses registry-only validation without fresh scanner evidence. Negative tests were added for unreadable tracked files, count mismatch, missing scanner evidence, and exclusion/error accounting. These changes are committed but remain NOT EXECUTED; they are not yet verified fixes.
 
@@ -101,7 +101,7 @@ This was a source-level finding, not a demonstrated exploit. A remediation has n
 ## 8. Final disposition
 
 - Source files inspected: YES.
-- Test methods inventoried: 27.
+- Test methods inventoried after remediation additions: 31 (26 validator + 5 scanner).
 - Unit tests executed: NO.
 - YAML syntax/schema validation executed: NO.
 - Global uniqueness established: NO.
