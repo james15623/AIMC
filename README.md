@@ -68,6 +68,7 @@ See [Desktop Bridge phase status](docs/desktop-bridge/phase-status.md), [model g
 | `docs/security-and-release.md` | Security controls and release gates |
 | `docs/model-governance.md` | Canonical collaboration roles, Muse boundaries, and L1/L2/L3 verification tiers |
 | `docs/config-consistency-review.md` | Static cross-file version, policy, budget, and readiness review |
+| `docs/free-only-enforcement-design.md` | Proposed runtime guard enforcing the current FREE-ONLY operating directive |
 | `docs/execution-policy.md` | Current FREE-ONLY operating directive and cost/approval boundaries |
 | `docs/test-matrix.md` | Test scenarios and acceptance evidence requirements |
 | `docs/registry/` | Specification registry, traceability, identifier governance, and security mapping |
