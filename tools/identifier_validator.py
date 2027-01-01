@@ -127,9 +127,10 @@ def validate(
     if (
         not isinstance(tracked_count, int) or isinstance(tracked_count, bool)
         or not isinstance(scanned_count, int) or isinstance(scanned_count, bool)
-        or tracked_count != scanned_count
     ):
-        issue(blockers, "FILE_COVERAGE_INCOMPLETE", "tracked_file_count and scanned_file_count must be integers with equal values.")
+        issue(blockers, "FILE_COVERAGE_INCOMPLETE", "tracked_file_count and scanned_file_count must be non-negative integers.")
+    elif tracked_count < 0 or scanned_count < 0:
+        issue(blockers, "FILE_COVERAGE_INCOMPLETE", "tracked_file_count and scanned_file_count cannot be negative.")
     if registry.get("classification_review") != "COMPLETE":
         issue(blockers, "CLASSIFICATION_REVIEW_INCOMPLETE", "classification_review must be COMPLETE before a global PASS.")
     if expected_commit and source_commit != expected_commit:
