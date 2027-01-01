@@ -1,5 +1,8 @@
 """Tests for discovery-only identifier occurrence scanning."""
 import unittest
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
 
 from tools.identifier_inventory_scanner import scan_text, scan_repository
 
