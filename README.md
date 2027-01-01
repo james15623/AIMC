@@ -54,7 +54,7 @@ The repository contains architecture, security/release, policy, budget, model-ro
 - **Phase 2 — Controlled Desktop Integration:** not yet approved.
 - **Phase 3 — Remote Connectivity:** not yet approved.
 
-See [Desktop Bridge phase status](docs/desktop-bridge/phase-status.md), [model governance](docs/model-governance.md), and [execution and cost policy](docs/execution-policy.md).
+See [Desktop Bridge phase status](docs/desktop-bridge/phase-status.md), [model governance](docs/model-governance.md), [execution and cost policy](docs/execution-policy.md), and [configuration consistency review](docs/config-consistency-review.md).
 
 ## Repository map
 
@@ -67,6 +67,7 @@ See [Desktop Bridge phase status](docs/desktop-bridge/phase-status.md), [model g
 | `docs/architecture.md` | Architecture and state-machine requirements |
 | `docs/security-and-release.md` | Security controls and release gates |
 | `docs/model-governance.md` | Canonical collaboration roles, Muse boundaries, and L1/L2/L3 verification tiers |
+| `docs/config-consistency-review.md` | Static cross-file version, policy, budget, and readiness review |
 | `docs/execution-policy.md` | Current FREE-ONLY operating directive and cost/approval boundaries |
 | `docs/test-matrix.md` | Test scenarios and acceptance evidence requirements |
 | `docs/registry/` | Specification registry, traceability, identifier governance, and security mapping |
