@@ -135,7 +135,9 @@ def validate(
     if expected_commit and source_commit != expected_commit:
         issue(blockers, "SOURCE_COMMIT_MISMATCH", "Registry source_commit does not match the checked-out Git HEAD.")
 
-    if actual_scan is not None:
+    if actual_scan is None:
+        issue(blockers, "SCANNER_EVIDENCE_MISSING", "A fresh scanner evidence object is required; direct registry-only validation is not permitted.")
+    else:
         if not isinstance(actual_scan, dict):
             issue(blockers, "SCANNER_METADATA_INVALID", "Scanner metadata must be a mapping.")
         else:
