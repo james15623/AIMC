@@ -165,8 +165,8 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
         def occurrence_key(item: dict[str, Any]) -> tuple[Any, Any, Any, Any]:
             return (item.get("token"), item.get("source_path"), item.get("line"), item.get("column"))
 
-        expected_keys = sorted(occurrence_key(item) for item in actual_occurrences if isinstance(item, dict))
-        ledger_keys = sorted(occurrence_key(item) for item in occurrence_ledger if isinstance(item, dict))
+        expected_keys = sorted((occurrence_key(item) for item in actual_occurrences if isinstance(item, dict)), key=repr)
+        ledger_keys = sorted((occurrence_key(item) for item in occurrence_ledger if isinstance(item, dict)), key=repr)
         if expected_keys != ledger_keys:
             issue(
                 blockers,
