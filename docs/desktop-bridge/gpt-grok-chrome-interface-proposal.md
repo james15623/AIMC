@@ -330,7 +330,7 @@ All tests above are **NOT RUN**. They are proposed test cases, not evidence of i
 
 These items must be closed before an implementation proposal can be approved:
 
-1. **GPT-to-Windows transport:** confirm a supported ChatGPT Work/computer-use path or define a separately reviewed AIMC task relay. A cloud ChatGPT page cannot be assumed to access Windows localhost.
+1. **GPT-to-Windows transport:** use [the transport options decision record](gpt-windows-transport-options.md) as the current comparison. First perform a read-only capability discovery in the ChatGPT desktop app, if available; do not assume local Computer Use is enabled. Cloud Browser is a separate cloud computer and is not a local Chrome/localhost bridge. If no supported local-control path is exposed, retain manual handoff or propose a separately reviewed AIMC relay.
 2. **Exact Grok Bot surface:** confirm the actual origin, account context, Bot identity, and conversation model from fresh user-visible evidence.
 3. **Extension publisher and update trust:** define source ownership, signing/publishing, version pinning, update review, and rollback.
 4. **Native host authentication:** define how the host rejects non-extension local callers; `allowed_origins` alone is insufficient.
