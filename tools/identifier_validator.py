@@ -347,8 +347,28 @@ def validate(policy: Any, registry: Any, root: Path, expected_commit: str | None
         if classification not in allowed_classifications:
             issue(blockers, "OCCURRENCE_CLASSIFICATION_INVALID", f"{label} has unsupported classification {classification!r}.")
             continue
-        if not _safe_source(root, source_path):
+        occurrence_source = _safe_source(root, source_path)
+        if occurrence_source is None:
             issue(errors, "OCCURRENCE_SOURCE_INVALID", f"{label} source path is missing or outside repository root.")
+        else:
+            try:
+                source_lines = occurrence_source.read_text(encoding="utf-8").splitlines()
+                if line > len(source_lines):
+                    issue(errors, "OCCURRENCE_LOCATION_MISMATCH", f"{label} line does not exist in {source_path!r}.")
+                else:
+                    source_line = source_lines[line - 1]
+                    start = column - 1
+                    end = start + len(token)
+                    before = source_line[start - 1] if start > 0 and start <= len(source_line) else ""
+                    after = source_line[end] if end < len(source_line) else ""
+                    if (
+                        start < 0 or source_line[start:end] != token
+                        or (before and before.isalnum())
+                        or (after and after.isalnum())
+                    ):
+                        issue(errors, "OCCURRENCE_LOCATION_MISMATCH", f"{label} token and column do not match source content.")
+            except (OSError, UnicodeError):
+                issue(errors, "OCCURRENCE_SOURCE_UNREADABLE", f"{label} source file cannot be read as UTF-8.")
         if classification == "UNCLASSIFIED":
             issue(blockers, "UNCLASSIFIED_OCCURRENCE", f"{token!r} at {source_path}:{line}:{column} is unclassified.")
         elif classification == "ALIAS_DEFINITION":
