@@ -292,10 +292,16 @@ class IdentifierValidatorTests(unittest.TestCase):
         self.assertIn("PLAN_LOCAL_NAMESPACE_AS_CANONICAL", {x["code"] for x in result["errors"]})
 
     def test_occurrence_count_mismatch_is_blocked(self):
-        self.registry["scanner_occurrence_count"] = 2
+        self.registry["occurrence_ledger"].append(copy.deepcopy(self.registry["occurrence_ledger"][0]))
         result = self.run_validation()
         self.assertEqual(result["status"], "BLOCKED")
         self.assertIn("OCCURRENCE_COVERAGE_MISMATCH", {x["code"] for x in result["blockers"]})
+
+    def test_occurrence_ledger_must_match_actual_scanner_output(self):
+        self.registry["occurrence_ledger"][0]["token"] = "MOD-998"
+        result = self.run_validation()
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIn("OCCURRENCE_LEDGER_SOURCE_MISMATCH", {x["code"] for x in result["blockers"]})
 
     def test_unclassified_occurrences_block_global_pass(self):
         self.registry["unclassified_occurrences"] = [{"token": "ADR-001", "source_path": "docs/source.md"}]
