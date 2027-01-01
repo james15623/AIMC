@@ -35,8 +35,8 @@ class IdentifierInventoryScannerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / "readable.md").write_text("ADR-001\n", encoding="utf-8")
-            (root / "binary.bin").write_bytes(b"\\x00\\x01")
-            (root / "invalid.md").write_bytes(b"\\xff\\xfe")
+            (root / "binary.bin").write_bytes(bytes([0, 1]))
+            (root / "invalid.md").write_bytes(bytes([255, 254]))
             with patch("tools.identifier_inventory_scanner.tracked_paths", return_value=[
                 "readable.md", "binary.bin", "invalid.md"
             ]), patch("tools.identifier_inventory_scanner.subprocess.run") as run:
