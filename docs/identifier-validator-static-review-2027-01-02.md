@@ -108,3 +108,10 @@ This was a source-level finding, not a demonstrated exploit. A remediation has n
 - AUD-004 closed: NO; remains PARTIALLY_RESOLVED.
 - Runtime/CI integration: NOT IMPLEMENTED.
 - Merge/release: NOT AUTHORIZED.
+
+
+## 9. Post-remediation source snapshot
+
+The latest inspected test sources contain 31 methods: 26 validator and 5 scanner. The remediation source files now report Scanner version `0.2.0`; the validator requires scanner evidence, reconciles actual tracked/scanned/excluded counts, and blocks on scanner read errors. The new tests include a temporary tracked-tree fixture with a valid text file, an intentionally excluded extension, and invalid UTF-8 text.
+
+This is still a static source inspection. The test suite has NOT been executed, and no Python syntax check, YAML validation, CLI run, global PASS, or independent review is claimed.
